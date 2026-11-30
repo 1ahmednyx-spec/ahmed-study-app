@@ -158,7 +158,7 @@ async function handleDatabase(request, env, url, origin = "") {
 
   const isHealth = url.pathname === "/api/db/health";
   const isSubjects = url.pathname === "/api/db/subjects";
-  const lessonMatch = url.pathname.match(/^\\/api\\/db\\/subjects\\/([0-9a-f-]{36})\\/lessons$/i);
+  const lessonMatch = url.pathname.match(/^\/api\/db\/subjects\/([0-9a-f-]{36})\/lessons$/i);
   if (!isHealth && !isSubjects && !lessonMatch) {
     return respond({ error: { code: "not_found" } }, 404);
   }

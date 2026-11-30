@@ -10,8 +10,9 @@
     });
   }
   function init(options) {
-    const root = document.querySelector('[data-english-unit1]');
-    if (!root) return;
+    const section = document.getElementById('ecUnit1Grammar');
+    const root = section && section.querySelector('[data-english-unit1]');
+    if (!section || !root) return;
     const state = options.state;
     const save = options.save;
     state.englishUnit1Done = Boolean(state.englishUnit1Done);
@@ -45,8 +46,8 @@
       '<details class="course-unit"><summary><b>إظهار إجابات إعادة الكتابة (13–16)</b></summary><div class="course-unit-body">' +
       rewritesMarkup + '</div></details></section>' +
       '<p class="eu1-source-note">تم تنظيم هذه الصفحة اعتمادًا على المذكرة المقدمة، وهي مادة مساعدة للمراجعة والتدريب. يُرجى الرجوع إلى كتاب الوزارة والمعلم عند اختلاف ترتيب أو تفصيل أي نقطة.</p>';
-    const doneInput = root.querySelector('[data-eu1-done]');
-    const status = root.querySelector('[data-eu1-status]');
+    const doneInput = section.querySelector('[data-eu1-done]');
+    const status = section.querySelector('[data-eu1-status]');
     doneInput.checked = state.englishUnit1Done;
     status.textContent = state.englishUnit1Done ? 'تم تسجيل إتمام المذكرة على هذا الجهاز.' : 'لم يتم تسجيل إتمام المذكرة بعد.';
     doneInput.addEventListener('change', function () {

@@ -262,7 +262,7 @@
     <label for="ecTerm">عرض المحتوى</label><select id="ecTerm"><option value="all">الترمين</option><option value="1">الترم الأول</option><option value="2">الترم الثاني</option></select>
   </div>
   <div class="course-nav" aria-label="أقسام منهج الإنجليزي">
-    <button class="active" data-course-jump="ecUnits">الوحدات</button><button data-course-jump="ecGrammar">القواعد</button><button data-course-jump="ecVocab">الكلمات</button><button data-course-jump="ecReader">الرواية</button><button data-course-jump="ecSkills">المهارات</button><button data-course-jump="ecExam">التدريب</button>
+    <button class="active" data-course-jump="ecUnits">الوحدات</button><button data-course-jump="ecGrammar">القواعد</button><button data-course-jump="ecUnit1Grammar">Unit 1 — Grammar</button><button data-course-jump="ecVocab">الكلمات</button><button data-course-jump="ecReader">الرواية</button><button data-course-jump="ecSkills">المهارات</button><button data-course-jump="ecExam">التدريب</button>
   </div>
 
   <div id="ecUnits" class="course-section">
@@ -273,6 +273,12 @@
 
   <div id="ecGrammar" class="course-section">
     <h2>شرح قواعد المنهج</h2><div id="ecGrammarList" class="course-grid"></div>
+  </div>
+
+  <div id="ecUnit1Grammar" class="course-section">
+    <div class="eu1-hero"><span class="course-tag">GRADE 12 · 2026–2027</span><h2>Unit 1 — Grammar</h2><p>مذكرة تعليمية تفاعلية لقواعد الوحدة الأولى: شرح بالعربية، أمثلة مترجمة، تدريبات، وتصحيح فوري.</p><label class="eu1-progress-label"><input type="checkbox" data-eu1-done> <span>أتممت مذاكرة هذه المذكرة</span></label><p class="course-muted" data-eu1-status></p></div>
+    <div class="panel eu1-toc"><h3>محتويات المذكرة</h3><div class="eu1-toc-grid"><a href="#eu1-topic-1">1. Present Perfect Simple</a><a href="#eu1-topic-2">2. Time Expressions</a><a href="#eu1-topic-3">3. Since vs. For</a><a href="#eu1-topic-4">4. Been to / Gone to / Been in</a><a href="#eu1-topic-5">5. Present Perfect Passive</a><a href="#eu1-topic-6">6. Present Perfect Continuous</a><a href="#eu1-topic-7">7. Simple vs. Continuous</a><a href="#eu1-topic-8">8. Stative Verbs</a><a href="#eu1-topic-9">9. Present Perfect vs. Past Simple</a><a href="#eu1-topic-10">10. Past Continuous</a><a href="#eu1-exercises">11. Practice Exercises</a><a href="#eu1-answer-key">12. Model Answer Key</a></div></div>
+    <div data-english-unit1></div>
   </div>
 
   <div id="ecVocab" class="course-section">
@@ -342,6 +348,7 @@
 <script src="./assets/js/features/mistakes.js"></script>
 <script src="./assets/js/features/tools.js"></script>
 <script src="./assets/js/features/english-course.js"></script>
+<script src="./assets/js/features/english-unit1.js"></script>
 <script src="./assets/js/features/english-learning-path.js"></script>
 <script src="./assets/js/features/lesson-videos.js"></script>
 <script src="./assets/js/features/subject-courses.js"></script>

@@ -328,3 +328,51 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .lesson-video-dialog button{margin:12px 6px 0 0}
 .lesson-video-error{color:var(--danger);margin-top:10px;min-height:1.4em}
 .lesson-video-muted{color:var(--muted);font-size:.9em}
+
+
+/* English 2027 — Unit 1 interactive grammar page */
+.eu1-hero{padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--surface),var(--bg));margin:10px 0 14px}
+.eu1-hero h2{margin:8px 0 5px;font-size:23px;color:var(--ink)}
+.eu1-hero p{line-height:1.8}
+.eu1-progress-label{display:flex;align-items:center;gap:9px;margin-top:13px;font-weight:800}
+.eu1-progress-label input{width:19px;height:19px;accent-color:var(--brand)}
+.eu1-toc h3{margin-top:0}
+.eu1-toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.eu1-toc-grid a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--brand);font-weight:700;text-decoration:none}
+.eu1-topic{scroll-margin-top:70px}
+.eu1-topic summary{line-height:1.7}
+.eu1-topic summary b{font-size:15px}
+.eu1-topic h4,.eu1-exercise-section h4{margin:16px 0 8px;font-size:16px}
+.eu1-topic p,.eu1-topic li{line-height:1.9}
+.eu1-formula{margin:9px 0;padding:11px 13px;border-inline-start:4px solid var(--brand);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.eu1-example{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.eu1-example p{margin:4px 0}
+.eu1-example p[dir="ltr"],.eu1-table td[dir="ltr"]{text-align:left;font-family:Arial,sans-serif}
+.eu1-example small{display:block;margin-top:5px;color:var(--muted);line-height:1.7}
+.eu1-note{margin:12px 0;padding:12px;border-radius:10px;background:var(--surface-2,var(--bg));border:1px solid var(--line);line-height:1.9}
+.eu1-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eu1-card{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-width:0}
+.eu1-card h4{margin-top:0}
+.eu1-table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+.eu1-table{width:100%;border-collapse:collapse;min-width:540px;background:var(--surface);font-size:13px}
+.eu1-table th,.eu1-table td{padding:10px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.7}
+.eu1-table th{background:var(--bg);color:var(--ink)}
+.eu1-table tr:last-child td{border-bottom:0}
+.eu1-exercise-section,.eu1-answer-section{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.eu1-exercise-section h3,.eu1-answer-section h3{margin-top:0}
+.eu1-question legend{padding:0 4px;font-weight:800;line-height:1.8}
+.eu1-question label{display:flex;align-items:flex-start;gap:9px;padding:7px 4px}
+.eu1-question label input{flex:none}
+.eu1-question-feedback{margin:5px 0 0;padding:8px;border-radius:8px;font-size:13px;line-height:1.8}
+.eu1-question-feedback.is-correct{background:rgba(22,160,105,.10);color:var(--ok)}
+.eu1-question-feedback.is-wrong{background:rgba(210,65,65,.09);color:var(--danger)}
+.eu1-quiz-result{margin-top:12px;font-weight:900;font-size:18px;color:var(--brand)}
+.eu1-rewrite{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.8}
+.eu1-rewrite:last-child{border-bottom:0}
+.eu1-rewrite details{margin-top:7px}
+.eu1-rewrite details p{padding:9px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.eu1-answer-row{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.8}
+.eu1-answer-row:last-child{border-bottom:0}
+.eu1-answer-row p{margin:3px 0;color:var(--muted);font-size:13px}
+.eu1-source-note{margin:14px 2px;color:var(--muted);font-size:12px;line-height:1.8}
+@media(max-width:600px){.eu1-two-col{grid-template-columns:1fr}.eu1-hero{padding:14px}.eu1-exercise-section,.eu1-answer-section{padding:12px}.eu1-toc-grid{grid-template-columns:1fr}}

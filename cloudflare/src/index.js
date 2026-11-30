@@ -147,37 +147,35 @@ async function handleAI(request, env) {
  * Phase 1 database API is intentionally read-only.
  * It exposes only published educational content; no student records or writes.
  */
-async function handleDatabase(request, env, url) {
-  if (request.method !== "GET") {
-    return json({ error: { code: "method_not_allowed" } }, 405);
+async function handleDatabase(request, env, url, origin = "") {
+  const respond = (data, status = 200) => apiJson(data, status, origin);
+  if (!validApiOrigin(origin)) {
+    return respond({ error: { code: "forbidden_origin" } }, 403);
   }
-
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== url.origin) {
-    return json({ error: { code: "forbidden_origin" } }, 403);
+  if (request.method !== "GET") {
+    return respond({ error: { code: "method_not_allowed" } }, 405);
   }
 
   const isHealth = url.pathname === "/api/db/health";
   const isSubjects = url.pathname === "/api/db/subjects";
-  const lessonMatch = url.pathname.match(/^\/api\/db\/subjects\/([0-9a-f-]{36})\/lessons$/i);
+  const lessonMatch = url.pathname.match(/^\\/api\\/db\\/subjects\\/([0-9a-f-]{36})\\/lessons$/i);
   if (!isHealth && !isSubjects && !lessonMatch) {
-    return json({ error: { code: "not_found" } }, 404);
+    return respond({ error: { code: "not_found" } }, 404);
   }
 
   if (!env.DATABASE_URL) {
-    return json({ error: { code: "database_not_configured" } }, 503);
+    return respond({ error: { code: "database_not_configured" } }, 503);
   }
 
   if (isRateLimited(request, MAX_DB_REQUESTS)) {
-    return json({ error: { code: "rate_limited" } }, 429);
+    return respond({ error: { code: "rate_limited" } }, 429);
   }
 
   try {
     const sql = neon(env.DATABASE_URL);
-
     if (isHealth) {
       const rows = await sql`SELECT 1 AS ok`;
-      return json({
+      return respond({
         ok: rows[0]?.ok === 1,
         service: "ahmed-study-database",
         database: rows[0]?.ok === 1 ? "connected" : "unavailable"
@@ -192,7 +190,7 @@ async function handleDatabase(request, env, url) {
         ORDER BY sort_order ASC, name ASC
         LIMIT 100
       `;
-      return json({ data: subjects });
+      return respond({ data: subjects });
     }
 
     const subjectId = lessonMatch[1];
@@ -204,12 +202,11 @@ async function handleDatabase(request, env, url) {
       ORDER BY sort_order ASC, title ASC
       LIMIT 100
     `;
-    return json({ data: lessons });
+    return respond({ data: lessons });
   } catch {
-    return json({ error: { code: "database_unavailable" } }, 503);
+    return respond({ error: { code: "database_unavailable" } }, 503);
   }
 }
-
 
 const APP_ORIGIN = "https://1ahmednyx-spec.github.io";
 const API_PUBLIC_HEADERS = {"access-control-allow-methods":"GET, POST, PUT, DELETE, OPTIONS","access-control-allow-headers":"Authorization, Content-Type","access-control-max-age":"86400","vary":"Origin"};
@@ -231,7 +228,7 @@ export default {
     const url = new URL(request.url);
 
     const origin = request.headers.get("Origin") || "";
-    if (url.pathname.startsWith("/api/admin/") || url.pathname === "/api/lesson-videos") {
+    if (url.pathname.startsWith("/api/admin/") || url.pathname === "/api/lesson-videos" || url.pathname.startsWith("/api/db/")) {
       if (request.method === "OPTIONS") return validApiOrigin(origin)
         ? new Response(null,{status:204,headers:{...API_PUBLIC_HEADERS,"access-control-allow-origin":origin||APP_ORIGIN}})
         : apiJson({error:{code:"forbidden_origin"}},403,origin);
@@ -246,7 +243,7 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/db/")) {
-      return handleDatabase(request, env, url);
+      return handleDatabase(request, env, url, origin);
     }
 
     if (url.pathname === "/api/chat") {

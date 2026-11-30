@@ -9,6 +9,75 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+
+  const DB_API_BASE = 'https://sparkling-disk-d582ahmed-study-ai.1ahmednyx.workers.dev';
+  const DB_SUBJECT_ID = '28d438a0-f9c9-4b42-a078-af8df6f323be';
+  const DB_ALLOWED_TAGS = new Set([
+    'p','h4','h5','h6','ul','ol','li','strong','b','em','i','br',
+    'div','span','small','table','thead','tbody','tr','th','td',
+    'code','blockquote','hr'
+  ]);
+  const DB_DROP_TAGS = new Set(['script','style','iframe','object','embed','svg','math','form','input','button']);
+
+  function safeDbHtml(markup) {
+    const parsed = new DOMParser().parseFromString(String(markup || ''), 'text/html');
+    function serialize(node) {
+      if (node.nodeType === 3) return esc(node.nodeValue || '');
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName.toLowerCase();
+      if (DB_DROP_TAGS.has(tag)) return '';
+      const children = Array.from(node.childNodes).map(serialize).join('');
+      if (!DB_ALLOWED_TAGS.has(tag)) return children;
+      const attributes = [];
+      Array.from(node.attributes).forEach(function (attribute) {
+        const name = attribute.name.toLowerCase();
+        const value = attribute.value.trim();
+        if (name === 'class' && /^[a-zA-Z0-9 _-]{1,120}$/.test(value)) {
+          attributes.push(' class="' + esc(value) + '"');
+        } else if (name === 'dir' && /^(ltr|rtl|auto)$/i.test(value)) {
+          attributes.push(' dir="' + value.toLowerCase() + '"');
+        } else if ((name === 'colspan' || name === 'rowspan') && /^(?:[1-9]|1[0-2])$/.test(value)) {
+          attributes.push(' ' + name + '="' + value + '"');
+        }
+      });
+      const attrs = attributes.join('');
+      if (tag === 'br' || tag === 'hr') return '<' + tag + attrs + '>';
+      return '<' + tag + attrs + '>' + children + '</' + tag + '>';
+    }
+    return Array.from(parsed.body.childNodes).map(serialize).join('');
+  }
+
+  async function loadDatabaseTopics(section, root, status) {
+    const controller = new AbortController();
+    const timeout = setTimeout(function () { controller.abort(); }, 10000);
+    try {
+      const response = await fetch(
+        DB_API_BASE + '/api/db/subjects/' + DB_SUBJECT_ID + '/lessons',
+        { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal }
+      );
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const payload = await response.json();
+      const rows = Array.isArray(payload && payload.data) ? payload.data : [];
+      const topics = rows
+        .filter(function (row) { return Number(row.sort_order) >= 1 && Number(row.sort_order) <= 10; })
+        .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+      if (topics.length !== 10) throw new Error('Expected 10 published topics, received ' + topics.length);
+      const list = root.querySelector('.eu1-topic-list');
+      if (!list) throw new Error('Unit 1 topic container is missing');
+      list.innerHTML = topics.map(function (topic, index) {
+        return '<details class="course-unit eu1-topic" id="eu1-topic-db-' + (index + 1) + '">' +
+          '<summary><b>' + esc(topic.title || ('موضوع ' + (index + 1))) + '</b></summary>' +
+          '<div class="course-unit-body">' + safeDbHtml(topic.content) + '</div></details>';
+      }).join('');
+      status.dataset.status = 'connected';
+      status.textContent = 'متصل بقاعدة البيانات: تم تحميل ' + topics.length + ' موضوعات من النسخة المنشورة.';
+    } catch (error) {
+      status.dataset.status = 'fallback';
+      status.textContent = 'تعذر تحميل الدروس من قاعدة البيانات حاليًا؛ تظهر النسخة الاحتياطية المضمنة في الصفحة.';
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   function init(options) {
     const section = document.getElementById('ecUnit1Grammar');
     const root = section && section.querySelector('[data-english-unit1]');
@@ -48,6 +117,14 @@
       '<p class="eu1-source-note">تم تنظيم هذه الصفحة اعتمادًا على المذكرة المقدمة، وهي مادة مساعدة للمراجعة والتدريب. يُرجى الرجوع إلى كتاب الوزارة والمعلم عند اختلاف ترتيب أو تفصيل أي نقطة.</p>';
     const doneInput = section.querySelector('[data-eu1-done]');
     const status = section.querySelector('[data-eu1-status]');
+    const hero = section.querySelector('.eu1-hero');
+    const dbStatus = document.createElement('p');
+    dbStatus.className = 'course-muted';
+    dbStatus.setAttribute('data-eu1-db-status', '');
+    dbStatus.setAttribute('role', 'status');
+    dbStatus.textContent = 'جار تحميل الدروس من قاعدة البيانات...';
+    if (hero) hero.appendChild(dbStatus);
+
     doneInput.checked = state.englishUnit1Done;
     status.textContent = state.englishUnit1Done ? 'تم تسجيل إتمام المذكرة على هذا الجهاز.' : 'لم يتم تسجيل إتمام المذكرة بعد.';
     doneInput.addEventListener('change', function () {
@@ -77,6 +154,7 @@
       });
       root.querySelector('[data-eu1-result]').textContent = '';
     });
+    loadDatabaseTopics(section, root, dbStatus);
   }
   global.StudyEnglishUnit1 = {init:init};
 })(window);

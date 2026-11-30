@@ -4,6 +4,18 @@ import assert from 'node:assert/strict';
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
+const databaseLessonMock = Array.from({length: 10}, (_, index) => ({
+  id: 'test-lesson-' + (index + 1),
+  subject_id: '28d438a0-f9c9-4b42-a078-af8df6f323be',
+  title: 'عنوان قاعدة البيانات ' + (index + 1),
+  content: '<p class="eu1-example" onclick="window.__dbInjected=true">محتوى مخزن <strong>' + (index + 1) + '</strong></p><script>window.__dbInjected=true</script>',
+  sort_order: index + 1
+}));
+await page.route('https://sparkling-disk-d582ahmed-study-ai.1ahmednyx.workers.dev/api/db/subjects/28d438a0-f9c9-4b42-a078-af8df6f323be/lessons', route => route.fulfill({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify({data: databaseLessonMock})
+}));
 
 async function reenterAfterReload() {
   await page.locator('#welcomeScreen').waitFor({ state: 'visible' });
@@ -504,6 +516,18 @@ try {
   // English 2027 course tools should render, save vocabulary locally, and start a quiz.
   await page.locator('[data-tab="english2027"]').click();
   await page.locator('#ecProgressText').getByText('0 من 12 وحدة').waitFor({ state: 'visible' });
+  await page.locator('#ecUnit1Grammar [data-eu1-db-status][data-status="connected"]').waitFor({state:'visible'});
+  assert.equal(await page.locator('#ecUnit1Grammar .eu1-topic-list .eu1-topic').count(), 10, 'Unit 1 topics must load from the published database');
+  await page.locator('#eu1-topic-db-1 summary').getByText('عنوان قاعدة البيانات 1').waitFor({state:'visible'});
+  const sanitizedDbContent = await page.locator('#eu1-topic-db-1 .course-unit-body').evaluate(el => ({
+    hasInlineHandler: Boolean(el.querySelector('[onclick]')),
+    hasScript: Boolean(el.querySelector('script')),
+    text: el.textContent
+  }));
+  assert.equal(sanitizedDbContent.hasInlineHandler, false, 'Database HTML must not retain inline event handlers');
+  assert.equal(sanitizedDbContent.hasScript, false, 'Database HTML must not retain script tags');
+  assert.ok(sanitizedDbContent.text.includes('محتوى مخزن'), 'Database lesson content must render');
+  assert.equal(await page.evaluate(() => window.__dbInjected), undefined, 'Database lesson HTML must not execute scripts');
   const internalEnglishLibrary = page.locator('#english2027 [data-ec-open-ministry-book]');
   assert.ok(await internalEnglishLibrary.count() >= 1, 'English course must open the Ministry book from the internal library');
   await internalEnglishLibrary.first().click();

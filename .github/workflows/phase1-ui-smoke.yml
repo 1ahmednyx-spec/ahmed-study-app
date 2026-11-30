@@ -9,6 +9,7 @@ on:
       - feature/past-exam-archive
       - fix/service-worker-static-cache
       - fix/mobile-welcome-screen
+      - feature/english-unit1-learning-page
   pull_request:
     branches:
       - main

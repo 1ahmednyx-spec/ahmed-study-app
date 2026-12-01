@@ -98,6 +98,6 @@ const {pmShow}=window.StudyTools.init({state:S,save,uid,today,addDays,escapeHtml
 fillSubj();renderPrac();renderMist();pmShow();
 renderSched();renderNotes();renderWords();checkReminders();
 // تسجيل عامل الخدمة لتشغيل التطبيق من الذاكرة المؤقتة عند توفره على HTTPS.
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+if('serviceWorker' in navigator && (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname))){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }

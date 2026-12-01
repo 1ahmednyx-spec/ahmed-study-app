@@ -61,13 +61,13 @@ try {
   const loginPageSource = await loginPageResponse.text();
   const authJsSource = await authJsResponse.text();
   assert.match(loginPageSource, /id="signInForm"/, 'Student login form must be present');
-  assert.match(loginPageSource, /id="signUpForm"/, 'Student signup form must be present');
-  assert.match(loginPageSource, /id="verifyEmailForm"/, 'Email verification form must be present');
+  assert.doesNotMatch(loginPageSource, /id="signUpForm"/, 'Student signup form must be removed');
+  assert.doesNotMatch(loginPageSource, /id="verifyEmailForm"/, 'Email verification form must be removed');
   assert.match(loginPageSource, /id="resetPasswordForm"/, 'Password reset form must be present');
   assert.ok(authJsSource.includes("createAuthClient(AUTH_URL, { adapter: BetterAuthVanillaAdapter() })"), 'Student auth must use the managed Neon Auth client');
   assert.ok(authJsSource.includes("auth.signIn.email"), 'Student sign-in must call the managed auth API');
-  assert.ok(authJsSource.includes("auth.signUp.email"), 'Student signup must call the managed auth API');
-  assert.ok(authJsSource.includes("verifyEmail({ email, otp })"), 'Student email verification must use a server-verified OTP');
+  assert.ok(!authJsSource.includes("auth.signUp.email"), 'Student auth client must not expose account registration');
+  assert.ok(!authJsSource.includes("verifyEmail({ email, otp })"), 'Student auth client must not expose signup email verification');
   assert.ok(authJsSource.includes("auth.forgetPassword.emailOtp"), 'Student password recovery must request its OTP through the documented Neon Auth API');
   assert.ok(serviceWorkerSource.includes("'./login.html'"), 'Service worker must precache the student login page');
   assert.ok(serviceWorkerSource.includes("'./assets/css/auth.css'"), 'Service worker must precache the student auth stylesheet');
@@ -1080,13 +1080,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v42'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v43'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
     });
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v42 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v43 must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');
@@ -1106,7 +1106,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v42');
+      const cache = await caches.open('ahmed-study-platform-v43');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

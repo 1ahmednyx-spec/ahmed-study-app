@@ -68,7 +68,7 @@ try {
   assert.ok(authJsSource.includes("auth.signIn.email"), 'Student sign-in must call the managed auth API');
   assert.ok(authJsSource.includes("auth.signUp.email"), 'Student signup must call the managed auth API');
   assert.ok(authJsSource.includes("verifyEmail({ email, otp })"), 'Student email verification must use a server-verified OTP');
-  assert.ok(authJsSource.includes("requestPasswordReset"), 'Student password recovery must use the managed auth service');
+  assert.ok(authJsSource.includes("auth.forgetPassword.emailOtp"), 'Student password recovery must request its OTP through the documented Neon Auth API');
   assert.ok(serviceWorkerSource.includes("'./login.html'"), 'Service worker must precache the student login page');
   assert.ok(serviceWorkerSource.includes("'./assets/css/auth.css'"), 'Service worker must precache the student auth stylesheet');
   assert.ok(serviceWorkerSource.includes("'./assets/js/auth.js'"), 'Service worker must precache the student auth module');

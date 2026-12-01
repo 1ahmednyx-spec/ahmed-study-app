@@ -247,7 +247,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.StudyEnglishPath?.init), 'function', 'Separate English learning path must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudySubjectCourses?.init), 'function', 'Subject courses module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPhysicsReference?.init), 'function', 'Physics reference module must expose its initializer');
-  assert.equal(await page.evaluate(() => typeof window.StudyReferenceReviews?.init), 'function', 'Chemistry and English review module must expose its initializer');
+  assert.equal(await page.evaluate(() => typeof window.StudyReferenceReviews?.init), 'function', 'Chemistry, English, and Arabic review module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyExamCenter?.init), 'function', 'Exam center module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPastExamArchive?.init), 'function', 'Past exam archive module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyMinistryLibrary?.init), 'function', 'Ministry library module must expose its initializer');
@@ -585,6 +585,16 @@ try {
     await openBook.click();
     await page.locator('#ministrySubjectDetail h2').getByText(item.name).waitFor({state:'visible'});
     await page.locator('#ministrySubjectDetail').getByText(item.title).waitFor({state:'visible'});
+    if (item.tab === 'arabic2027') {
+      await page.locator('[data-tab="arabic2027"]').click();
+      const arabicReview = page.locator('#arabicReferenceReview');
+      assert.equal(await arabicReview.locator('details.course-unit').count(), 5, 'Arabic reference review must contain its five sections');
+      await arabicReview.locator('[data-review-done="0"]').check();
+      assert.equal(await arabicReview.locator('[data-review-count]').textContent(), '1 / 5', 'Arabic review progress must update after checking a section');
+      await arabicReview.locator('input[name="arabic-q0"][value="0"]').check();
+      await arabicReview.locator('[data-review-check="0"]').click();
+      await arabicReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
+    }
     if (item.tab === 'chemistry2027') {
       await page.locator('[data-tab="chemistry2027"]').click();
       const chemistryReview = page.locator('#chemistryReferenceReview');
@@ -1002,7 +1012,7 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v36'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v37'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
@@ -1028,7 +1038,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v36');
+      const cache = await caches.open('ahmed-study-platform-v37');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

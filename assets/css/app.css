@@ -241,3 +241,20 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 /* Model selector shared by interactive archive exams */
 .past-exam-model-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;font-size:13px;font-weight:700}
 .past-exam-model-picker select{min-width:150px;width:auto;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text)}
+
+
+/* Physics 2027 detailed reference */
+.physics-lesson{margin:10px 0}
+.physics-lesson>summary{gap:9px;flex-wrap:wrap}
+.physics-lesson>summary>b{flex:1;min-width:180px;color:var(--ink)}
+.physics-lesson>summary .hint{font-size:12px}
+.physics-lesson .course-unit-body h3{font-size:16px;margin:18px 0 6px;color:var(--brand)}
+.physics-lesson .course-unit-body p,.physics-lesson .course-unit-body li{line-height:1.85}
+.physics-laws{padding-inline-start:22px}
+.physics-laws li{margin:7px 0}
+.physics-laws code{display:inline-block;direction:ltr;unicode-bidi:isolate;background:var(--bg);border:1px solid var(--line);padding:5px 9px;border-radius:8px;font:600 14px/1.6 ui-monospace,Consolas,monospace;color:var(--ink);max-width:100%;white-space:normal}
+.physics-options{display:grid;gap:7px;margin:10px 0}
+.physics-options label{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.physics-options input,.physics-complete input{width:auto;flex:none;margin-top:5px;accent-color:var(--brand)}
+.physics-complete{display:flex;align-items:center;gap:9px;padding:11px 0;border-top:1px solid var(--line);color:var(--ok);font-weight:700}
+.physics-complete input{width:19px;height:19px}

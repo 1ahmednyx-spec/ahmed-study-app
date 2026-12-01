@@ -47,7 +47,7 @@
         <div class="course-meter"><span style="width:${percent}%"></span></div>
         <label for="physicsSearch">ابحث عن درس أو قانون</label><input id="physicsSearch" type="search" placeholder="مثال: قانون أوم، فاراداي، المقاومة… " value="${esc(query)}">
       </div>
-      <div class="panel"><b>خريطة المرجع</b><p class="hint">الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية (12 درسًا) — الوحدة الثانية: مقدمة في الفيزياء الحديثة (4 دروس). هذه خريطة أولية قابلة للمراجعة مع كتاب الوزارة.</p></div>
+      <div class="panel"><b>خريطة المرجع</b><p class="hint">الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية (12 درسًا) — الوحدة الثانية: مقدمة في الفيزياء الحديثة (5 دروس). هذه خريطة أولية قابلة للمراجعة مع كتاب الوزارة.</p></div>
       ${visible.length ? visible.map(lesson => `
         <details class="course-unit physics-lesson" ${query ? 'open' : ''}>
           <summary><span class="course-tag">${esc(lesson.unit.startsWith('الوحدة الأولى')?'الوحدة الأولى':'الوحدة الثانية')}</span><b>${esc(lesson.title)}</b><span class="hint">${done[lesson.index]?'✓ تمت المذاكرة':'افتح الشرح'}</span></summary>

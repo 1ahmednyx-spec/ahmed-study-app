@@ -550,11 +550,11 @@ try {
   await page.locator('#ecQuizStart').click();
   assert.equal(await page.locator('#ecQuizBox .course-question').count(), 5, 'English course quiz should generate five questions');
 
-  // English conversation helper should show a clear static-host AI fallback.
+  // English conversation helper should show a clear fallback when the static test server has no /api/chat route.
   await page.locator('[data-tab="chat"]').click();
   await page.locator('#cIn').fill('Hello, how are you?');
   await page.locator('#cSend').click();
-  await page.locator('#cSt').getByText('مش متاحة هنا').waitFor({ state: 'visible' });
+  await page.locator('#cSt').getByText('حدث خطأ أثناء الاتصال بالذكاء الاصطناعي').waitFor({ state: 'visible' });
 
   // Practice tracking should validate answers, persist a valid session, and update the weekly goal.
   await page.locator('[data-tab="prac"]').click();

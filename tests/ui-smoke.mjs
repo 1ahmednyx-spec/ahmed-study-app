@@ -567,9 +567,11 @@ try {
   await page.locator('#ministrySubjectDetail h2').getByText('اللغة الأجنبية الأولى').waitFor({ state: 'visible' });
   await page.locator('#ministrySubjectDetail').getByText('كتاب اللغة الإنجليزية — الفصل الدراسي الأول').waitFor({ state: 'visible' });
   await page.locator('[data-tab="english2027"]').click();
+  await page.locator('[data-tab="physics2027"]').click();
+  assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
   const subjectLibraryChecks = [
     {tab:'biology2027', name:'الأحياء', title:'كتاب الأحياء باللغة العربية — الفصل الدراسي الأول'},
-    {tab:'physics2027', name:'الفيزياء', title:'كتاب الفيزياء باللغة العربية — الفصل الدراسي الأول'},
     {tab:'chemistry2027', name:'الكيمياء', title:'كتاب الكيمياء باللغة العربية — الفصل الدراسي الأول'},
     {tab:'arabic2027', name:'اللغة العربية', title:'كتاب اللغة العربية — الفصل الدراسي الأول'},
     {tab:'math2027', name:'الرياضيات', title:'كتاب الرياضيات البحتة — الفصل الدراسي الأول'}

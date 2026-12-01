@@ -1,7 +1,8 @@
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.8.2?bundle";
+import { BetterAuthVanillaAdapter } from "https://esm.sh/@neon/auth@0.8.2/vanilla/adapters?bundle";
 
 const AUTH_URL = "https://ep-empty-glade-bgxqaygy.neonauth.c-9.eu-central-1.aws.neon.tech/ahmed_study_platform/auth";
-const auth = createAuthClient(AUTH_URL);
+const auth = createAuthClient(AUTH_URL, { adapter: BetterAuthVanillaAdapter() });
 const $ = selector => document.querySelector(selector);
 const statusBox = $("#authStatus");
 const emailKey = "ahmed-study-auth-email";
@@ -16,8 +17,11 @@ function clearStatus() {
   statusBox.textContent = "";
   statusBox.hidden = true;
 }
+function normalizeEmail(email) {
+  return String(email || "").normalize("NFKC").trim().toLowerCase();
+}
 function rememberEmail(email) {
-  lastEmail = String(email || "").trim().toLowerCase();
+  lastEmail = normalizeEmail(email);
   if (lastEmail) sessionStorage.setItem(emailKey, lastEmail);
 }
 function showPanel(name) {
@@ -39,15 +43,38 @@ function showPanel(name) {
   clearStatus();
 }
 function describeError(error) {
-  const raw = String(error?.message || error?.code || error || "").toLowerCase();
-  if (raw.includes("invalid email") || raw.includes("email is invalid")) return "البريد الإلكتروني غير صحيح.";
-  if (raw.includes("invalid email or password") || raw.includes("invalid credentials") || raw.includes("incorrect password")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  if (raw.includes("email not verified") || raw.includes("not verified") || raw.includes("unverified")) return "البريد الإلكتروني غير مؤكد. افتح خيار تأكيد البريد وأدخل الرمز المرسل إليك.";
-  if (raw.includes("already exists") || raw.includes("already registered") || raw.includes("user already")) return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول أو استعادة كلمة المرور.";
-  if (raw.includes("invalid otp") || raw.includes("otp is invalid") || raw.includes("expired")) return "رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.";
-  if (raw.includes("password") && (raw.includes("length") || raw.includes("short"))) return "كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
-  if (raw.includes("rate limit") || raw.includes("too many")) return "تم تجاوز عدد المحاولات المسموح. انتظر قليلًا ثم حاول مرة أخرى.";
-  return "تعذر إتمام العملية الآن. راجع البيانات وحاول مرة أخرى.";
+  const message = String(error?.message || "");
+  const rawCode = String(error?.code || error?.statusCode || "");
+  const raw = (message + " " + rawCode + " " + String(error?.statusText || ""))
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const safeCode = rawCode.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 48);
+  if (raw.includes("invalid email") || raw.includes("email is invalid") ||
+      raw.includes("email address is not valid") || raw.includes("email not valid")) {
+    return "خدمة الحسابات رفضت صيغة البريد الإلكتروني. راجع كتابة العنوان وتأكد أنه بصيغة name@example.com.";
+  }
+  if (raw.includes("already exists") || raw.includes("already registered") ||
+      raw.includes("user already") || raw.includes("duplicate email")) {
+    return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول أو استعادة كلمة المرور.";
+  }
+  if (raw.includes("email not verified") || raw.includes("not verified") || raw.includes("unverified")) {
+    return "البريد الإلكتروني غير مؤكد. افتح خيار تأكيد البريد وأدخل الرمز المرسل إليك.";
+  }
+  if (raw.includes("invalid otp") || raw.includes("otp is invalid") || raw.includes("expired")) {
+    return "رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.";
+  }
+  if (raw.includes("password") && (raw.includes("length") || raw.includes("short"))) {
+    return "كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+  }
+  if (raw.includes("rate limit") || raw.includes("too many") || raw.includes("too many attempts")) {
+    return "تم تجاوز عدد المحاولات المسموح. انتظر قليلًا ثم حاول مرة أخرى.";
+  }
+  if (raw.includes("forbidden origin") || raw.includes("invalid origin")) {
+    return "تم رفض عنوان الموقع من إعدادات الأمان. أبلغنا برمز الخطأ الظاهر.";
+  }
+  return "تعذر إتمام العملية الآن." + (safeCode ? " رمز الخطأ: " + safeCode + "." : "");
 }
 function throwOnError(result) {
   if (result?.error) throw result.error;
@@ -97,7 +124,7 @@ $("#signInForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const email = form.elements.email.value.trim().toLowerCase();
+  const email = normalizeEmail(form.elements.email.value);
   rememberEmail(email);
   setBusy(form, true);
   try {
@@ -118,7 +145,7 @@ $("#signUpForm").addEventListener("submit", async event => {
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
   const name = form.elements.name.value.trim();
-  const email = form.elements.email.value.trim().toLowerCase();
+  const email = normalizeEmail(form.elements.email.value);
   const password = form.elements.password.value;
   if (password !== form.elements.confirm.value) {
     setStatus("كلمتا المرور غير متطابقتين.", "error");
@@ -141,7 +168,7 @@ $("#verifyEmailForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const email = form.elements.email.value.trim().toLowerCase();
+  const email = normalizeEmail(form.elements.email.value);
   const otp = form.elements.otp.value.trim();
   rememberEmail(email);
   setBusy(form, true);
@@ -185,7 +212,7 @@ $("#forgotPasswordForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const email = form.elements.email.value.trim().toLowerCase();
+  const email = normalizeEmail(form.elements.email.value);
   rememberEmail(email);
   setBusy(form, true);
   try {
@@ -203,7 +230,7 @@ $("#resetPasswordForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const email = form.elements.email.value.trim().toLowerCase();
+  const email = normalizeEmail(form.elements.email.value);
   rememberEmail(email);
   setBusy(form, true);
   try {

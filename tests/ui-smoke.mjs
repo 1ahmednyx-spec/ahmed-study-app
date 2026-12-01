@@ -227,7 +227,8 @@ try {
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-course.js') < scriptOrder.indexOf('./assets/js/features/english-learning-path.js'), 'English summary course must load before separate learning path');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/subject-courses.js'), 'English learning path must load before subject courses');
   assert.ok(scriptOrder.indexOf('./assets/js/features/subject-courses.js') < scriptOrder.indexOf('./assets/js/features/physics-reference.js'), 'Subject course module must load before Physics reference');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/physics-reference.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Physics reference must load before exam center');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/physics-reference.js') < scriptOrder.indexOf('./assets/js/features/chemistry-english-review.js'), 'Reference review module must load after Physics reference');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/chemistry-english-review.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Reference review module must load before exam center');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/dashboard.js'), 'English progress source must load before dashboard');
   assert.ok(scriptOrder.indexOf('./assets/js/features/dashboard.js') < scriptOrder.indexOf('./assets/js/features/smart-revision.js'), 'Dashboard must load before smart revision');
   assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart revision module must load before app initialization');
@@ -246,6 +247,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.StudyEnglishPath?.init), 'function', 'Separate English learning path must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudySubjectCourses?.init), 'function', 'Subject courses module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPhysicsReference?.init), 'function', 'Physics reference module must expose its initializer');
+  assert.equal(await page.evaluate(() => typeof window.StudyReferenceReviews?.init), 'function', 'Chemistry and English review module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyExamCenter?.init), 'function', 'Exam center module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPastExamArchive?.init), 'function', 'Past exam archive module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyMinistryLibrary?.init), 'function', 'Ministry library module must expose its initializer');
@@ -583,12 +585,26 @@ try {
     await openBook.click();
     await page.locator('#ministrySubjectDetail h2').getByText(item.name).waitFor({state:'visible'});
     await page.locator('#ministrySubjectDetail').getByText(item.title).waitFor({state:'visible'});
+    if (item.tab === 'chemistry2027') {
+      const chemistryReview = page.locator('#chemistryReferenceReview');
+      assert.equal(await chemistryReview.locator('details.course-unit').count(), 5, 'Chemistry reference review must contain all five chapters');
+      await chemistryReview.locator('[data-review-done="0"]').check();
+      assert.equal(await chemistryReview.locator('[data-review-count]').textContent(), '1 / 5', 'Chemistry review progress must update after checking a chapter');
+      await chemistryReview.locator('input[name="chem-q0"][value="1"]').check();
+      await chemistryReview.locator('[data-review-check="0"]').click();
+      await chemistryReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
+    }
     if (item.tab === 'math2027') {
       await page.locator('#ministrySubjectDetail').getByText('كتاب الرياضيات التطبيقية باللغة العربية — الفصل الدراسي الأول').waitFor({state:'visible'});
       assert.equal(await page.locator('#trk').inputValue(), 'math', 'Mathematics course must switch the library to the Math track');
     }
   }
   await page.locator('[data-tab="english2027"]').click();
+  const englishReview = page.locator('#englishReferenceReview');
+  assert.equal(await englishReview.locator('details.course-unit').count(), 3, 'English reference review must contain its three review areas');
+  await englishReview.locator('input[name="eng-q0"][value="1"]').check();
+  await englishReview.locator('[data-review-check="0"]').click();
+  await englishReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
   assert.ok(await page.locator('#ecUnitList').getByText('محاور للمذاكرة وليست قائمة رسمية بعناوين الدروس').count() > 0, 'Unit details must identify lesson prompts as unverified official titles');
   assert.ok(await page.locator('#english2027').getByText('فهرس مساعد غير رسمي').count() === 1, 'Supplementary curriculum index must be labeled unofficial');
   await page.locator('#ecWord').fill('caregiver');
@@ -985,13 +1001,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v35'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v36'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
     });
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v35 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v36 must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');

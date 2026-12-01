@@ -74,8 +74,8 @@ try {
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');
   assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
-  assert.match(physicsReferenceSource, /window\\.StudyPhysicsReference = Object\\.freeze\\(\\{ init \\}\\)/, 'Physics reference must expose its platform initializer');
-  assert.doesNotMatch(physicsReferenceSource, /studentbooks\\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
+  assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init \}\)/, 'Physics reference must expose its platform initializer');
+  assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');

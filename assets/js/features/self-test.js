@@ -1,4 +1,4 @@
-/* Ahmed Study Platform — untimed self-test practice */
+/* Ahmed Study Platform — six-subject self-test library (20 exams per subject) */
 (function (global) {
   'use strict';
 
@@ -8,201 +8,222 @@
     const esc = typeof escapeHtml === 'function'
       ? escapeHtml
       : value => String(value).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const EXAMS_PER_SUBJECT = 20;
+    const QUESTIONS_PER_EXAM = 10;
     const SUBJECTS = [
-      {id:'all', name:'كل المواد'},
-      {id:'arabic2027', name:'اللغة العربية'},
-      {id:'chemistry2027', name:'الكيمياء'},
-      {id:'physics2027', name:'الفيزياء'},
-      {id:'math2027', name:'الرياضيات'},
-      {id:'biology2027', name:'الأحياء'},
-      {id:'englishPath', name:'الإنجليزية — المسار التعليمي'}
+      {id:'arabic2027', name:'اللغة العربية', icon:'📖'},
+      {id:'englishPath', name:'اللغة الإنجليزية', icon:'🇬🇧'},
+      {id:'chemistry2027', name:'الكيمياء', icon:'🧪'},
+      {id:'physics2027', name:'الفيزياء', icon:'⚛️'},
+      {id:'biology2027', name:'الأحياء', icon:'🧬'},
+      {id:'math2027', name:'الرياضيات', icon:'📐'}
     ];
     state.selfTestHistory = Array.isArray(state.selfTestHistory) ? state.selfTestHistory : [];
+    let selectedSubject = null;
     let active = null;
 
-    const shuffle = items => {
-      const copy = items.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    };
-
     function bankFor(subjectId) {
-      if (subjectId === 'englishPath') return global.StudyEnglishPath?.getExamQuestions?.() || [];
-      if (subjectId === 'all') {
-        return SUBJECTS.filter(item => item.id !== 'all').flatMap(item => bankFor(item.id));
+      if (subjectId === 'englishPath') {
+        return global.StudyEnglishPath?.getExamQuestions?.() || [];
       }
       return global.StudySubjectCourses?.getExamQuestions?.(subjectId) || [];
     }
 
+    function seededRandom(seed) {
+      let value = seed >>> 0;
+      return function () {
+        value = (value * 1664525 + 1013904223) >>> 0;
+        return value / 4294967296;
+      };
+    }
+
+    function testQuestions(subjectId, examNumber) {
+      const bank = bankFor(subjectId);
+      if (!bank.length) return [];
+      const subjectNumber = SUBJECTS.findIndex(item => item.id === subjectId) + 1;
+      const random = seededRandom(subjectNumber * 100003 + examNumber * 7919);
+      const shuffled = bank.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled.slice(0, Math.min(QUESTIONS_PER_EXAM, shuffled.length));
+    }
+
+    function attemptsFor(subjectId, examNumber) {
+      return state.selfTestHistory.filter(item =>
+        item.subjectId === subjectId && item.examNumber === examNumber
+      );
+    }
+
+    function bestScore(attempts) {
+      return attempts.length ? Math.max(...attempts.map(item => Number(item.percent) || 0)) : null;
+    }
+
+    function renderSubjects() {
+      active = null;
+      selectedSubject = null;
+      const attempted = state.selfTestHistory.length;
+      root.innerHTML =
+        '<div class="self-test-hero"><span class="welcome-kicker">PRACTICE · CHECK · IMPROVE</span>' +
+          '<h2>اختبر نفسك</h2><p>اختر المادة، ثم اختر واحدًا من 20 اختبارًا. كل اختبار يحتوي على 10 أسئلة أو جميع الأسئلة المتاحة إذا كان البنك أصغر. لا يوجد مؤقت، وتظهر النتيجة بعد التسليم.</p>' +
+          '<div class="self-test-points"><span>6 مواد</span><span>120 اختبارًا</span><span>تصحيح بعد التسليم</span></div></div>' +
+        '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
+        '<div class="self-test-subject-grid">' + SUBJECTS.map(subject => {
+          const bank = bankFor(subject.id);
+          const attempts = state.selfTestHistory.filter(item => item.subjectId === subject.id);
+          const completed = new Set(attempts.map(item => item.examNumber)).size;
+          return '<button type="button" class="self-test-subject-card" data-self-test-subject="' + subject.id + '">' +
+            '<span class="self-test-subject-icon">' + subject.icon + '</span>' +
+            '<b>' + esc(subject.name) + '</b>' +
+            '<span>20 اختبارًا</span>' +
+            '<small>' + completed + ' من 20 اختبارات تمت تجربتها · ' + bank.length + ' سؤالًا في البنك</small>' +
+          '</button>';
+        }).join('') + '</div>' +
+        '<section class="panel self-test-history"><div class="row"><h3>آخر النتائج</h3><span class="hint">آخر 10 محاولات</span></div>' +
+          '<div id="selfTestRecent">' + historyMarkup() + '</div></section>';
+      root.querySelectorAll('[data-self-test-subject]').forEach(button => {
+        button.addEventListener('click', () => {
+          selectedSubject = SUBJECTS.find(item => item.id === button.dataset.selfTestSubject);
+          renderExamList();
+        });
+      });
+    }
+
     function historyMarkup() {
-      const items = state.selfTestHistory.slice(0, 5);
-      if (!items.length) return '<p class="hint">لم تسجل محاولات بعد. ابدأ أول تدريب لك لتظهر نتيجتك هنا.</p>';
+      const items = state.selfTestHistory.slice(0, 10);
+      if (!items.length) return '<p class="hint">لم تسجل محاولات بعد. اختر مادة وابدأ أول اختبار.</p>';
       return '<div class="self-test-history-list">' + items.map(item =>
-        '<div class="self-test-history-item"><div><b>' + esc(item.subject) + '</b><small>' +
+        '<div class="self-test-history-item"><div><b>' + esc(item.subject) + ' — الاختبار ' + item.examNumber + '</b><small>' +
         esc(item.date) + ' · ' + item.correct + ' من ' + item.total + ' صحيحة</small></div><strong>' +
         item.percent + '%</strong></div>'
       ).join('') + '</div>';
     }
 
-    function renderSetup() {
-      active = null;
-      const choices = SUBJECTS.map(item =>
-        '<option value="' + item.id + '">' + esc(item.name) + '</option>'
-      ).join('');
+    function renderExamList() {
+      if (!selectedSubject) return renderSubjects();
+      const bank = bankFor(selectedSubject.id);
+      const completed = new Set(state.selfTestHistory
+        .filter(item => item.subjectId === selectedSubject.id)
+        .map(item => item.examNumber)).size;
       root.innerHTML =
-        '<div class="self-test-hero"><span class="welcome-kicker">PRACTICE AT YOUR PACE</span>' +
-          '<h2>اختبر نفسك</h2><p>تدريب من أسئلة الدروس الموجودة بالمنصة، بدون مؤقت. أجب عن كل سؤال، شاهد التصحيح، وتابع نتيجتك.</p>' +
-          '<div class="self-test-points"><span>بدون ضغط وقت</span><span>تصحيح فوري</span><span>حفظ المحاولات</span></div></div>' +
-        '<div class="panel self-test-setup"><h3>ابدأ تدريبًا جديدًا</h3>' +
-          '<div class="self-test-setup-grid"><div><label for="selfTestSubject">اختر المادة</label><select id="selfTestSubject">' + choices + '</select></div>' +
-          '<div><label for="selfTestCount">عدد الأسئلة</label><select id="selfTestCount">' +
-            '<option value="5">5 أسئلة</option><option value="10" selected>10 أسئلة</option>' +
-            '<option value="15">15 سؤالًا</option><option value="20">20 سؤالًا</option></select></div></div>' +
-          '<p id="selfTestBankInfo" class="hint" aria-live="polite"></p>' +
-          '<button type="button" class="p" id="selfTestStart">ابدأ التدريب</button></div>' +
-        '<section class="panel self-test-history"><div class="row"><h3>آخر محاولاتك</h3><span class="hint">آخر 5 محاولات</span></div>' +
-          '<div id="selfTestHistory">' + historyMarkup() + '</div></section>';
-
-      const subject = root.querySelector('#selfTestSubject');
-      const count = root.querySelector('#selfTestCount');
-      const info = root.querySelector('#selfTestBankInfo');
-      const start = root.querySelector('#selfTestStart');
-
-      function updateBankInfo() {
-        const bank = bankFor(subject.value);
-        info.textContent = bank.length
-          ? 'متاح ' + bank.length + ' سؤالًا في بنك هذه المادة. سيختار التدريب أسئلة متنوعة عشوائيًا.'
-          : 'لا توجد أسئلة متاحة لهذه المادة حاليًا.';
-        start.disabled = bank.length === 0;
-      }
-      subject.addEventListener('change', updateBankInfo);
-      count.addEventListener('change', updateBankInfo);
-      start.addEventListener('click', startTest);
-      updateBankInfo();
+        '<div class="self-test-list-head"><button class="s" type="button" id="selfTestBack">← المواد</button>' +
+          '<div><span class="welcome-kicker">اختبارات المادة</span><h2>' + selectedSubject.icon + ' ' + esc(selectedSubject.name) + '</h2>' +
+          '<p class="hint">اختر رقم الاختبار. المحاولات السابقة محفوظة ويمكنك إعادة أي اختبار.</p></div>' +
+          '<b>' + completed + ' / 20</b></div>' +
+        '<div class="self-test-exam-grid">' + Array.from({length:EXAMS_PER_SUBJECT}, (_,i) => {
+          const number = i + 1;
+          const attempts = attemptsFor(selectedSubject.id, number);
+          const best = bestScore(attempts);
+          return '<button type="button" class="self-test-exam-card" data-self-test-exam="' + number + '"' + (bank.length ? '' : ' disabled') + '>' +
+            '<span>اختبار ' + number + '</span>' +
+            '<b>' + (best === null ? 'لم يُجرّب' : 'أفضل نتيجة ' + best + '%') + '</b>' +
+            '<small>' + (attempts.length ? attempts.length + ' محاولة' : 'ابدأ الاختبار') + '</small>' +
+          '</button>';
+        }).join('') + '</div>' +
+        '<p class="hint">بنك هذه المادة يحتوي على ' + bank.length + ' سؤالًا؛ وعدد الأسئلة في الاختبار الواحد ' +
+          Math.min(QUESTIONS_PER_EXAM, bank.length) + '.</p>';
+      root.querySelector('#selfTestBack').addEventListener('click', renderSubjects);
+      root.querySelectorAll('[data-self-test-exam]').forEach(button => {
+        button.addEventListener('click', () => startTest(Number(button.dataset.selfTestExam)));
+      });
     }
 
-    function startTest() {
-      const subjectId = root.querySelector('#selfTestSubject').value;
-      const bank = bankFor(subjectId);
-      const requested = Number(root.querySelector('#selfTestCount').value);
-      if (!bank.length) return;
-      const questions = shuffle(bank).slice(0, Math.min(requested, bank.length));
-      const subject = SUBJECTS.find(item => item.id === subjectId)?.name || 'كل المواد';
+    function startTest(examNumber) {
+      const questions = testQuestions(selectedSubject.id, examNumber);
+      if (!questions.length) return;
       active = {
-        subjectId,
-        subject,
+        subject: selectedSubject.name,
+        subjectId: selectedSubject.id,
+        examNumber,
         questions,
-        index: 0,
-        answers: [],
-        correct: 0,
-        checked: false
+        answers: {}
       };
-      renderQuestion();
+      renderQuestions();
     }
 
-    function renderQuestion() {
+    function renderQuestions() {
       const a = active;
-      const q = a.questions[a.index];
       root.innerHTML =
-        '<div class="self-test-live-head"><div><span class="welcome-kicker">SELF TEST</span><h2>' + esc(a.subject) +
-          '</h2><p class="hint">السؤال ' + (a.index + 1) + ' من ' + a.questions.length + '</p></div>' +
-          '<strong class="self-test-progress">' + Math.round(a.index / a.questions.length * 100) + '%</strong></div>' +
-        '<div class="self-test-track"><span style="width:' + Math.round((a.index + 1) / a.questions.length * 100) + '%"></span></div>' +
-        '<article class="panel self-test-question" data-self-test-question>' +
-          '<div class="self-test-meta"><span>' + esc(q.unit || q.subject || a.subject) + '</span><span>' + esc(q.lesson || '') + '</span></div>' +
-          '<h3>' + esc(q.question) + '</h3>' +
-          '<div class="self-test-options">' + q.options.map((option, i) =>
-            '<label><input type="radio" name="selfTestAnswer" value="' + i + '"><span>' + esc(option) + '</span></label>'
-          ).join('') + '</div>' +
-          '<button type="button" class="p" id="selfTestCheck" data-self-test-check disabled>تحقق من إجابتي</button>' +
-          '<div class="self-test-feedback" data-self-test-feedback hidden aria-live="polite"></div>' +
-          '<div class="self-test-next-wrap"><button type="button" class="p" id="selfTestNext" data-self-test-next hidden>' +
-            (a.index === a.questions.length - 1 ? 'إنهاء التدريب وعرض النتيجة' : 'السؤال التالي') + '</button></div>' +
-        '</article>' +
-        '<p class="hint self-test-no-timer">لا يوجد مؤقت؛ خذ وقتك في التفكير قبل اختيار الإجابة.</p>';
-
-      const radios = [...root.querySelectorAll('input[name="selfTestAnswer"]')];
-      const check = root.querySelector('#selfTestCheck');
-      const next = root.querySelector('#selfTestNext');
-      const feedback = root.querySelector('[data-self-test-feedback]');
-      radios.forEach(radio => radio.addEventListener('change', () => { check.disabled = false; }));
-      check.addEventListener('click', () => {
-        const selected = radios.find(radio => radio.checked);
-        if (!selected || a.checked) return;
-        const selectedIndex = Number(selected.value);
-        const isCorrect = selectedIndex === Number(q.answer);
-        if (isCorrect) a.correct++;
-        a.answers[a.index] = {selected:selectedIndex, correct:isCorrect};
-        a.checked = true;
-        radios.forEach(radio => { radio.disabled = true; });
-        check.disabled = true;
-        check.hidden = true;
-        feedback.hidden = false;
-        feedback.classList.toggle('is-correct', isCorrect);
-        feedback.classList.toggle('is-wrong', !isCorrect);
-        feedback.innerHTML =
-          '<b>' + (isCorrect ? 'إجابة صحيحة!' : 'الإجابة غير صحيحة') + '</b>' +
-          (!isCorrect ? '<p>الإجابة الصحيحة: <strong>' + esc(q.options[q.answer]) + '</strong></p>' : '') +
-          (q.explanation ? '<p>' + esc(q.explanation) + '</p>' : '');
-        next.hidden = false;
+        '<div class="self-test-live-head"><button type="button" class="s" id="selfTestExit">قائمة الاختبارات</button>' +
+          '<div><span class="welcome-kicker">اختبر نفسك</span><h2>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</h2>' +
+          '<p class="hint">' + a.questions.length + ' أسئلة · لا يوجد مؤقت · النتيجة بعد التسليم</p></div></div>' +
+        '<div class="self-test-question-list">' + a.questions.map((q,i) =>
+          '<article class="panel self-test-question" data-self-test-question="' + i + '">' +
+            '<div class="self-test-meta"><span>السؤال ' + (i+1) + ' من ' + a.questions.length + '</span>' +
+              '<small>' + esc(q.subject || a.subject) + ' · ' + esc(q.lesson || '') + '</small></div>' +
+            '<h3>' + esc(q.question) + '</h3>' +
+            '<div class="self-test-options">' + q.options.map((option,j) =>
+              '<label><input type="radio" name="selfTestAnswer-' + i + '" value="' + j + '"><span>' + esc(option) + '</span></label>'
+            ).join('') + '</div></article>'
+        ).join('') + '</div>' +
+        '<div class="self-test-submit-bar"><span id="selfTestAnswered">أجبت عن 0 من ' + a.questions.length + '</span>' +
+          '<button type="button" class="p" id="selfTestSubmit" disabled>سلّم الاختبار واعرض النتيجة</button></div>';
+      root.querySelector('#selfTestExit').addEventListener('click', renderExamList);
+      root.querySelectorAll('.self-test-question input[type="radio"]').forEach(input => {
+        input.addEventListener('change', () => {
+          const index = Number(input.closest('[data-self-test-question]').dataset.selfTestQuestion);
+          a.answers[index] = Number(input.value);
+          root.querySelector('#selfTestAnswered').textContent =
+            'أجبت عن ' + Object.keys(a.answers).length + ' من ' + a.questions.length;
+          root.querySelector('#selfTestSubmit').disabled = Object.keys(a.answers).length !== a.questions.length;
+        });
       });
-      next.addEventListener('click', () => {
-        if (!a.checked) return;
-        if (a.index === a.questions.length - 1) finishTest();
-        else {
-          a.index++;
-          a.checked = false;
-          renderQuestion();
-        }
-      });
+      root.querySelector('#selfTestSubmit').addEventListener('click', finishTest);
     }
 
     function finishTest() {
       const a = active;
-      const percent = Math.round(a.correct / a.questions.length * 100);
+      if (!a || Object.keys(a.answers).length !== a.questions.length) return;
+      let correct = 0;
+      const review = a.questions.map((q,i) => {
+        const selected = a.answers[i];
+        const isCorrect = selected === Number(q.answer);
+        if (isCorrect) correct++;
+        return {...q, selected, isCorrect};
+      });
+      const percent = Math.round(correct / a.questions.length * 100);
       const record = {
         id: Date.now().toString(36),
         subject: a.subject,
         subjectId: a.subjectId,
+        examNumber: a.examNumber,
         total: a.questions.length,
-        correct: a.correct,
+        correct,
         percent,
         date: new Date().toLocaleString('ar-EG')
       };
       state.selfTestHistory.unshift(record);
-      state.selfTestHistory = state.selfTestHistory.slice(0, 30);
+      state.selfTestHistory = state.selfTestHistory.slice(0, 200);
       save();
-
       root.innerHTML =
-        '<div class="self-test-result"><span class="welcome-kicker">YOUR RESULT</span><h2>' +
-          (percent >= 85 ? 'ممتاز! استمر 👏' : percent >= 70 ? 'أحسنت، واصل التدريب' : 'انتهى التدريب — راجع الإجابات') +
-          '</h2><div class="self-test-score">' + percent + '<small>%</small></div>' +
-          '<p>إجابات صحيحة: <b>' + a.correct + ' من ' + a.questions.length + '</b></p>' +
-          '<button type="button" class="p" id="selfTestAgain">ابدأ تدريبًا جديدًا</button></div>' +
-        '<section class="self-test-review"><h3>مراجعة إجاباتك</h3>' +
-          a.questions.map((q, i) => {
-            const answer = a.answers[i];
-            return '<article class="self-test-review-card ' + (answer.correct ? 'is-correct' : 'is-wrong') + '">' +
-              '<b>السؤال ' + (i + 1) + ': ' + esc(q.question) + '</b>' +
-              '<p>إجابتك: ' + esc(q.options[answer.selected]) + '</p>' +
+        '<div class="self-test-result"><span class="welcome-kicker">نتيجة الاختبار</span>' +
+          '<h2>' + (percent >= 85 ? 'ممتاز! استمر 👏' : percent >= 70 ? 'أحسنت، واصل التدريب' : 'انتهى الاختبار — راجع أخطاءك') + '</h2>' +
+          '<div class="self-test-score">' + percent + '<small>%</small></div>' +
+          '<p>إجابات صحيحة: <b>' + correct + ' من ' + a.questions.length + '</b></p>' +
+          '<p>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</p>' +
+          '<div class="self-test-result-actions"><button type="button" class="p" id="selfTestAgain">إعادة الاختبار</button>' +
+          '<button type="button" class="s" id="selfTestToList">قائمة اختبارات المادة</button></div></div>' +
+        '<section class="self-test-review"><h3>تصحيح الإجابات</h3>' +
+          review.map((q,i) =>
+            '<article class="self-test-review-card ' + (q.isCorrect ? 'is-correct' : 'is-wrong') + '">' +
+              '<b>السؤال ' + (i+1) + ': ' + esc(q.question) + '</b>' +
+              '<p>إجابتك: ' + esc(q.options[q.selected]) + '</p>' +
               '<p>الإجابة الصحيحة: <strong>' + esc(q.options[q.answer]) + '</strong></p>' +
               (q.explanation ? '<p class="hint">' + esc(q.explanation) + '</p>' : '') +
               '<small>' + esc(q.subject || a.subject) + ' · ' + esc(q.lesson || '') + '</small>' +
-            '</article>';
-          }).join('') +
-        '</section>';
-      root.querySelector('#selfTestAgain').addEventListener('click', renderSetup);
+            '</article>'
+          ).join('') + '</section>';
+      root.querySelector('#selfTestAgain').addEventListener('click', () => startTest(a.examNumber));
+      root.querySelector('#selfTestToList').addEventListener('click', renderExamList);
     }
 
     function render() {
-      renderSetup();
+      renderSubjects();
     }
 
-    renderSetup();
-    return {render};
+    renderSubjects();
+    return {render:renderSubjects};
   }
 
   global.StudySelfTest = Object.freeze({init});

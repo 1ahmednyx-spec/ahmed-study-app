@@ -1,5 +1,5 @@
 /* Ahmed Study Platform — Physics 2027 detailed reference
- * Original learning support. Verify the final lesson order and scope against the official 2026/2027 Ministry book.
+ * Original learning support based on the user-provided Physics Reference (Egypt 2027) PDF; no Ministry textbook is used.
  */
 (function () {
   'use strict';
@@ -50,15 +50,14 @@
         <span class="welcome-kicker">PHYSICS • GRADE 12 • 2026/2027</span>
         <h2>مرجع الفيزياء — شرح وقوانين وأفكار حل</h2>
         <p>شرح بالمصري البسيط، قوانين ووحدات، إمتى تستخدم القانون، أمثلة محلولة، وأفكار مسائل وتدريب سريع.</p>
-        <div class="course-links"><a href="https://studentbooks.moe.gov.eg/Books" target="_blank" rel="noopener">كتاب الوزارة الرسمي ↗</a></div>
-        <p class="course-muted">الكتاب الرسمي هو المرجع النهائي لترتيب الدروس وحدود المقرر. راجع أي تحديث وزاري قبل الاعتماد على خريطة المحتوى.</p>
+        <p class="course-muted">محتوى تعليمي مستقل أُعدّ اعتمادًا على مرجع الفيزياء المرفق، مع شرح وأمثلة وتدريبات أصلية.</p>
       </div>
       <div class="panel">
         <div class="row"><div><b>تقدمك في المرجع</b><div class="hint">${completed} من ${lessons.length} درس مكتمل</div></div><strong>${percent}%</strong></div>
         <div class="course-meter"><span style="width:${percent}%"></span></div>
         <label for="physicsSearch">ابحث عن درس أو قانون</label><input id="physicsSearch" type="search" placeholder="مثال: قانون أوم، فاراداي، المقاومة… " value="${esc(query)}">
       </div>
-      <div class="panel"><b>خريطة المرجع</b><p class="hint">المنهج منظم في وحدتين و8 فصول. المرجع يقسم الشرح إلى 17 موضوعًا تعليميًا مرتبطًا بفصول الكتاب، مع مراجعة حدود كل فصل وفق كتاب الوزارة.</p></div>
+      <div class="panel"><b>خريطة المرجع</b><p class="hint">المرجع منظم في وحدتين و8 فصول، ويغطي 17 موضوعًا تعليميًا وفق المرجع المرفق.</p></div>
       ${visible.length ? visible.map(lesson => `
         <details class="course-unit physics-lesson" ${query ? 'open' : ''}>
           <summary><span class="course-tag">${esc(lesson.chapter)}</span><b>${esc(lesson.title)}</b><span class="hint">${done[lesson.index]?'✓ تمت المذاكرة':'افتح الشرح'}</span></summary>
@@ -76,7 +75,7 @@
             <label class="physics-complete"><input type="checkbox" data-physics-done="${lesson.index}" ${done[lesson.index]?'checked':''}> علّم الدرس كمكتمل</label>
           </div>
         </details>${lessons.findIndex(item=>item.chapter===lesson.chapter)===lesson.index ? '<div class="physics-unit-test-wrap"><button class="s" type="button" data-physics-unit-start="'+lesson.index+'">اختبار الفصل ('+lessons.filter(item=>item.chapter===lesson.chapter).length+' أسئلة)</button><div id="physics-unit-test-'+lesson.index+'" class="physics-unit-test" hidden></div></div>' : ''}`).join('') : '<div class="panel empty">مفيش نتائج مطابقة للبحث.</div>'}
-      <p class="hint">تنبيه علمي: المرجع مساعد للمذاكرة، وقد تتغير تفاصيل أو حدود مقرر 2027. طابق ترتيب الدروس والتعريفات والثوابت مع كتاب الوزارة والمدرس.</p>`;
+      <p class="hint">تنبيه علمي: هذا مرجع تعليمي مستقل مبني على الملف المرجعي المرفق؛ راجع مدرس المادة عند وجود تحديثات أو اختلافات علمية.</p>`;
   }
   document.addEventListener('input', event => { if (event.target.id === 'physicsSearch') { const pos = event.target.selectionStart; render(); const input = document.getElementById('physicsSearch'); input?.focus(); input?.setSelectionRange(pos,pos); } });
   document.addEventListener('change', event => {

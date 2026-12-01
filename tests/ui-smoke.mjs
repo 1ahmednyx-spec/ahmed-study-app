@@ -99,6 +99,9 @@ try {
     if (!cachedPhysics) throw new Error('Physics reference is missing from the offline app cache');
   });
 
+  await page.locator('[data-tab="home"]').click();
+  await page.locator('#home').waitFor({ state: 'visible' });
+
   assert.equal(englishCourseResponse.status(), 200, 'English course module must be served');
   assert.equal(englishLearningPathResponse.status(), 200, 'Separate English learning path module must be served');
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');

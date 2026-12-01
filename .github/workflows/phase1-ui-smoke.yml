@@ -7,10 +7,12 @@ on:
       - phase-2-modular-foundation
       - feature/subjects-2027-on-main
       - feature/past-exam-archive
+      - feature/physics-reference-2027
   pull_request:
     branches:
       - main
       - phase-1-ui-foundation
+      - migration/netlify-platform
   workflow_dispatch:
 
 permissions:

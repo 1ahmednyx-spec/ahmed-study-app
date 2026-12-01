@@ -607,17 +607,6 @@ try {
       await biologyReview.locator('[data-review-check="0"]').click();
       await biologyReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
-    if (item.tab === 'math2027') {
-      await page.locator('[data-tab="math2027"]').click();
-      const mathReview = page.locator('#mathReferenceReview');
-      await mathReview.locator('.course-hero h2').getByText('مراجعة الرياضيات — منهج مصر 2027').waitFor({state:'visible'});
-      assert.equal(await mathReview.locator('details.course-unit').count(), 3, 'Mathematics reference review must contain its three sections');
-      await mathReview.locator('[data-review-done="0"]').check();
-      assert.equal(await mathReview.locator('[data-review-count]').textContent(), '1 / 3', 'Mathematics review progress must update after checking a section');
-      await mathReview.locator('input[name="math-q0"][value="2"]').check();
-      await mathReview.locator('[data-review-check="0"]').click();
-      await mathReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
-    }
     if (item.tab === 'chemistry2027') {
       await page.locator('[data-tab="chemistry2027"]').click();
       const chemistryReview = page.locator('#chemistryReferenceReview');
@@ -631,6 +620,17 @@ try {
     if (item.tab === 'math2027') {
       await page.locator('#ministrySubjectDetail').getByText('كتاب الرياضيات التطبيقية باللغة العربية — الفصل الدراسي الأول').waitFor({state:'visible'});
       assert.equal(await page.locator('#trk').inputValue(), 'math', 'Mathematics course must switch the library to the Math track');
+    }
+    if (item.tab === 'math2027') {
+      await page.locator('[data-tab="math2027"]').click();
+      const mathReview = page.locator('#mathReferenceReview');
+      await mathReview.locator('.course-hero h2').getByText('مراجعة الرياضيات — منهج مصر 2027').waitFor({state:'visible'});
+      assert.equal(await mathReview.locator('details.course-unit').count(), 3, 'Mathematics reference review must contain its three sections');
+      await mathReview.locator('[data-review-done="0"]').check();
+      assert.equal(await mathReview.locator('[data-review-count]').textContent(), '1 / 3', 'Mathematics review progress must update after checking a section');
+      await mathReview.locator('input[name="math-q0"][value="2"]').check();
+      await mathReview.locator('[data-review-check="0"]').click();
+      await mathReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
   }
   await page.locator('[data-tab="english2027"]').click();

@@ -271,7 +271,7 @@ try {
   await page.locator('#enterPlatform').click();
   await page.locator('#welcomeScreen').waitFor({ state: 'hidden' });
   await page.locator('#home').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 19, 'Smart revision, exam center, English learning path, five subject tabs, and teacher platforms must preserve all existing tabs');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 20, 'Self-test must be added without removing existing platform tabs');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
@@ -410,6 +410,30 @@ try {
   assert.equal(await page.locator('#examCenterRoot .exam-review').count(), 5, 'Exam center must review every submitted answer');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).examHistory.length), 1, 'Exam result must persist in local study data');
   assert.equal(await page.locator('#examCenterRoot #examHistory .exam-history-item').count(), 1, 'Exam center must display the saved attempt in history');
+  // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
+  await page.locator('[data-tab="selfTest"]').click();
+  assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
+  for (const subjectId of ['arabic2027','englishPath','chemistry2027','physics2027','biology2027','math2027']) {
+    await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
+    assert.equal(await page.locator('#selfTestRoot .self-test-exam-card').count(), 20, subjectId + ' must provide twenty numbered exams');
+    await page.locator('#selfTestBack').click();
+  }
+  await page.locator('#selfTestRoot [data-self-test-subject="math2027"]').click();
+  await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
+  const selfQuestions = page.locator('#selfTestRoot .self-test-question');
+  const selfQuestionCount = await selfQuestions.count();
+  assert.ok(selfQuestionCount > 0 && selfQuestionCount <= 10, 'Each self-test must contain up to ten questions');
+  assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), true, 'Self-test submission must wait until all answers are selected');
+  for (let i=0; i<selfQuestionCount; i++) {
+    await selfQuestions.nth(i).locator('input[type="radio"]').first().check();
+  }
+  assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), false, 'Self-test must enable submission after every question is answered');
+  assert.equal(await page.locator('#selfTestRoot .self-test-result').count(), 0, 'Self-test result must remain hidden before submission');
+  await page.locator('#selfTestRoot #selfTestSubmit').click();
+  await page.locator('#selfTestRoot .self-test-result').waitFor({state:'visible'});
+  assert.equal(await page.locator('#selfTestRoot .self-test-review-card').count(), selfQuestionCount, 'Self-test must show corrections for every submitted question');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).selfTestHistory.length), 1, 'Self-test attempt must be saved locally');
+
 
   // Ministry library must show the 2026/2027 track subjects and shared pass/fail subjects.
   await page.locator('[data-tab="library"]').click();
@@ -1035,13 +1059,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v39'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v40'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
     });
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v36 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v40 must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');
@@ -1061,7 +1085,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v39');
+      const cache = await caches.open('ahmed-study-platform-v40');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

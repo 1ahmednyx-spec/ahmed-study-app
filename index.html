@@ -49,6 +49,7 @@
       <button type="button" role="tab" aria-selected="false" data-tab="arabic2027"><span aria-hidden="true">📖</span> عربي 2027</button>
       <button type="button" role="tab" aria-selected="false" data-tab="chat"><span aria-hidden="true">💬</span> خبير الإنجليزي</button>
       <button type="button" role="tab" aria-selected="false" data-tab="examCenter"><span aria-hidden="true">✍️</span> مركز الاختبارات</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
       <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="reviewCenter"><span aria-hidden="true">🔄</span> المراجعة الذكية</button>
       <button type="button" role="tab" aria-selected="false" data-tab="prac"><span aria-hidden="true">🎯</span> التدريب والخطة</button>
@@ -70,6 +71,7 @@
         <div class="dashboard-panel"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>وصول سريع</h2></div></div><div class="quick-links">
           <button type="button" data-go-tab="notes"><span aria-hidden="true">📝</span><b>ملخصاتي</b><small>احفظ وراجع ملخصات الدروس</small></button>
           <button type="button" data-go-tab="prac"><span aria-hidden="true">🎯</span><b>التدريب والخطة</b><small>سجّل حل الأسئلة ونظّم أسبوعك</small></button>
+          <button type="button" data-go-tab="selfTest"><span aria-hidden="true">✅</span><b>اختبر نفسك</b><small>20 اختبارًا لكل مادة مع نتيجة بعد التسليم</small></button>
           <button type="button" data-go-tab="reviewCenter"><span aria-hidden="true">🔄</span><b>المراجعة الذكية</b><small>راجع كلماتك وأخطاءك والدروس المكتملة</small></button>
           <button type="button" data-go-tab="library"><span aria-hidden="true">📚</span><b>مكتبة الوزارة</b><small>كتب الصف الثالث الثانوي حسب المادة</small></button>
           <button type="button" data-go-tab="teacherPlatforms"><span aria-hidden="true">👨‍🏫</span><b>منصات المدرسين</b><small>روابط المدرسين والمنصات التعليمية في مكان واحد</small></button>
@@ -162,6 +164,10 @@
 <section id="examCenter" hidden>
   <div class="exam-intro"><h2>مركز الاختبارات</h2><p>امتحانات تفاعلية من أسئلة الدروس الموجودة في المنصة، مع توقيت وتصحيح ومراجعة للنتائج.</p></div>
   <div id="examCenterRoot"></div>
+</section>
+
+<section id="selfTest" hidden>
+  <div id="selfTestRoot" aria-label="قسم اختبر نفسك"></div>
 </section>
 
 <section id="pastExamArchive" hidden>
@@ -355,6 +361,7 @@
 <script src="./assets/js/features/physics-reference.js"></script>
 <script src="./assets/js/features/chemistry-english-review.js"></script>
 <script src="./assets/js/features/exam-center.js"></script>
+<script src="./assets/js/features/self-test.js"></script>
 <script src="./assets/js/features/past-exam-archive.js"></script>
 <script src="./assets/js/features/ministry-library.js"></script>
 <script src="./assets/js/features/english-coach.js"></script>

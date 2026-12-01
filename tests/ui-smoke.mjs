@@ -586,6 +586,7 @@ try {
     await page.locator('#ministrySubjectDetail h2').getByText(item.name).waitFor({state:'visible'});
     await page.locator('#ministrySubjectDetail').getByText(item.title).waitFor({state:'visible'});
     if (item.tab === 'chemistry2027') {
+      await page.locator('[data-tab="chemistry2027"]').click();
       const chemistryReview = page.locator('#chemistryReferenceReview');
       assert.equal(await chemistryReview.locator('details.course-unit').count(), 5, 'Chemistry reference review must contain all five chapters');
       await chemistryReview.locator('[data-review-done="0"]').check();

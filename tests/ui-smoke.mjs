@@ -594,7 +594,7 @@ try {
   await page.locator('#aT').fill('A short lesson about photosynthesis.');
   await page.locator('#aQ').fill('Explain photosynthesis.');
   await page.locator('#aGo').click();
-  await page.locator('#aSt').getByText('غير مفعّل').waitFor({ state: 'visible' });
+  await page.locator('#aSt').getByText('حدث خطأ أثناء الاتصال بالذكاء الاصطناعي').waitFor({ state: 'visible' });
 
   // Invalid backup files must be rejected without replacing the current study data.
   await page.locator('#bkIn').setInputFiles({

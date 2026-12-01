@@ -104,13 +104,78 @@
       'في تحليل القصة حدّد الشخصيات والزمان والمكان ووجهة السرد والصراع، ثم اربط النهاية بتطور الحدث.'
     ],quiz:{q:'أفضل طريقة لمراجعة فصل من «الأيام»:',o:['حفظ عنوانه فقط','ربط الحدث بالشخصية وأثره','تجاهل الراوي','حفظ جمل طويلة'],a:1,why:'الربط بين الحدث والشخصية والدلالة يثبت الفهم.'}}
   ];
+
+  const MATH = [
+    {title:'الرياضيات البحتة — الجبر والهندسة الفراغية',points:[
+      'نظرية ذات الحدين: الحد العام في مفكوك (a+b)^n هو T(r+1)=C(n,r) a^(n−r) b^r، وعدد الحدود n+1. حدّد قيمة r من أس المتغير المطلوب.',
+      'في النسبة بين حدين متتاليين استخدم صيغة الحد العام، وانتبه إلى فهرسة r وإشارات الأسس.',
+      'العدد المركب z=a+bi يمثّل نقطة في مستوى أرجاند، ومقياسه |z|=√(a²+b²)، وتكتب صورته المثلثية r(cosθ+i sinθ). راعِ الربع عند تحديد السعة.',
+      'نظرية ديموافر: [r(cosθ+i sinθ)]^n = r^n(cos nθ+i sin nθ)، وتفيد في القوى والجذور النونية.',
+      'النقطة في الفراغ تحدد بثلاثة إحداثيات (x,y,z)، والمسافة بين نقطتين تُحسب بامتداد نظرية فيثاغورس إلى ثلاثة أبعاد.',
+      'المتجه له مقدار واتجاه؛ الضرب القياسي a·b=|a||b|cosθ ناتجه كمية قياسية، والضرب الاتجاهي ناتجه متجه عمودي.',
+      'في معادلات المستقيم والمستوى: استخدم متجه اتجاه للمستقيم ومتجهًا عموديًا للمستوى.'
+    ],quiz:{q:'مقياس العدد المركب 3+4i يساوي:',o:['3','4','5','7'],a:2,why:'|z|=√(3²+4²)=√25=5.'}},
+    {title:'الرياضيات البحتة — التفاضل والتكامل',points:[
+      'في الاشتقاق الضمني نشتق طرفي العلاقة بالنسبة إلى x مع اعتبار y دالة في x؛ لذلك d(y²)/dx=2y(dy/dx).',
+      'في التمثيل البارامتري: dy/dx=(dy/dt)/(dx/dt)، بشرط أن dx/dt لا يساوي صفرًا.',
+      'المشتقة الثانية هي مشتقة المشتقة الأولى، وتفيد في دراسة التقعر والتغير. مثال: إذا f(x)=x³ فإن f′(x)=3x² وf′′(x)=6x.',
+      'مشتقة e^x هي e^x، ومشتقة a^x هي a^x ln(a)، ومشتقة ln(x) هي 1/x عندما x موجب. استخدم قاعدة السلسلة للدوال المركبة.',
+      'في المعدلات الزمنية المرتبطة: اكتب العلاقة بين الكميات، ثم اشتق بالنسبة إلى الزمن، وبعد ذلك عوّض بالقيم.',
+      'إشارة المشتقة الأولى تحدد التزايد والتناقص؛ والنقاط الحرجة مرشحة لقيم عظمى أو صغرى. استخدم جدول إشارة عند الحاجة.',
+      'التكامل المحدد: إذا كانت F′=f فإن ∫ من a إلى b f(x)dx = F(b)−F(a). وقد تتطلب المساحة الهندسية تقسيم الفترة أو مراعاة القيمة المطلقة.'
+    ],quiz:{q:'مشتقة ln(x) عندما x موجب تساوي:',o:['x','1/x','ln(x)','e^x'],a:1,why:'قاعدة الاشتقاق الأساسية: d(ln x)/dx=1/x.'}},
+    {title:'الرياضيات التطبيقية — الاستاتيكا والديناميكا',points:[
+      'عزم القوة حول نقطة = مقدار القوة × ذراع العزم العمودي. ثبّت اتجاهًا موجبًا للدوران عند كتابة معادلات العزوم.',
+      'اتزان الجسم في المستوى يتطلب ΣFx=0 وΣFy=0 للاتزان الانتقالي، وΣM=0 للاتزان الدوراني.',
+      'الازدواج قوتان متوازيتان متساويتان ومتضادتان وخطا عملهما مختلفان؛ محصلتهما قوة صفرية وعزمهما غير صفري.',
+      'الحركة في خط مستقيم توصف بالإزاحة والسرعة والعجلة؛ السرعة معدل تغير الإزاحة، والعجلة معدل تغير السرعة المتجهة.',
+      'قانون نيوتن الثاني: ΣF=ma. في الأجسام المتصلة ارسم مخطط قوى لكل جسم واكتب معادلة مستقلة له.',
+      'كمية الحركة p=mv، والدفع يساوي التغير في كمية الحركة Δp ويساوي القوة المتوسطة × زمن التأثير.',
+      'الشغل W=Fs cosθ، والطاقة الحركية ½mv²، والقدرة هي معدل بذل الشغل.'
+    ],quiz:{q:'شرط الاتزان الانتقالي في المستوى هو:',o:['ΣFx=0 وΣFy=0','ΣM=1','القوة المحصلة أكبر ما يمكن','عدم وجود وزن'],a:0,why:'يجب أن تنعدم محصلة القوى في الاتجاهين الأفقي والرأسي.'}}
+  ];
+  const BIO = [
+    {title:'التركيب والوظيفة في الكائنات الحية',points:[
+      'الدعامة تحافظ على شكل الكائن وتساعده على مقاومة المؤثرات. في النبات توجد دعامة فسيولوجية مرتبطة بضغط الامتلاء، ودعامة تركيبية مرتبطة بالجدر السميكة.',
+      'في الإنسان يعتمد الهيكل على العظام والغضاريف والأربطة، وتعمل العضلات والهيكل العظمي والمفاصل معًا في الحركة.',
+      'تفسير انقباض العضلة يعتمد على انزلاق خيوط الأكتين والميوسين مع استهلاك ATP.',
+      'العضلات الهيكلية غالبًا تعمل في أزواج متضادة؛ انقباض إحداها يصاحبه ارتخاء الأخرى.'
+    ],quiz:{q:'ضغط الامتلاء في الخلية النباتية يساهم في:',o:['الدعامة الفسيولوجية','هضم الغذاء','نقل السيال العصبي','تكوين الأمشاج'],a:0,why:'ضغط الامتلاء يمنح الأنسجة النباتية صلابة ودعامة فسيولوجية.'}},
+    {title:'التنسيق الهرموني',points:[
+      'الغدد الصماء تفرز هرموناتها مباشرة إلى الدم، وتستجيب لها الخلايا المستهدفة التي تمتلك مستقبلات مناسبة.',
+      'الغدة النخامية ترتبط بتحت المهاد وتفرز هرمونات تنظّم غددًا أخرى ووظائف مثل النمو والتكاثر والاتزان المائي.',
+      'هرمونات الغدة الدرقية تؤثر في معدل الأيض والنمو، وهرمون جار الدرقية ينظم مستوى الكالسيوم في الدم.',
+      'البنكرياس يفرز الأنسولين والجلوكاجون لتنظيم سكر الدم: الأنسولين يخفضه والجلوكاجون يرفعه.',
+      'الغدد الكظرية تشارك في الاستجابة للضغط وتنظيم الأملاح، والغدد التناسلية تفرز هرمونات الصفات الجنسية.'
+    ],quiz:{q:'أي هرمون يساعد على خفض تركيز الجلوكوز في الدم؟',o:['الجلوكاجون','الأنسولين','الأدرينالين','الكورتيزول'],a:1,why:'الأنسولين يساعد على دخول الجلوكوز إلى الخلايا وتخزينه، فيخفض تركيزه في الدم.'}},
+    {title:'التكاثر',points:[
+      'التكاثر اللاجنسي يتم غالبًا من فرد واحد دون اتحاد أمشاج، وينتج أفرادًا متشابهين وراثيًا غالبًا.',
+      'التكاثر الجنسي يعتمد على اتحاد الأمشاج، ويزيد التنوع الوراثي نتيجة إعادة خلط المادة الوراثية.',
+      'في الإنسان تشمل العملية تكوين الأمشاج والإخصاب وتطور الجنين؛ ويحدث الإخصاب غالبًا في قناة فالوب.',
+      'بعد الإخصاب تحدث انقسامات مبكرة، ثم تنغرس الكيسة الأريمية في بطانة الرحم.'
+    ],quiz:{q:'المكان المعتاد لحدوث الإخصاب في الإنسان هو:',o:['الرحم','قناة فالوب','المبيض','عنق الرحم'],a:1,why:'يحدث الإخصاب غالبًا في قناة فالوب قبل انتقال الجنين المبكر إلى الرحم.'}},
+    {title:'المناعة',points:[
+      'خط الدفاع الأول يشمل الجلد والأغشية المخاطية والإفرازات، وهي حواجز تحمي الجسم من دخول مسببات المرض.',
+      'المناعة الفطرية سريعة وغير متخصصة، وتشارك فيها الخلايا البلعمية والاستجابة الالتهابية.',
+      'الخلايا الليمفاوية تتعرف على مولدات الضد؛ الخلايا البائية تتمايز إلى خلايا بلازمية تفرز الأجسام المضادة، والخلايا التائية تشارك في المناعة الخلوية وتنظيم الاستجابة.',
+      'المناعة النشطة تنتج عندما يصنع الجسم استجابته بعد عدوى أو تطعيم، أما السلبية فتنتج من انتقال أجسام مضادة جاهزة وتكون مؤقتة غالبًا.',
+      'التطعيم يحفز الذاكرة المناعية، بينما المصل يوفر أجسامًا مضادة جاهزة وحماية فورية مؤقتة.'
+    ],quiz:{q:'الخلايا التي تفرز الأجسام المضادة هي:',o:['الخلايا البلازمية','كرات الدم الحمراء','الخلايا العصبية','الخلايا العضلية'],a:0,why:'الخلايا البلازمية تنتج من تمايز الخلايا البائية وتفرز الأجسام المضادة.'}},
+    {title:'البيولوجيا الجزيئية والبيئة',points:[
+      'DNA جزيء مزدوج السلسلة يحمل المعلومات الوراثية؛ ترتبط القواعد تكامليًا A مع T وG مع C.',
+      'تضاعف DNA شبه محافظ؛ كل جزيء جديد يحتوي شريطًا قديمًا وآخر جديدًا.',
+      'RNA غالبًا أحادي السلسلة ويحتوي اليوراسيل بدل الثايمين: mRNA ينقل الشفرة، وtRNA يحمل الأحماض الأمينية، وrRNA يدخل في تركيب الريبوسوم.',
+      'النسخ ينقل المعلومات من DNA إلى mRNA، والترجمة تقرأ كودونات mRNA على الريبوسوم لتكوين سلسلة بروتينية.',
+      'في الأنظمة البيئية تنتقل الطاقة من المنتجات إلى المستهلكات عبر العلاقات الغذائية، ويتأثر التوازن البيئي بتغير المكونات.'
+    ],quiz:{q:'النوع الذي ينقل الشفرة الوراثية من DNA إلى الريبوسوم هو:',o:['tRNA','mRNA','rRNA','DNA'],a:1,why:'mRNA هو الحمض النووي الرسول الذي يحمل الشفرة إلى الريبوسوم.'}}
+  ];
   function init({state,save}) {
     const S=state;
     S.referenceReviewDone=S.referenceReviewDone||{};
     const render=(id,data,key)=> {
       const root=document.getElementById(id); if(!root)return;
       const done=S.referenceReviewDone[key]||{};
-      root.innerHTML=`<div class="course-hero"><h2>${key==='chem'?'مراجعة الكيمياء — منهج مصر 2027':key==='eng'?'مراجعة اللغة الإنجليزية — منهج مصر 2027':'مراجعة اللغة العربية — منهج مصر 2027'}</h2><p>مراجعة مركزة مبنية على المرجع المرفق: أهم الأفكار والقوانين والأمثلة التدريبية.</p><p class="course-muted">علّم كل باب أو محور بعد مراجعته، ثم اختبر فهمك في الأسئلة القصيرة.</p></div><div class="panel"><div class="row"><b>تقدم المراجعة</b><b data-review-count>${Object.values(done).filter(Boolean).length} / ${data.length}</b></div><div class="course-meter"><span data-review-bar style="width:${Math.round(Object.values(done).filter(Boolean).length/data.length*100)}%"></span></div></div><div class="course-grid">${data.map((item,i)=>`<details class="course-unit" open><summary><b>${i+1}. ${item.title}</b></summary><div class="course-unit-body"><ul>${item.points.map(p=>`<li>${p}</li>`).join('')}</ul><label><input type="checkbox" data-review-done="${i}" ${done[i]?'checked':''} style="width:auto"> أتممت مراجعة هذا الجزء</label><div class="course-question"><b>اختبر نفسك: ${item.quiz.q}</b>${item.quiz.o.map((o,j)=>`<label><input type="radio" name="${key}-q${i}" value="${j}" style="width:auto"> ${o}</label>`).join('')}<button type="button" class="s" data-review-check="${i}">تحقق من الإجابة</button><p class="course-feedback" data-review-feedback="${i}" hidden></p></div></div></details>`).join('')}</div>`;
+      root.innerHTML=`<div class="course-hero"><h2>${key==='chem'?'مراجعة الكيمياء — منهج مصر 2027':key==='eng'?'مراجعة اللغة الإنجليزية — منهج مصر 2027':key==='arabic'?'مراجعة اللغة العربية — منهج مصر 2027':key==='math'?'مراجعة الرياضيات — منهج مصر 2027':'مراجعة الأحياء — منهج مصر 2027'}</h2><p>مراجعة مركزة مبنية على المرجع المرفق: أهم الأفكار والقوانين والأمثلة التدريبية.</p><p class="course-muted">علّم كل باب أو محور بعد مراجعته، ثم اختبر فهمك في الأسئلة القصيرة.</p></div><div class="panel"><div class="row"><b>تقدم المراجعة</b><b data-review-count>${Object.values(done).filter(Boolean).length} / ${data.length}</b></div><div class="course-meter"><span data-review-bar style="width:${Math.round(Object.values(done).filter(Boolean).length/data.length*100)}%"></span></div></div><div class="course-grid">${data.map((item,i)=>`<details class="course-unit" open><summary><b>${i+1}. ${item.title}</b></summary><div class="course-unit-body"><ul>${item.points.map(p=>`<li>${p}</li>`).join('')}</ul><label><input type="checkbox" data-review-done="${i}" ${done[i]?'checked':''} style="width:auto"> أتممت مراجعة هذا الجزء</label><div class="course-question"><b>اختبر نفسك: ${item.quiz.q}</b>${item.quiz.o.map((o,j)=>`<label><input type="radio" name="${key}-q${i}" value="${j}" style="width:auto"> ${o}</label>`).join('')}<button type="button" class="s" data-review-check="${i}">تحقق من الإجابة</button><p class="course-feedback" data-review-feedback="${i}" hidden></p></div></div></details>`).join('')}</div>`;
       root.addEventListener('change',e=>{if(e.target.matches('[data-review-done]')){done[e.target.dataset.reviewDone]=e.target.checked;S.referenceReviewDone[key]=done;save();root.querySelector('[data-review-count]').textContent=Object.values(done).filter(Boolean).length+' / '+data.length;root.querySelector('[data-review-bar]').style.width=Math.round(Object.values(done).filter(Boolean).length/data.length*100)+'%';}});
       root.addEventListener('click',e=>{const b=e.target.closest('[data-review-check]');if(!b)return;const i=+b.dataset.reviewCheck,q=data[i].quiz,selected=root.querySelector(`input[name="${key}-q${i}"]:checked`),f=root.querySelector(`[data-review-feedback="${i}"]`);f.hidden=false;f.textContent=!selected?'اختَر إجابة أولًا.':(+selected.value===q.a?'إجابة صحيحة. ':'الإجابة الصحيحة: '+q.o[q.a]+'. ')+q.why;});
     };
@@ -120,9 +185,15 @@
     if(english&&!document.getElementById('englishReferenceReview')){const node=document.createElement('div');node.id='englishReferenceReview';english.appendChild(node);}
     const arabic=document.getElementById('arabic2027');
     if(arabic&&!document.getElementById('arabicReferenceReview')){const node=document.createElement('div');node.id='arabicReferenceReview';arabic.appendChild(node);}
+    const math=document.getElementById('math2027');
+    if(math&&!document.getElementById('mathReferenceReview')){const node=document.createElement('div');node.id='mathReferenceReview';math.appendChild(node);}
+    const biology=document.getElementById('biology2027');
+    if(biology&&!document.getElementById('biologyReferenceReview')){const node=document.createElement('div');node.id='biologyReferenceReview';biology.appendChild(node);}
     render('chemistryReferenceReview',CHEM,'chem');
     render('englishReferenceReview',ENG,'eng');
     render('arabicReferenceReview',ARABIC,'arabic');
+    render('mathReferenceReview',MATH,'math');
+    render('biologyReferenceReview',BIO,'biology');
   }
   global.StudyReferenceReviews={init};
 })(window);

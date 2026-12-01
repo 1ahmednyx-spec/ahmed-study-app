@@ -596,6 +596,17 @@ try {
       await arabicReview.locator('[data-review-check="0"]').click();
       await arabicReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
+    if (item.tab === 'biology2027') {
+      await page.locator('[data-tab="biology2027"]').click();
+      const biologyReview = page.locator('#biologyReferenceReview');
+      await biologyReview.locator('.course-hero h2').getByText('مراجعة الأحياء — منهج مصر 2027').waitFor({state:'visible'});
+      assert.equal(await biologyReview.locator('details.course-unit').count(), 5, 'Biology reference review must contain its five sections');
+      await biologyReview.locator('[data-review-done="0"]').check();
+      assert.equal(await biologyReview.locator('[data-review-count]').textContent(), '1 / 5', 'Biology review progress must update after checking a section');
+      await biologyReview.locator('input[name="biology-q0"][value="0"]').check();
+      await biologyReview.locator('[data-review-check="0"]').click();
+      await biologyReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
+    }
     if (item.tab === 'chemistry2027') {
       await page.locator('[data-tab="chemistry2027"]').click();
       const chemistryReview = page.locator('#chemistryReferenceReview');
@@ -609,6 +620,17 @@ try {
     if (item.tab === 'math2027') {
       await page.locator('#ministrySubjectDetail').getByText('كتاب الرياضيات التطبيقية باللغة العربية — الفصل الدراسي الأول').waitFor({state:'visible'});
       assert.equal(await page.locator('#trk').inputValue(), 'math', 'Mathematics course must switch the library to the Math track');
+    }
+    if (item.tab === 'math2027') {
+      await page.locator('[data-tab="math2027"]').click();
+      const mathReview = page.locator('#mathReferenceReview');
+      await mathReview.locator('.course-hero h2').getByText('مراجعة الرياضيات — منهج مصر 2027').waitFor({state:'visible'});
+      assert.equal(await mathReview.locator('details.course-unit').count(), 3, 'Mathematics reference review must contain its three sections');
+      await mathReview.locator('[data-review-done="0"]').check();
+      assert.equal(await mathReview.locator('[data-review-count]').textContent(), '1 / 3', 'Mathematics review progress must update after checking a section');
+      await mathReview.locator('input[name="math-q0"][value="2"]').check();
+      await mathReview.locator('[data-review-check="0"]').click();
+      await mathReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
   }
   await page.locator('[data-tab="english2027"]').click();
@@ -1013,7 +1035,7 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v38'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v39'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
@@ -1039,7 +1061,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v38');
+      const cache = await caches.open('ahmed-study-platform-v39');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

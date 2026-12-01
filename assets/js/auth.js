@@ -189,7 +189,7 @@ $("#forgotPasswordForm").addEventListener("submit", async event => {
   rememberEmail(email);
   setBusy(form, true);
   try {
-    throwOnError(await emailOtp().requestPasswordReset({ email }));
+    throwOnError(await auth.forgetPassword.emailOtp({ email }));
     showPanel("reset");
     setStatus("تم إرسال رمز استعادة كلمة المرور إلى بريدك الإلكتروني.", "success");
   } catch (error) {

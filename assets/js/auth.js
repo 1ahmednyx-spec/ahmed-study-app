@@ -28,18 +28,9 @@ function showPanel(name) {
   document.querySelectorAll("[data-auth-panel]").forEach(panel => {
     panel.hidden = panel.dataset.authPanel !== name;
   });
-  const tabs = $("[data-auth-tabs]");
-  if (tabs) tabs.hidden = !["signin", "signup"].includes(name);
-  document.querySelectorAll("[data-auth-tab]").forEach(tab => {
-    const active = tab.dataset.authTab === name;
-    tab.classList.toggle("active", active);
-    tab.setAttribute("aria-selected", String(active));
-  });
-  if (name === "verify") $("#verifyEmail").value = lastEmail;
   if (name === "forgot") $("#forgotEmail").value = lastEmail;
   if (name === "reset") $("#resetEmail").value = lastEmail;
   if (name === "signin") $("#signInEmail").value = lastEmail;
-  if (name === "signup") $("#signUpEmail").value = lastEmail;
   clearStatus();
 }
 function describeError(error) {
@@ -60,7 +51,7 @@ function describeError(error) {
     return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول أو استعادة كلمة المرور.";
   }
   if (raw.includes("email not verified") || raw.includes("not verified") || raw.includes("unverified")) {
-    return "البريد الإلكتروني غير مؤكد. افتح خيار تأكيد البريد وأدخل الرمز المرسل إليك.";
+    return "البريد الإلكتروني غير مؤكد. لا يمكن الدخول حتى يتم تفعيل الحساب.";
   }
   if (raw.includes("invalid otp") || raw.includes("otp is invalid") || raw.includes("expired")) {
     return "رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.";
@@ -113,9 +104,6 @@ function emailOtp() {
   return auth.emailOtp;
 }
 
-document.querySelectorAll("[data-auth-tab]").forEach(button => {
-  button.addEventListener("click", () => showPanel(button.dataset.authTab));
-});
 document.querySelectorAll("[data-auth-view]").forEach(button => {
   button.addEventListener("click", () => showPanel(button.dataset.authView));
 });
@@ -140,73 +128,8 @@ $("#signInForm").addEventListener("submit", async event => {
   }
 });
 
-$("#signUpForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  const name = form.elements.name.value.trim();
-  const email = normalizeEmail(form.elements.email.value);
-  const password = form.elements.password.value;
-  if (password !== form.elements.confirm.value) {
-    setStatus("كلمتا المرور غير متطابقتين.", "error");
-    return;
-  }
-  rememberEmail(email);
-  setBusy(form, true);
-  try {
-    throwOnError(await auth.signUp.email({ name, email, password }));
-    showPanel("verify");
-    setStatus("تم إنشاء الحساب. أدخل رمز التأكيد الذي أُرسل إلى بريدك الإلكتروني.", "success");
-  } catch (error) {
-    setStatus(describeError(error), "error");
-  } finally {
-    setBusy(form, false);
-  }
-});
 
-$("#verifyEmailForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  const email = normalizeEmail(form.elements.email.value);
-  const otp = form.elements.otp.value.trim();
-  rememberEmail(email);
-  setBusy(form, true);
-  try {
-    throwOnError(await emailOtp().verifyEmail({ email, otp }));
-    const user = await currentUser();
-    if (user) {
-      showAccount(user);
-      setStatus("تم تأكيد البريد وتسجيل الدخول بنجاح.", "success");
-    } else {
-      showPanel("signin");
-      setStatus("تم تأكيد البريد بنجاح. سجّل الدخول للمتابعة.", "success");
-    }
-  } catch (error) {
-    setStatus(describeError(error), "error");
-  } finally {
-    setBusy(form, false);
-  }
-});
 
-$("#resendVerification").addEventListener("click", async () => {
-  const email = $("#verifyEmail").value.trim().toLowerCase();
-  if (!email) {
-    setStatus("اكتب بريدك الإلكتروني أولًا.", "error");
-    return;
-  }
-  rememberEmail(email);
-  const button = $("#resendVerification");
-  button.disabled = true;
-  try {
-    throwOnError(await emailOtp().sendVerificationOtp({ email, type: "email-verification" }));
-    setStatus("تم إرسال رمز تحقق جديد إلى بريدك.", "success");
-  } catch (error) {
-    setStatus(describeError(error), "error");
-  } finally {
-    button.disabled = false;
-  }
-});
 
 $("#forgotPasswordForm").addEventListener("submit", async event => {
   event.preventDefault();

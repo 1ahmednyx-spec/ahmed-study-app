@@ -32,10 +32,11 @@
     'الفصل السابع: الليزر': '<svg viewBox="0 0 420 130" role="img" aria-label="مخطط مبسط لتجويف الليزر"><path d="M45 25 V105 M375 25 V105" stroke="currentColor" stroke-width="6"/><rect x="145" y="42" width="130" height="46" rx="8" fill="none" stroke="#1683df" stroke-width="3"/><path d="M50 65 H370" stroke="#1683df" stroke-width="3"/><path d="M350 57 L370 65 L350 73" fill="none" stroke="#1683df" stroke-width="3"/><text x="210" y="70" text-anchor="middle" font-size="12" fill="currentColor">Active medium</text><text x="45" y="18" font-size="11" fill="currentColor">Mirror</text><text x="375" y="18" text-anchor="end" font-size="11" fill="currentColor">Output</text></svg>',
     'الفصل الثامن: الإلكترونيات الحديثة': '<svg viewBox="0 0 420 130" role="img" aria-label="وصلة شبه موصل من النوع p والنوع n"><rect x="70" y="30" width="140" height="65" rx="8" fill="#1683df" fill-opacity=".15" stroke="#1683df" stroke-width="2"/><rect x="210" y="30" width="140" height="65" rx="8" fill="#16a078" fill-opacity=".15" stroke="#16a078" stroke-width="2"/><path d="M210 20 V105" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="140" y="68" font-size="20" text-anchor="middle" fill="currentColor">p</text><text x="280" y="68" font-size="20" text-anchor="middle" fill="currentColor">n</text><text x="210" y="120" font-size="11" text-anchor="middle" fill="currentColor">P-N junction</text></svg>'
   };
-  const key = 'physics2027DetailedDone';
+  let state = null;
+  let saveState = () => false;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const loadDone = () => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; } };
-  const saveDone = done => { try { localStorage.setItem(key, JSON.stringify(done)); } catch (_) {} };
+  const loadDone = () => state && state.physicsLessonDone && typeof state.physicsLessonDone === 'object' ? state.physicsLessonDone : {};
+  const saveDone = done => { if (!state) return; state.physicsLessonDone = done; saveState(); };
   function render() {
     const root = document.getElementById('physicsReferenceRoot');
     if (!root) return;
@@ -122,6 +123,21 @@
     const result = panel.querySelector('[data-physics-unit-result]');
     result.innerHTML = '<b>النتيجة: '+score+' / '+group.length+'</b> — أجبت عن '+answered+' من '+group.length+' أسئلة'+review;
   });
-  document.addEventListener('DOMContentLoaded', render);
-  if (document.readyState !== 'loading') render();
+  function init(options) {
+    options = options || {};
+    state = options.state;
+    saveState = typeof options.save === 'function' ? options.save : () => false;
+    if (!state || typeof state !== 'object') throw new Error('Physics reference requires the shared study state.');
+    if (!state.physicsLessonDone || typeof state.physicsLessonDone !== 'object' || Array.isArray(state.physicsLessonDone)) state.physicsLessonDone = {};
+    // Migrate progress saved by the earlier standalone version into the platform backup state.
+    try {
+      const legacy = JSON.parse(localStorage.getItem('physics2027DetailedDone') || 'null');
+      if (legacy && typeof legacy === 'object' && !Array.isArray(legacy) && !Object.keys(state.physicsLessonDone).length) {
+        state.physicsLessonDone = legacy;
+        if (saveState()) localStorage.removeItem('physics2027DetailedDone');
+      }
+    } catch (_) {}
+    render();
+  }
+  window.StudyPhysicsReference = Object.freeze({ init });
 })();

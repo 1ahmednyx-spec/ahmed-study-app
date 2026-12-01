@@ -1,6 +1,6 @@
 /* Student authentication page */
 .auth-page{min-height:100vh;background:radial-gradient(circle at 12% 10%,rgba(15,92,110,.13),transparent 30%),var(--bg)}
-.auth-shell{width:min(1120px,100% - 32px);margin:0 auto;padding:22px 0 14px}
+.auth-shell{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:22px 0 14px}
 .auth-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
 .auth-brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none}
 .auth-brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font-size:23px;font-weight:800}
@@ -59,5 +59,5 @@
 .auth-footer{text-align:center;color:var(--muted);font-size:12px;padding:14px 0}
 .auth-topbar-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--brand);font:800 13px Tajawal,sans-serif;text-decoration:none;white-space:nowrap}
 .auth-topbar-link:hover{border-color:var(--brand);background:var(--bg)}
-@media(max-width:760px){.auth-shell{width:min(540px,100% - 24px);padding-top:14px}.auth-layout{grid-template-columns:1fr;gap:12px;min-height:0}.auth-intro{padding:8px 4px}.auth-intro h1{font-size:29px;margin:8px 0}.auth-intro>p{font-size:14px;margin:7px 0}.auth-benefits{grid-template-columns:1fr;gap:10px;margin:16px 0}.auth-benefits small{font-size:12px}.auth-notice{margin-bottom:10px}.auth-card{padding:20px;border-radius:18px}.auth-header{margin-bottom:12px}.auth-card-heading{margin-bottom:14px}}
+@media(max-width:760px){.auth-shell{width:min(540px,calc(100% - 24px));padding-top:14px}.auth-layout{grid-template-columns:1fr;gap:12px;min-height:0}.auth-intro{padding:8px 4px}.auth-intro h1{font-size:29px;margin:8px 0}.auth-intro>p{font-size:14px;margin:7px 0}.auth-benefits{grid-template-columns:1fr;gap:10px;margin:16px 0}.auth-benefits small{font-size:12px}.auth-notice{margin-bottom:10px}.auth-card{padding:20px;border-radius:18px}.auth-header{margin-bottom:12px}.auth-card-heading{margin-bottom:14px}}
 @media(prefers-reduced-motion:no-preference){.auth-card{animation:auth-rise .35s ease both}@keyframes auth-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}

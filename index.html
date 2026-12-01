@@ -35,6 +35,7 @@
     <div class="sidebar-label">مساحة الطالب</div>
     <nav class="tabs" role="tablist" aria-label="أقسام المنصة">
       <button type="button" role="tab" aria-selected="true" data-tab="home"><span aria-hidden="true">🏠</span> الرئيسية</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
       <button type="button" role="tab" aria-selected="false" data-tab="sched"><span aria-hidden="true">🗓️</span> جدول المذاكرة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="notes"><span aria-hidden="true">📝</span> الملخصات</button>
       <button type="button" role="tab" aria-selected="false" data-tab="eng"><span aria-hidden="true">🔤</span> قاموس الكلمات</button>
@@ -49,8 +50,7 @@
       <button type="button" role="tab" aria-selected="false" data-tab="arabic2027"><span aria-hidden="true">📖</span> عربي 2027</button>
       <button type="button" role="tab" aria-selected="false" data-tab="chat"><span aria-hidden="true">💬</span> خبير الإنجليزي</button>
       <button type="button" role="tab" aria-selected="false" data-tab="examCenter"><span aria-hidden="true">✍️</span> مركز الاختبارات</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="reviewCenter"><span aria-hidden="true">🔄</span> المراجعة الذكية</button>
       <button type="button" role="tab" aria-selected="false" data-tab="prac"><span aria-hidden="true">🎯</span> التدريب والخطة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="tools"><span aria-hidden="true">🛠️</span> أدوات المذاكرة</button>
@@ -65,7 +65,7 @@
     </div>
 
     <section id="home">
-      <div class="welcome-banner"><div><span class="welcome-kicker">LEARN. PRACTICE. ACHIEVE.</span><h2>خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.</h2><p>نظّم وقتك، تابع تقدمك، وارجع إلى دروسك وأدواتك بسهولة.</p></div><div class="welcome-mark" aria-hidden="true">A</div></div>
+      <div class="welcome-banner"><div><span class="welcome-kicker">LEARN. PRACTICE. ACHIEVE.</span><h2>خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.</h2><p>نظّم وقتك، تابع تقدمك، وارجع إلى دروسك وأدواتك بسهولة.</p></div><button type="button" class="welcome-test-action" data-go-tab="selfTest">✅ ابدأ اختباراتك الآن</button><div class="welcome-mark" aria-hidden="true">A</div></div>
       <div class="dashboard-grid">
         <div class="hero" aria-live="polite"><small>الموعد القادم</small><div class="t" id="nextT">لا توجد مواعيد قادمة</div><div class="c" id="nextC"></div><button type="button" class="hero-action" data-go-tab="sched">إدارة جدول المذاكرة <span>←</span></button></div>
         <div class="dashboard-panel"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>وصول سريع</h2></div></div><div class="quick-links">

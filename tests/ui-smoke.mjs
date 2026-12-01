@@ -39,6 +39,7 @@ try {
   const englishCourseResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-course.js');
   const englishLearningPathResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-learning-path.js');
   const subjectCoursesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/subject-courses.js');
+  const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
   const lessonVideosResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/lesson-videos.js');
   const examCenterResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/exam-center.js');
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
@@ -51,7 +52,7 @@ try {
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
-  for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
+  for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -71,6 +72,10 @@ try {
   assert.equal(englishCourseResponse.status(), 200, 'English course module must be served');
   assert.equal(englishLearningPathResponse.status(), 200, 'Separate English learning path module must be served');
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');
+  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
+  const physicsReferenceSource = await physicsReferenceResponse.text();
+  assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init \}\)/, 'Physics reference must expose its platform initializer');
+  assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');
@@ -221,7 +226,8 @@ try {
   assert.ok(scriptOrder.indexOf('./assets/js/features/tools.js') < scriptOrder.indexOf('./assets/js/features/english-course.js'), 'Tools must load before English course feature');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-course.js') < scriptOrder.indexOf('./assets/js/features/english-learning-path.js'), 'English summary course must load before separate learning path');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/subject-courses.js'), 'English learning path must load before subject courses');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/subject-courses.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Subject course bank must load before exam center');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/subject-courses.js') < scriptOrder.indexOf('./assets/js/features/physics-reference.js'), 'Subject course module must load before Physics reference');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/physics-reference.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Physics reference must load before exam center');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/dashboard.js'), 'English progress source must load before dashboard');
   assert.ok(scriptOrder.indexOf('./assets/js/features/dashboard.js') < scriptOrder.indexOf('./assets/js/features/smart-revision.js'), 'Dashboard must load before smart revision');
   assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart revision module must load before app initialization');
@@ -239,6 +245,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.StudyEnglishCourse?.init), 'function', 'English course module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyEnglishPath?.init), 'function', 'Separate English learning path must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudySubjectCourses?.init), 'function', 'Subject courses module must expose its initializer');
+  assert.equal(await page.evaluate(() => typeof window.StudyPhysicsReference?.init), 'function', 'Physics reference module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyExamCenter?.init), 'function', 'Exam center module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPastExamArchive?.init), 'function', 'Past exam archive module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyMinistryLibrary?.init), 'function', 'Ministry library module must expose its initializer');
@@ -339,6 +346,32 @@ try {
     assert.ok(await page.locator('#' + subject + ' .subject-lesson').count() >= 5, subject + ' must render its lesson list');
     assert.ok(await page.locator('#' + subject + ' [data-subject-progress]').textContent().then(value => value.includes('0%')), subject + ' must show initial progress');
   }
+  // Independent Physics 2027 reference: lesson count, search, feedback, progress persistence, and chapter grading.
+  await page.locator('[data-tab="physics2027"]').click();
+  await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
+  await page.locator('#physicsSearch').fill('فاراداي');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
+  await page.locator('#physicsSearch').fill('');
+  const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
+  await firstPhysicsLesson.locator('summary').click();
+  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="1"]').check();
+  await firstPhysicsLesson.locator('[data-physics-check="0"]').click();
+  assert.match(await firstPhysicsLesson.locator('[data-physics-feedback="0"]').innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');
+  await firstPhysicsLesson.locator('[data-physics-done="0"]').check();
+  const physicsState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1') || '{}'));
+  assert.equal(physicsState.physicsLessonDone['0'], true, 'Physics lesson completion must persist in shared study state');
+  await page.locator('#physicsReferenceRoot [data-physics-unit-start="0"]').click();
+  const physicsChapterTest = page.locator('#physics-unit-test-0');
+  await physicsChapterTest.waitFor({ state: 'visible' });
+  assert.equal(await physicsChapterTest.locator('.physics-unit-question').count(), 5, 'First Physics chapter test must contain its five lesson questions');
+  const physicsChapterAnswers = [1, 2, 3, 1, 1];
+  for (let question = 0; question < physicsChapterAnswers.length; question++) {
+    await physicsChapterTest.locator('input[name="physics-unit-0-' + question + '"][value="' + physicsChapterAnswers[question] + '"]').check();
+  }
+  await physicsChapterTest.locator('[data-physics-unit-submit="0"]').click();
+  assert.match(await physicsChapterTest.locator('[data-physics-unit-result]').innerText(), /النتيجة: 5 \/ 5/, 'Physics chapter test must calculate the full score');
+  
   await page.locator('[data-tab="biology2027"]').click();
   const firstSubjectLesson = page.locator('#biology2027 .subject-lesson').first();
   await firstSubjectLesson.locator('summary').click();
@@ -534,9 +567,11 @@ try {
   await page.locator('#ministrySubjectDetail h2').getByText('اللغة الأجنبية الأولى').waitFor({ state: 'visible' });
   await page.locator('#ministrySubjectDetail').getByText('كتاب اللغة الإنجليزية — الفصل الدراسي الأول').waitFor({ state: 'visible' });
   await page.locator('[data-tab="english2027"]').click();
+  await page.locator('[data-tab="physics2027"]').click();
+  assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
   const subjectLibraryChecks = [
     {tab:'biology2027', name:'الأحياء', title:'كتاب الأحياء باللغة العربية — الفصل الدراسي الأول'},
-    {tab:'physics2027', name:'الفيزياء', title:'كتاب الفيزياء باللغة العربية — الفصل الدراسي الأول'},
     {tab:'chemistry2027', name:'الكيمياء', title:'كتاب الكيمياء باللغة العربية — الفصل الدراسي الأول'},
     {tab:'arabic2027', name:'اللغة العربية', title:'كتاب اللغة العربية — الفصل الدراسي الأول'},
     {tab:'math2027', name:'الرياضيات', title:'كتاب الرياضيات البحتة — الفصل الدراسي الأول'}
@@ -950,13 +985,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v34'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v35'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
     });
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v34 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v35 must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');
@@ -976,7 +1011,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v34');
+      const cache = await caches.open('ahmed-study-platform-v35');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

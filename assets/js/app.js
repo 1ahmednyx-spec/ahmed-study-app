@@ -97,6 +97,7 @@ window.StudyEnglishCourse.init({state:S,save,escapeHtml:esc,showAlert});
 window.StudyEnglishUnit1.init({state:S,save});
 window.StudyEnglishPath.init({state:S,save,escapeHtml:esc,showAlert});
 window.StudySubjectCourses.init({state:S,save,escapeHtml:esc,showAlert});
+window.StudyPhysicsReference.init({state:S,save});
 window.StudyLessonVideos.init({showAlert});
 const examCenter=window.StudyExamCenter.init({state:S,save,escapeHtml:esc});
 const dashboard=window.StudyDashboard.init({state:S,escapeHtml:esc});

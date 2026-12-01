@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
-const browser = await chromium.launch({ headless: true });
+async function assertPhysicsFeedback(page) {\n  const feedback = page.locator('#physicsReferenceRoot [data-physics-feedback="0"]');\n  await feedback.waitFor({ state: 'visible' });\n  assert.match(await feedback.innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');\n}\n\nconst browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
 page.on('pageerror', error => pageErrors.push(error.message));
@@ -21,6 +21,7 @@ try {
   const englishCourseResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-course.js');
   const englishLearningPathResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-learning-path.js');
   const subjectCoursesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/subject-courses.js');
+  const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
   const examCenterResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/exam-center.js');
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
@@ -32,7 +33,7 @@ try {
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
-  for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
+  for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -49,9 +50,51 @@ try {
   const toolsSource = await toolsResponse.text();
   assert.match(toolsSource, /const ai=\(\)=>getAI\(\)/, 'Study tools must resolve the AI client when an action runs');
   assert.doesNotMatch(toolsSource, /const S=state,\s*AI=getAI\(\)/, 'Study tools must not capture an unavailable AI client during startup');
+  // Physics 2027 reference: navigation, all lessons, search, quiz feedback, chapter grading, and persistent progress.
+  await page.locator('[data-tab="physics2027"]').click();
+  await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
+  await page.locator('#physicsSearch').fill('فاراداي');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics search must filter lessons by topic');
+  await page.locator('#physicsSearch').fill('');
+  const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
+  await firstPhysicsLesson.locator('summary').click();
+  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="1"]').check();
+  await firstPhysicsLesson.locator('[data-physics-check="0"]').click();
+  await assertPhysicsFeedback(page);
+  await firstPhysicsLesson.locator('[data-physics-done="0"]').check();
+  let physicsState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1') || '{}'));
+  assert.equal(physicsState.physicsLessonDone['0'], true, 'Physics lesson completion must persist in shared study-v1 state');
+  const chapterTest = page.locator('#physicsReferenceRoot [data-physics-unit-start="0"]');
+  await chapterTest.click();
+  const chapterPanel = page.locator('#physics-unit-test-0');
+  await chapterPanel.waitFor({ state: 'visible' });
+  assert.equal(await chapterPanel.locator('.physics-unit-question').count(), 5, 'First physics chapter test must contain its five lesson questions');
+  const chapterAnswers = [1, 2, 3, 1, 1];
+  for (let question = 0; question < chapterAnswers.length; question++) {
+    await chapterPanel.locator('input[name="physics-unit-0-' + question + '"][value="' + chapterAnswers[question] + '"]').check();
+  }
+  await chapterPanel.locator('[data-physics-unit-submit="0"]').click();
+  await chapterPanel.locator('[data-physics-unit-result]').waitFor({ state: 'visible' });
+  assert.match(await chapterPanel.locator('[data-physics-unit-result]').innerText(), /النتيجة: 5 \/ 5/, 'Physics chapter test must calculate the correct full score');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-tab="physics2027"]').click();
+  await page.locator('#physicsReferenceRoot [data-physics-done="0"]').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#physicsReferenceRoot [data-physics-done="0"]').isChecked(), true, 'Physics completion must survive a full page reload');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const cache = await caches.open('ahmed-study-platform-v27');
+    const cachedPhysics = await cache.match('/assets/js/features/physics-reference.js');
+    if (!cachedPhysics) throw new Error('Physics reference is missing from the offline app cache');
+  });
+
   assert.equal(englishCourseResponse.status(), 200, 'English course module must be served');
   assert.equal(englishLearningPathResponse.status(), 200, 'Separate English learning path module must be served');
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');
+  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
+  const physicsReferenceSource = await physicsReferenceResponse.text();
+  assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init \}\)/, 'Physics reference must expose its platform initializer');
+  assert.equal((physicsReferenceSource.match(/title:'/g) || []).length, 17, 'Physics reference must contain all 17 planned lessons');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');
   const pastExamArchiveSource = await pastExamArchiveResponse.text();

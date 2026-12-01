@@ -79,6 +79,7 @@ try {
   assert.match(await chapterPanel.locator('[data-physics-unit-result]').innerText(), /النتيجة: 5 \/ 5/, 'Physics chapter test must calculate the correct full score');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('[data-tab="physics2027"]').click();
+  await page.locator('#physicsReferenceRoot details.physics-lesson').first().locator('summary').click();
   await page.locator('#physicsReferenceRoot [data-physics-done="0"]').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#physicsReferenceRoot [data-physics-done="0"]').isChecked(), true, 'Physics completion must survive a full page reload');
   await page.evaluate(async () => {

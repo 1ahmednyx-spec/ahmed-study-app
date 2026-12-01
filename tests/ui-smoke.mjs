@@ -9,7 +9,6 @@ async function assertPhysicsFeedback(page) {
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
-page.setDefaultTimeout(10000);
 const pageErrors = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 

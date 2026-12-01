@@ -64,7 +64,7 @@ try {
   assert.match(loginPageSource, /id="signUpForm"/, 'Student signup form must be present');
   assert.match(loginPageSource, /id="verifyEmailForm"/, 'Email verification form must be present');
   assert.match(loginPageSource, /id="resetPasswordForm"/, 'Password reset form must be present');
-  assert.ok(authJsSource.includes("createAuthClient(AUTH_URL)"), 'Student auth must use the managed Neon Auth client');
+  assert.ok(authJsSource.includes("createAuthClient(AUTH_URL, { adapter: BetterAuthVanillaAdapter() })"), 'Student auth must use the managed Neon Auth client');
   assert.ok(authJsSource.includes("auth.signIn.email"), 'Student sign-in must call the managed auth API');
   assert.ok(authJsSource.includes("auth.signUp.email"), 'Student signup must call the managed auth API');
   assert.ok(authJsSource.includes("verifyEmail({ email, otp })"), 'Student email verification must use a server-verified OTP');

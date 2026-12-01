@@ -52,6 +52,27 @@ try {
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
+  const loginPageResponse = await page.request.get('http://127.0.0.1:4173/login.html');
+  const authCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/auth.css');
+  const authJsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/auth.js');
+  assert.equal(loginPageResponse.status(), 200, 'Student login page must be served');
+  assert.equal(authCssResponse.status(), 200, 'Student login stylesheet must be served');
+  assert.equal(authJsResponse.status(), 200, 'Student auth client module must be served');
+  const loginPageSource = await loginPageResponse.text();
+  const authJsSource = await authJsResponse.text();
+  assert.match(loginPageSource, /id="signInForm"/, 'Student login form must be present');
+  assert.match(loginPageSource, /id="signUpForm"/, 'Student signup form must be present');
+  assert.match(loginPageSource, /id="verifyEmailForm"/, 'Email verification form must be present');
+  assert.match(loginPageSource, /id="resetPasswordForm"/, 'Password reset form must be present');
+  assert.ok(authJsSource.includes("createAuthClient(AUTH_URL)"), 'Student auth must use the managed Neon Auth client');
+  assert.ok(authJsSource.includes("auth.signIn.email"), 'Student sign-in must call the managed auth API');
+  assert.ok(authJsSource.includes("auth.signUp.email"), 'Student signup must call the managed auth API');
+  assert.ok(authJsSource.includes("verifyEmail({ email, otp })"), 'Student email verification must use a server-verified OTP');
+  assert.ok(authJsSource.includes("requestPasswordReset"), 'Student password recovery must use the managed auth service');
+  assert.ok(serviceWorkerSource.includes("'./login.html'"), 'Service worker must precache the student login page');
+  assert.ok(serviceWorkerSource.includes("'./assets/css/auth.css'"), 'Service worker must precache the student auth stylesheet');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/auth.js'"), 'Service worker must precache the student auth module');
+
   for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }

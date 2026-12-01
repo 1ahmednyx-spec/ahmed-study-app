@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080B14">
+  <meta name="description" content="تسجيل الدخول وإنشاء حساب الطالب في منصة أحمد التعليمية.">
+  <title>دخول الطالب | منصة أحمد التعليمية</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./assets/css/auth.css">
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <header class="auth-header">
+      <a class="auth-brand" href="./" aria-label="العودة إلى المنصة">
+        <span class="auth-brand-mark" aria-hidden="true">A</span>
+        <span><strong>Ahmed Study Platform</strong><small>منصة أحمد التعليمية</small></span>
+      </a>
+      <a class="auth-back-link" href="./">العودة للمنصة <span aria-hidden="true">←</span></a>
+    </header>
+
+    <main class="auth-layout">
+      <section class="auth-intro" aria-label="مميزات حساب الطالب">
+        <span class="auth-kicker">YOUR LEARNING SPACE</span>
+        <h1>ابدأ رحلتك التعليمية<br><em>من مكان واحد.</em></h1>
+        <p>أنشئ حسابك أو سجّل الدخول لمتابعة ملفك الشخصي في منصة أحمد التعليمية.</p>
+        <div class="auth-benefits">
+          <div><span aria-hidden="true">✓</span><span><b>حساب طالب مستقل</b><small>بيانات حسابك منفصلة عن أدوات إدارة المنصة.</small></span></div>
+          <div><span aria-hidden="true">✓</span><span><b>دخول آمن بالبريد الإلكتروني</b><small>تأكيد البريد واستعادة كلمة المرور عبر رمز تحقق.</small></span></div>
+          <div><span aria-hidden="true">✓</span><span><b>متابعة حسابك</b><small>اعرف حالة تسجيل الدخول وأدر جلستك بسهولة.</small></span></div>
+        </div>
+        <p class="auth-notice">محتوى المنصة الدراسي يظل متاحًا. مزامنة تقدم المذاكرة بين الأجهزة ليست مفعّلة في هذه المرحلة.</p>
+      </section>
+
+      <section class="auth-card" aria-label="حساب الطالب">
+        <div class="auth-card-heading">
+          <span class="auth-card-icon" aria-hidden="true">✦</span>
+          <div><h2>حساب الطالب</h2><p>أهلًا بك في مساحتك التعليمية</p></div>
+        </div>
+
+        <div id="authStatus" class="auth-status" role="status" aria-live="polite" hidden></div>
+        <div id="authLoading" class="auth-loading" role="status">جارٍ التحقق من حالة الحساب…</div>
+
+        <div id="authForms" hidden>
+          <div class="auth-tabs" data-auth-tabs role="tablist" aria-label="نوع الحساب">
+            <button type="button" class="active" data-auth-tab="signin" role="tab" aria-selected="true">تسجيل الدخول</button>
+            <button type="button" data-auth-tab="signup" role="tab" aria-selected="false">إنشاء حساب</button>
+          </div>
+
+          <section class="auth-panel" data-auth-panel="signin">
+            <form id="signInForm">
+              <label for="signInEmail">البريد الإلكتروني</label>
+              <input id="signInEmail" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+              <label for="signInPassword">كلمة المرور</label>
+              <input id="signInPassword" name="password" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required>
+              <button class="auth-primary" type="submit">تسجيل الدخول</button>
+            </form>
+            <div class="auth-inline-links">
+              <button type="button" data-auth-view="forgot">نسيت كلمة المرور؟</button>
+              <button type="button" data-auth-view="verify">تأكيد البريد الإلكتروني</button>
+            </div>
+          </section>
+
+          <section class="auth-panel" data-auth-panel="signup" hidden>
+            <form id="signUpForm">
+              <label for="signUpName">الاسم</label>
+              <input id="signUpName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="اسم الطالب" required>
+              <label for="signUpEmail">البريد الإلكتروني</label>
+              <input id="signUpEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+              <label for="signUpPassword">كلمة المرور</label>
+              <input id="signUpPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required>
+              <label for="signUpConfirm">تأكيد كلمة المرور</label>
+              <input id="signUpConfirm" name="confirm" type="password" autocomplete="new-password" minlength="8" placeholder="أعد كتابة كلمة المرور" required>
+              <button class="auth-primary" type="submit">إنشاء حساب الطالب</button>
+            </form>
+            <p class="auth-small-note">سيُطلب منك تأكيد البريد الإلكتروني قبل استخدام الحساب.</p>
+          </section>
+
+          <section class="auth-panel" data-auth-panel="verify" hidden>
+            <h3>تأكيد البريد الإلكتروني</h3>
+            <p class="auth-panel-copy">اكتب البريد الإلكتروني ورمز التحقق الذي وصلك في رسالة البريد.</p>
+            <form id="verifyEmailForm">
+              <label for="verifyEmail">البريد الإلكتروني</label>
+              <input id="verifyEmail" name="email" type="email" autocomplete="email" required>
+              <label for="verifyOtp">رمز التحقق</label>
+              <input id="verifyOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" pattern="[0-9]{6,8}" placeholder="رمز التحقق" required>
+              <button class="auth-primary" type="submit">تأكيد البريد</button>
+            </form>
+            <button class="auth-text-button" type="button" id="resendVerification">إعادة إرسال رمز التحقق</button>
+            <button class="auth-back-button" type="button" data-auth-view="signin">العودة لتسجيل الدخول</button>
+          </section>
+
+          <section class="auth-panel" data-auth-panel="forgot" hidden>
+            <h3>استعادة كلمة المرور</h3>
+            <p class="auth-panel-copy">أدخل بريد حسابك وسنرسل لك رمزًا لإعادة تعيين كلمة المرور.</p>
+            <form id="forgotPasswordForm">
+              <label for="forgotEmail">البريد الإلكتروني</label>
+              <input id="forgotEmail" name="email" type="email" autocomplete="email" required>
+              <button class="auth-primary" type="submit">إرسال رمز الاستعادة</button>
+            </form>
+            <button class="auth-back-button" type="button" data-auth-view="signin">العودة لتسجيل الدخول</button>
+          </section>
+
+          <section class="auth-panel" data-auth-panel="reset" hidden>
+            <h3>تعيين كلمة مرور جديدة</h3>
+            <p class="auth-panel-copy">أدخل رمز الاستعادة الذي وصلك ثم اكتب كلمة المرور الجديدة.</p>
+            <form id="resetPasswordForm">
+              <label for="resetEmail">البريد الإلكتروني</label>
+              <input id="resetEmail" name="email" type="email" autocomplete="email" required>
+              <label for="resetOtp">رمز الاستعادة</label>
+              <input id="resetOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" pattern="[0-9]{6,8}" required>
+              <label for="resetPassword">كلمة المرور الجديدة</label>
+              <input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <button class="auth-primary" type="submit">حفظ كلمة المرور الجديدة</button>
+            </form>
+            <button class="auth-back-button" type="button" data-auth-view="forgot">إرسال رمز جديد</button>
+          </section>
+
+          <section class="auth-panel auth-account-panel" data-auth-panel="account" hidden>
+            <div class="auth-avatar" id="accountAvatar" aria-hidden="true">ط</div>
+            <h3 id="accountName">حساب الطالب</h3>
+            <p class="auth-account-email" id="accountEmail"></p>
+            <div class="auth-account-detail"><span>نوع الحساب</span><b>طالب</b></div>
+            <div class="auth-account-detail"><span>حالة البريد</span><b id="accountVerification">مؤكد</b></div>
+            <a class="auth-primary auth-return-link" href="./">العودة إلى المنصة</a>
+            <button class="auth-secondary" type="button" id="signOutButton">تسجيل الخروج</button>
+          </section>
+        </div>
+
+        <p class="auth-security-note">لا تشارك كلمة مرورك أو رمز التحقق مع أي شخص. حساب الطالب لا يمنح صلاحيات إدارة المنصة.</p>
+      </section>
+    </main>
+    <footer class="auth-footer">Ahmed Study Platform · منصة أحمد التعليمية</footer>
+  </div>
+  <script type="module" src="./assets/js/auth.js"></script>
+</body>
+</html>

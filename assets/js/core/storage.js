@@ -19,12 +19,13 @@
     courseWriting: [],
     courseExamChecks: {},
     subjectLessonDone: {},
+    physicsLessonDone: {},
     englishPathDone: {},
     examHistory: [],
     smartReview: {}
   };
   const ARRAY_FIELDS = ['ev', 'notes', 'words', 'prac', 'mist', 'courseWords', 'courseWriting', 'examHistory'];
-  const OBJECT_FIELDS = ['focus', 'courseDone', 'courseExamChecks', 'subjectLessonDone', 'englishPathDone', 'smartReview'];
+  const OBJECT_FIELDS = ['focus', 'courseDone', 'courseExamChecks', 'subjectLessonDone', 'physicsLessonDone', 'englishPathDone', 'smartReview'];
 
   function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);

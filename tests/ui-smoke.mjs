@@ -9,6 +9,7 @@ async function assertPhysicsFeedback(page) {
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+page.setDefaultTimeout(10000);
 const pageErrors = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -89,7 +90,10 @@ try {
   await page.locator('#physicsReferenceRoot [data-physics-done="0"]').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#physicsReferenceRoot [data-physics-done="0"]').isChecked(), true, 'Physics completion must survive a full page reload');
   await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker did not become ready within 10 seconds')), 10000))
+    ]);
     const cache = await caches.open('ahmed-study-platform-v27');
     const cachedPhysics = await cache.match('/assets/js/features/physics-reference.js');
     if (!cachedPhysics) throw new Error('Physics reference is missing from the offline app cache');

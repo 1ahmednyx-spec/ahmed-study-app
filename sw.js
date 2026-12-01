@@ -1,10 +1,12 @@
-const CACHE_NAME = 'ahmed-study-platform-v41';
+const CACHE_NAME = 'ahmed-study-platform-v42';
 const APP_FILES = [
   './',
   './index.html',
+  './login.html',
   './assets/images/welcome-screen.svg',
   './assets/images/welcome-screen-mobile.svg',
   './assets/css/app.css',
+  './assets/css/auth.css',
   './assets/js/core/storage.js',
   './assets/js/core/navigation.js',
   './assets/js/features/schedule.js',
@@ -29,6 +31,7 @@ const APP_FILES = [
   './assets/js/features/english-coach.js',
   './assets/js/features/preferences.js',
   './assets/js/features/teacher-platforms.js',
+  './assets/js/auth.js',
   './assets/js/app.js',
   './manifest.webmanifest',
   './icon-192.png',

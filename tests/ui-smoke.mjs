@@ -588,6 +588,7 @@ try {
     if (item.tab === 'arabic2027') {
       await page.locator('[data-tab="arabic2027"]').click();
       const arabicReview = page.locator('#arabicReferenceReview');
+      await arabicReview.locator('.course-hero h2').getByText('مراجعة اللغة العربية — منهج مصر 2027').waitFor({state:'visible'});
       assert.equal(await arabicReview.locator('details.course-unit').count(), 5, 'Arabic reference review must contain its five sections');
       await arabicReview.locator('[data-review-done="0"]').check();
       assert.equal(await arabicReview.locator('[data-review-count]').textContent(), '1 / 5', 'Arabic review progress must update after checking a section');
@@ -1012,7 +1013,7 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v37'),
+        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v38'),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
@@ -1038,7 +1039,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v37');
+      const cache = await caches.open('ahmed-study-platform-v38');
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

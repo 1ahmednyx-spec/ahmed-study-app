@@ -64,7 +64,7 @@
             </div>
             <label class="physics-complete"><input type="checkbox" data-physics-done="${lesson.index}" ${done[lesson.index]?'checked':''}> علّم الدرس كمكتمل</label>
           </div>
-        </details>`).join('') : '<div class="panel empty">مفيش نتائج مطابقة للبحث.</div>'}
+        </details>${lessons.findIndex(item=>item.chapter===lesson.chapter)===lesson.index ? '<div class="physics-unit-test-wrap"><button class="s" type="button" data-physics-unit-start="'+lesson.index+'">اختبار الفصل ('+lessons.filter(item=>item.chapter===lesson.chapter).length+' أسئلة)</button><div id="physics-unit-test-'+lesson.index+'" class="physics-unit-test" hidden></div></div>' : ''}`).join('') : '<div class="panel empty">مفيش نتائج مطابقة للبحث.</div>'}
       <p class="hint">تنبيه علمي: المرجع مساعد للمذاكرة، وقد تتغير تفاصيل أو حدود مقرر 2027. طابق ترتيب الدروس والتعريفات والثوابت مع كتاب الوزارة والمدرس.</p>`;
   }
   document.addEventListener('input', event => { if (event.target.id === 'physicsSearch') { const pos = event.target.selectionStart; render(); const input = document.getElementById('physicsSearch'); input?.focus(); input?.setSelectionRange(pos,pos); } });
@@ -82,6 +82,35 @@
     const correct = Number(selected.value) === lesson.quiz.a;
     feedback.textContent = (correct ? 'إجابة صحيحة. ' : 'الإجابة مش صحيحة. ') + lesson.quiz.why;
     feedback.style.color = correct ? 'var(--ok)' : 'var(--danger)';
+  });
+  document.addEventListener('click', event => {
+    const start = event.target.closest('[data-physics-unit-start]');
+    if (start) {
+      const firstIndex = Number(start.dataset.physicsUnitStart);
+      const chapter = lessons[firstIndex].chapter;
+      const group = lessons.map((lesson,index)=>({lesson,index})).filter(item=>item.lesson.chapter===chapter);
+      const panel = document.getElementById('physics-unit-test-'+firstIndex);
+      if (!panel) return;
+      panel.hidden = false;
+      panel.innerHTML = '<div class="course-question"><b>اختبار '+esc(chapter)+'</b>' + group.map((item,i)=>'<div class="physics-unit-question"><p><b>'+(i+1)+'. '+esc(item.lesson.quiz.q)+'</b></p><div class="physics-options">'+item.lesson.quiz.o.map((option,j)=>'<label><input type="radio" name="physics-unit-'+firstIndex+'-'+item.index+'" value="'+j+'"><span>'+esc(option)+'</span></label>').join('')+'</div></div>').join('') + '<button class="p" type="button" data-physics-unit-submit="'+firstIndex+'">سلّم الاختبار واعرف نتيجتك</button><div class="hint" data-physics-unit-result aria-live="polite"></div></div>';
+      return;
+    }
+    const submit = event.target.closest('[data-physics-unit-submit]');
+    if (!submit) return;
+    const firstIndex = Number(submit.dataset.physicsUnitSubmit);
+    const chapter = lessons[firstIndex].chapter;
+    const group = lessons.map((lesson,index)=>({lesson,index})).filter(item=>item.lesson.chapter===chapter);
+    const panel = document.getElementById('physics-unit-test-'+firstIndex);
+    let score = 0, answered = 0;
+    const review = group.map((item,i)=>{
+      const selected = panel.querySelector('input[name="physics-unit-'+firstIndex+'-'+item.index+'"]:checked');
+      if (selected) answered++;
+      const correct = !!selected && Number(selected.value)===item.lesson.quiz.a;
+      if (correct) score++;
+      return '<p>'+(i+1)+'. '+(correct?'✓ إجابة صحيحة':'✗ الإجابة الصحيحة: '+esc(item.lesson.quiz.o[item.lesson.quiz.a]))+'<br><span class="hint">'+esc(item.lesson.quiz.why)+'</span></p>';
+    }).join('');
+    const result = panel.querySelector('[data-physics-unit-result]');
+    result.innerHTML = '<b>النتيجة: '+score+' / '+group.length+'</b> — أجبت عن '+answered+' من '+group.length+' أسئلة'+review;
   });
   document.addEventListener('DOMContentLoaded', render);
   if (document.readyState !== 'loading') render();

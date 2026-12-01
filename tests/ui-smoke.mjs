@@ -1,7 +1,13 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
-async function assertPhysicsFeedback(page) {\n  const feedback = page.locator('#physicsReferenceRoot [data-physics-feedback="0"]');\n  await feedback.waitFor({ state: 'visible' });\n  assert.match(await feedback.innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');\n}\n\nconst browser = await chromium.launch({ headless: true });
+async function assertPhysicsFeedback(page) {
+  const feedback = page.locator('#physicsReferenceRoot [data-physics-feedback="0"]');
+  await feedback.waitFor({ state: 'visible' });
+  assert.match(await feedback.innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');
+}
+
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
 page.on('pageerror', error => pageErrors.push(error.message));

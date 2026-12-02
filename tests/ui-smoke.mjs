@@ -51,6 +51,8 @@ try {
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
+  const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
+  assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
   const loginPageResponse = await page.request.get('http://127.0.0.1:4173/login.html');
   const authCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/auth.css');
@@ -1080,13 +1082,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v43'),
+        currentCachePresent: cacheKeys.includes(currentCacheName),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
     });
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v43 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');
@@ -1106,7 +1108,7 @@ try {
 
     const apiCacheCheck = await swPage.evaluate(async () => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v43');
+      const cache = await caches.open(currentCacheName);
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
     });

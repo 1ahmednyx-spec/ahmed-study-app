@@ -323,7 +323,7 @@
       const result=lastResult;
       if(!result) return renderAnalysis();
       root.innerHTML =
-        '<div class="performance-result-hero"><span class="welcome-kicker">REMEDIAL RESULT</span><h2>'+(result.percent>=85?'ممتاز! بدأت تتقن نقاط ضعفك':result.percent>=70?'تقدم جيد، واصل المراجعة':'ما زال هناك ما يحتاج إلى تدريب')+'</h2><div class="performance-result-score">'+result.percent+'<small>%</small></div><p>'+result.correct+' إجابة صحيحة من '+result.total+'</p><p>تم تحديث حالة الأخطاء بناءً على إجاباتك.</p><div class="performance-result-actions"><button type="button" class="p" data-performance-back>العودة إلى تحليل الأداء</button><button type="button" class="s" data-remedial-retry>تدريب الأخطاء المتبقية</button></div></div>' +
+        '<div class="performance-result-hero"><span class="welcome-kicker">REMEDIAL RESULT</span><h2>'+(result.percent>=85?'ممتاز! بدأت تتقن نقاط ضعفك':result.percent>=70?'تقدم جيد، واصل المراجعة':'ما زال هناك ما يحتاج إلى تدريب')+'</h2><div class="performance-result-score">'+result.percent+'<small>%</small></div><p>'+result.correct+' إجابة صحيحة من '+result.total+'</p><p>تم تحديث حالة الأخطاء بناءً على إجاباتك.</p><div class="performance-result-actions"><button type="button" class="p" data-performance-back>العودة إلى تحليل الأداء</button><button type="button" class="s" data-remedial-retry '+(state.questionErrors.some(item=>item && item.needsReview!==false && item.lastOutcome!=='correct')?'':'disabled')+'>تدريب الأخطاء المتبقية</button></div></div>' +
         '<section class="performance-question-list">'+result.questions.map((item,index)=>
           '<article class="performance-review-card '+(item.isCorrect?'is-correct':'is-wrong')+'"><b>السؤال '+(index+1)+': '+esc(item.question)+'</b><p>إجابتك: '+esc(item.options[item.selectedIndex])+'</p><p>الإجابة الصحيحة: <strong>'+esc(item.options[item.answer])+'</strong></p>'+(item.explanation?'<p class="hint">'+esc(item.explanation)+'</p>':'')+'<small>'+esc(item.subject)+' · '+esc(item.lesson)+'</small></article>'
         ).join('')+'</section>';
@@ -392,7 +392,7 @@
       } else if(button.matches('[data-remedial-retry]')){
         lastResult=null;
         const remaining=state.questionErrors.some(item=>item && item.needsReview!==false && item.lastOutcome!=='correct');
-        startRemedial(remaining?'all':'all');
+        if(remaining) startRemedial('all');
       }
     });
 

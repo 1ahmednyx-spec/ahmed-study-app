@@ -1,39 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "./index.js";
+import { getApiPublicHeaders, validApiOrigin } from "./api-origin.js";
 
 const WORKER_ORIGIN = "https://sparkling-disk-d582ahmed-study-ai.1ahmednyx.workers.dev";
 const GITHUB_PAGES_ORIGIN = "https://1ahmednyx-spec.github.io";
 
-async function requestSubjects(origin) {
-  const headers = origin ? { Origin: origin } : {};
-  return worker.fetch(
-    new Request(WORKER_ORIGIN + "/api/db/subjects", { method: "GET", headers }),
-    {}
-  );
-}
-
-test("allows the Cloudflare-hosted app origin and returns its CORS header", async () => {
-  // No DATABASE_URL is provided, so 503 confirms the origin check passed
-  // without attempting to connect to any real database.
-  const response = await requestSubjects(WORKER_ORIGIN);
-  assert.equal(response.status, 503);
-  assert.equal(response.headers.get("access-control-allow-origin"), WORKER_ORIGIN);
+test("allows the Cloudflare Worker app origin and returns its CORS header", () => {
+  assert.equal(validApiOrigin(WORKER_ORIGIN), true);
+  assert.equal(getApiPublicHeaders(WORKER_ORIGIN)["access-control-allow-origin"], WORKER_ORIGIN);
 });
 
-test("continues to allow the existing GitHub Pages app origin", async () => {
-  const response = await requestSubjects(GITHUB_PAGES_ORIGIN);
-  assert.equal(response.status, 503);
-  assert.equal(response.headers.get("access-control-allow-origin"), GITHUB_PAGES_ORIGIN);
+test("continues to allow the existing GitHub Pages app origin", () => {
+  assert.equal(validApiOrigin(GITHUB_PAGES_ORIGIN), true);
+  assert.equal(getApiPublicHeaders(GITHUB_PAGES_ORIGIN)["access-control-allow-origin"], GITHUB_PAGES_ORIGIN);
 });
 
-test("rejects an untrusted browser origin", async () => {
-  const response = await requestSubjects("https://example.invalid");
-  assert.equal(response.status, 403);
-  assert.equal(response.headers.get("access-control-allow-origin"), null);
+test("allows local development origins", () => {
+  for (const origin of ["http://localhost:8787", "http://127.0.0.1:8787"]) {
+    assert.equal(validApiOrigin(origin), true);
+    assert.equal(getApiPublicHeaders(origin)["access-control-allow-origin"], origin);
+  }
 });
 
-test("keeps non-browser requests working without an Origin header", async () => {
-  const response = await requestSubjects("");
-  assert.equal(response.status, 503);
+test("rejects an untrusted browser origin", () => {
+  assert.equal(validApiOrigin("https://example.invalid"), false);
+  assert.equal(getApiPublicHeaders("https://example.invalid")["access-control-allow-origin"], undefined);
+});
+
+test("keeps non-browser requests without an Origin header valid", () => {
+  assert.equal(validApiOrigin(""), true);
+  assert.equal(getApiPublicHeaders("")["access-control-allow-origin"], undefined);
 });

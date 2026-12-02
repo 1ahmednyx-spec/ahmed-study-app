@@ -1,4 +1,5 @@
 (function(global){
+  let englishExamBank=[];
   function init({state,save,escapeHtml:esc,showAlert}) {
     const $=s=>document.querySelector(s);
     const S=state;
@@ -75,6 +76,7 @@
       {"q":"He rarely visits us, ____?","o":["does he","doesn’t he","is he","did he"],"a":0,"e":"rarely تحمل معنى النفي، لذلك يأتي السؤال المذيل مثبتًا: does he."},
       {"q":"I am late, ____?","o":["am I","am not I","aren’t I","do I"],"a":2,"e":"الصيغة الشائعة للسؤال المذيل مع I am هي aren’t I."}
     );
+    englishExamBank=EC_QUIZ.slice();
     let ecFlashIndex=0,ecFlashOpen=false,ecQuizSet=[],ecQuizAnswers={};
     function ecRender(){
      const term=$('#ecTerm').value,query=($('#ecSearch').value||'').trim().toLowerCase();
@@ -103,7 +105,7 @@
     ecRender();
   }
   function getExamQuestions(){
-    return EC_QUIZ.map((q,index)=>({id:'english2027-'+index,subjectId:'english2027',subject:'الإنجليزية 2027',unit:'منهج اللغة الإنجليزية 2026/2027',lesson:'تدريب القواعد',question:q.q,options:q.o.slice(),answer:Number(q.a),explanation:q.e}));
+    return englishExamBank.map((q,index)=>({id:'english2027-'+index,subjectId:'english2027',subject:'الإنجليزية 2027',unit:'منهج اللغة الإنجليزية 2026/2027',lesson:'تدريب القواعد',question:q.q,options:q.o.slice(),answer:Number(q.a),explanation:q.e}));
   }
   global.StudyEnglishCourse={init,getExamQuestions};
 })(window);

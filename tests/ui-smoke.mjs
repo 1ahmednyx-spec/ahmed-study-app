@@ -299,6 +299,9 @@ try {
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
   assert.equal(await page.locator('#smartDashboard .smart-subject').count(), 6, 'Homepage dashboard must show five school subjects and the English learning path');
+  assert.equal(await page.locator('#smartDashboard .smart-week-day').count(), 7, 'Dashboard must show a seven-day activity summary');
+  assert.equal(await page.locator('#smartDashboard .smart-quick-actions button').count(), 4, 'Dashboard must provide four working study shortcuts');
+  assert.equal(await page.locator('#smartDashboard .smart-upcoming-list').count(), 0, 'Dashboard must show an empty-state message when there are no upcoming tasks');
   assert.equal(await page.evaluate(() => typeof window.StudyDashboard?.init), 'function', 'Dashboard module must expose its initializer');
   const progressStats = await page.evaluate(() => ({biology:window.StudySubjectCourses.getProgressStats({subjectLessonDone:{biology2027:{'0-0':true}}}).find(item=>item.id==='biology2027'),english:window.StudyEnglishPath.getProgressStats({englishPathDone:{0:true}})}));
   assert.equal(progressStats.biology.completed, 1, 'Subject dashboard stats must count completed lessons from saved state');

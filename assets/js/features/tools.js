@@ -77,7 +77,7 @@
       const safe={};Object.keys(data).forEach(key=>{if(!['__proto__','prototype','constructor'].includes(key))safe[key]=data[key]});return safe;
     }
     function completeState(data){
-      return Object.assign({ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},englishPathDone:{},examHistory:[],smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},smartStudyPlan:{}},clone(data));
+      return Object.assign({ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},englishPathDone:{},examHistory:[],smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},smartStudyPlan:{days:[],startDate:'',generatedAt:'',settingsSnapshot:null}},clone(data));
     }
     function refreshAfterRestore(){
       save();renderSched();renderNotes();renderWords();renderPrac();renderMist();pmShow();fillSubjects();

@@ -213,6 +213,7 @@
       const summary = progress();
       const days = Array.isArray(state.smartStudyPlan.days)?state.smartStudyPlan.days:[];
       const hasPlan = days.some(day=>Array.isArray(day.tasks)&&day.tasks.length);
+      const startDateValue = /^\\d{4}-\\d{2}-\\d{2}$/.test(state.smartStudyPlan.startDate || '') ? state.smartStudyPlan.startDate : dateKey(new Date());
       const adaptMessage = report.activeErrors && report.activeErrors.length
         ? 'تم إعطاء أولوية أعلى للمواد والدروس التي ظهرت فيها أخطاء في اختباراتك.'
         : report.subjects && report.subjects.length
@@ -222,6 +223,7 @@
         '<div class="smart-plan-hero"><span class="welcome-kicker">PLAN · FOCUS · IMPROVE</span><h2>خطة المذاكرة الذكية</h2><p>خطة أسبوعية قابلة للتعديل، ترتّب المواد بحسب نتائجك وتترك وقتًا للراحة بين الجلسات.</p></div>' +
         '<section class="performance-panel"><div class="performance-heading"><div><span class="eyebrow">PERSONAL STUDY ROUTINE</span><h3>إعدادات خطتك</h3></div><span class="performance-count">7 أيام</span></div>' +
         '<div class="smart-plan-settings">' +
+        '<div><label for="smartPlanStartDate">بداية الخطة</label><input id="smartPlanStartDate" type="date" min="'+dateKey(new Date())+'" value="'+startDateValue+'"></div>' +
         '<div><label for="smartPlanHours">ساعات المذاكرة يوميًا (1–8)</label><input id="smartPlanHours" type="number" min="1" max="8" step="1" value="'+settings.dailyHours+'"></div>' +
         '<div><label for="smartPlanSession">مدة الجلسة</label><select id="smartPlanSession"><option value="45" '+(settings.sessionMinutes===45?'selected':'')+'>45 دقيقة</option><option value="60" '+(settings.sessionMinutes===60?'selected':'')+'>60 دقيقة</option><option value="75" '+(settings.sessionMinutes===75?'selected':'')+'>75 دقيقة</option><option value="90" '+(settings.sessionMinutes===90?'selected':'')+'>90 دقيقة</option></select></div>' +
         '<div><label for="smartPlanDays">أيام الدراسة أسبوعيًا</label><select id="smartPlanDays"><option value="5" '+(settings.studyDays===5?'selected':'')+'>5 أيام</option><option value="6" '+(settings.studyDays===6?'selected':'')+'>6 أيام</option><option value="7" '+(settings.studyDays===7?'selected':'')+'>7 أيام</option></select></div>' +

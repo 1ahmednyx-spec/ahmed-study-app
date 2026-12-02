@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  function init({state, save, escapeHtml}) {
+  function init({state, save, escapeHtml, recordAssessment}) {
     const root = document.getElementById('selfTestRoot');
     if (!root) return;
     const esc = typeof escapeHtml === 'function'
@@ -195,6 +195,9 @@
       };
       state.selfTestHistory.unshift(record);
       state.selfTestHistory = state.selfTestHistory.slice(0, 200);
+      if (typeof recordAssessment === 'function') {
+        recordAssessment({source:'self-test', subjectId:a.subjectId, subject:a.subject, questions:review, assessmentId:record.id});
+      }
       save();
       root.innerHTML =
         '<div class="self-test-result"><span class="welcome-kicker">نتيجة الاختبار</span>' +
@@ -203,7 +206,8 @@
           '<p>إجابات صحيحة: <b>' + correct + ' من ' + a.questions.length + '</b></p>' +
           '<p>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</p>' +
           '<div class="self-test-result-actions"><button type="button" class="p" id="selfTestAgain">إعادة الاختبار</button>' +
-          '<button type="button" class="s" id="selfTestToList">قائمة اختبارات المادة</button></div></div>' +
+          '<button type="button" class="s" id="selfTestToList">قائمة اختبارات المادة</button>' +
+          '<button type="button" class="s" data-go-tab="performanceCenter">تحليل الأداء ونقاط الضعف</button></div></div>' +
         '<section class="self-test-review"><h3>تصحيح الإجابات</h3>' +
           review.map((q,i) =>
             '<article class="self-test-review-card ' + (q.isCorrect ? 'is-correct' : 'is-wrong') + '">' +

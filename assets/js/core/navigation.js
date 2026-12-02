@@ -17,6 +17,7 @@
     if (id === 'examCenter' && typeof window.examCenterRender === 'function') window.examCenterRender();
     if (id === 'selfTest' && typeof window.selfTestRender === 'function') window.selfTestRender();
     if (id === 'performanceCenter' && typeof window.performanceCenterRender === 'function') window.performanceCenterRender();
+    if (id === 'sched' && typeof window.smartStudyPlanRender === 'function') window.smartStudyPlanRender();
     if (id === 'reviewCenter' && typeof window.smartReviewRender === 'function') window.smartReviewRender();
     if (id === 'library' && typeof window.ministryLibraryRender === 'function') window.ministryLibraryRender();
     if (['arabic2027','chemistry2027','physics2027','math2027','biology2027'].includes(id) && typeof window.subjectCourseRender === 'function') window.subjectCourseRender(id);

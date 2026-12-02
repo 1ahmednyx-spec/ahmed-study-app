@@ -1,4 +1,5 @@
 (function(global){
+  let englishExamBank=[];
   function init({state,save,escapeHtml:esc,showAlert}) {
     const $=s=>document.querySelector(s);
     const S=state;
@@ -48,6 +49,34 @@
      {q:'This is ____ interesting book I have read.',o:['more','most','the most','the more'],a:2,e:'صيغة التفضيل: the most + adjective.'},
      {q:'They have finished the task, ____?',o:['haven’t they','don’t they','didn’t they','have they'],a:0,e:'الجملة مثبتة، فيأتي tag منفي وبنفس الفعل المساعد.'}
     ];
+
+    EC_QUIZ.push(
+      {"q":"They said, “We are ready.” They said that they ____ ready.","o":["are","were","have been","will be"],"a":1,"e":"في الكلام المنقول يرجع المضارع البسيط غالبًا إلى الماضي البسيط: are → were."},
+      {"q":"“Don’t touch the switch,” he said to me. He warned me ____ the switch.","o":["not touch","to not touching","not to touch","not touched"],"a":2,"e":"النهي في reported commands: warned/told + object + not to + infinitive."},
+      {"q":"The lights are off and nobody answers. They ____ be at home.","o":["must","can’t","needn’t","ought"],"a":1,"e":"can’t للتعبير عن استنتاج قوي بأن الأمر غير محتمل."},
+      {"q":"You ____ have told me earlier; now it is too late.","o":["should","must","can","may"],"a":0,"e":"should have + past participle للتعبير عن اللوم أو الندم على شيء لم يحدث."},
+      {"q":"Which is a compound adjective?","o":["very beautiful","well-known","more carefully","the most"],"a":1,"e":"well-known صفة مركبة مكونة من كلمتين مرتبطتين بشرطة."},
+      {"q":"This is a ____ road, so drive carefully.","o":["highly-quality","high-quality","quality-high","highly quality"],"a":1,"e":"high-quality صفة مركبة صحيحة تصف الاسم road."},
+      {"q":"I got my phone ____ last week.","o":["fix","to fix","fixed","fixing"],"a":2,"e":"صيغة get something done هي get + object + past participle."},
+      {"q":"We are having a new classroom ____ next month.","o":["paint","painted","painting","to paint"],"a":1,"e":"have something done: have + object + past participle."},
+      {"q":"“Where have you put my keys?” She asked me where I ____ her keys.","o":["have put","had put","putting","will put"],"a":1,"e":"في السؤال المنقول نستخدم ترتيب الجملة الخبرية، وقد يتحول present perfect إلى past perfect."},
+      {"q":"He asked, “Do you speak French?” He asked me ____ French.","o":["do I speak","if I spoke","that I speak","whether do I speak"],"a":1,"e":"أسئلة yes/no المنقولة تبدأ بـ if أو whether ثم ترتيب الجملة الخبرية."},
+      {"q":"After she ____ dinner, she watched a film.","o":["has cooked","had cooked","cooks","will cook"],"a":1,"e":"الحدث الأسبق من حدث ماضٍ آخر يأتي غالبًا في past perfect."},
+      {"q":"By 8 p.m. yesterday, they ____ for three hours.","o":["had been studying","have studied","are studying","will study"],"a":0,"e":"Past Perfect Continuous يوضح مدة نشاط استمر قبل نقطة محددة في الماضي."},
+      {"q":"The bridge ____ in 1998.","o":["built","was built","has building","is build"],"a":1,"e":"الماضي البسيط المبني للمجهول: was/were + past participle."},
+      {"q":"The results ____ tomorrow.","o":["will announce","will be announced","announced","are announcing"],"a":1,"e":"المستقبل المبني للمجهول: will be + past participle."},
+      {"q":"She decided ____ abroad.","o":["studying","study","to study","studied"],"a":2,"e":"decide يأتي بعده to-infinitive."},
+      {"q":"I avoid ____ late for school.","o":["to arrive","arrive","arriving","arrived"],"a":2,"e":"avoid يأتي بعده gerund (V-ing)."},
+      {"q":"The woman ____ lives next door is a doctor.","o":["which","who","where","whose"],"a":1,"e":"who ضمير وصل يستخدم للعاقل ويكون فاعلًا في الجملة الموصولة."},
+      {"q":"This is the school ____ my mother works.","o":["who","which","where","whose"],"a":2,"e":"where تستخدم للإشارة إلى المكان في relative clauses."},
+      {"q":"This exercise is ____ than the last one.","o":["easy","easier","easiest","the easiest"],"a":1,"e":"نستخدم comparative للمقارنة بين شيئين: easier than."},
+      {"q":"It was ____ film of the year.","o":["more exciting","most exciting","the most exciting","the exciting"],"a":2,"e":"صيغة التفضيل مع الصفة الطويلة: the most + adjective."},
+      {"q":"You have finished your homework, ____?","o":["have you","haven’t you","do you","didn’t you"],"a":1,"e":"الجملة مثبتة بفعل مساعد have، لذلك يأتي السؤال المذيل منفيًا: haven’t you."},
+      {"q":"Let’s go for a walk, ____?","o":["will we","do we","shall we","aren’t we"],"a":2,"e":"السؤال المذيل المعتاد مع Let’s هو shall we."},
+      {"q":"He rarely visits us, ____?","o":["does he","doesn’t he","is he","did he"],"a":0,"e":"rarely تحمل معنى النفي، لذلك يأتي السؤال المذيل مثبتًا: does he."},
+      {"q":"I am late, ____?","o":["am I","am not I","aren’t I","do I"],"a":2,"e":"الصيغة الشائعة للسؤال المذيل مع I am هي aren’t I."}
+    );
+    englishExamBank=EC_QUIZ.slice();
     let ecFlashIndex=0,ecFlashOpen=false,ecQuizSet=[],ecQuizAnswers={};
     function ecRender(){
      const term=$('#ecTerm').value,query=($('#ecSearch').value||'').trim().toLowerCase();
@@ -75,5 +104,8 @@
     global.ecRender=ecRender;
     ecRender();
   }
-  global.StudyEnglishCourse={init};
+  function getExamQuestions(){
+    return englishExamBank.map((q,index)=>({id:'english2027-'+index,subjectId:'english2027',subject:'الإنجليزية 2027',unit:'منهج اللغة الإنجليزية 2026/2027',lesson:'تدريب القواعد',question:q.q,options:q.o.slice(),answer:Number(q.a),explanation:q.e}));
+  }
+  global.StudyEnglishCourse={init,getExamQuestions};
 })(window);

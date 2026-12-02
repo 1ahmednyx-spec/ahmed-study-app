@@ -51,6 +51,8 @@ try {
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
+  const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
+  assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
   const loginPageResponse = await page.request.get('http://127.0.0.1:4173/login.html');
   const authCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/auth.css');
@@ -434,11 +436,32 @@ try {
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
-  for (const subjectId of ['arabic2027','englishPath','chemistry2027','physics2027','biology2027','math2027']) {
+  const bankAudit = await page.evaluate(() => {
+    const ids = ['arabic2027','chemistry2027','physics2027','biology2027','math2027'];
+    const banks = ids.map(id => ({id, questions:window.StudySubjectCourses.getExamQuestions(id)}));
+    banks.push({id:'english2027', questions:window.StudyEnglishCourse.getExamQuestions()});
+    return banks.map(bank => ({
+      id: bank.id,
+      count: bank.questions.length,
+      invalid: bank.questions.filter(q => !q.question || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length || !q.options[q.answer]).length
+    }));
+  });
+  for (const bank of bankAudit) {
+    assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
+    assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
+    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'English 2027 must expose exactly 36 curriculum questions');
+  }
+  for (const subjectId of ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027']) {
     await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
     assert.equal(await page.locator('#selfTestRoot .self-test-exam-card').count(), 20, subjectId + ' must provide twenty numbered exams');
     await page.locator('#selfTestBack').click();
   }
+  await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 36 سؤالًا'), 'English 2027 must display its dedicated 36-question curriculum bank');
+  await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
+  assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
+  await page.locator('#selfTestExit').click();
+  await page.locator('#selfTestBack').click();
   await page.locator('#selfTestRoot [data-self-test-subject="math2027"]').click();
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   const selfQuestions = page.locator('#selfTestRoot .self-test-question');
@@ -454,6 +477,9 @@ try {
   await page.locator('#selfTestRoot .self-test-result').waitFor({state:'visible'});
   assert.equal(await page.locator('#selfTestRoot .self-test-review-card').count(), selfQuestionCount, 'Self-test must show corrections for every submitted question');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).selfTestHistory.length), 1, 'Self-test attempt must be saved locally');
+  await page.locator('[data-tab="home"]').click();
+  await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').waitFor({state:'visible'});
+  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '2', 'Dashboard exam count must include exam-center and self-test attempts');
 
 
   // Ministry library must show the 2026/2027 track subjects and shared pass/fail subjects.
@@ -1049,7 +1075,7 @@ try {
     });
     await swPage.goto('http://localhost:4173/', { waitUntil: 'load' });
     console.log('CHECKPOINT: isolated page loaded; waiting for service-worker activation');
-    const lifecycle = await swPage.evaluate(async () => {
+    const lifecycle = await swPage.evaluate(async cacheName => {
       const withTimeout = (promise, label, milliseconds = 15000) => {
         let timer;
         return Promise.race([
@@ -1080,13 +1106,13 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes('ahmed-study-platform-v43'),
+        currentCachePresent: cacheKeys.includes(cacheName),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
-    });
+    }, currentCacheName);
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
-    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache v43 must be created');
+    assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
     assert.equal(lifecycle.unrelatedCachePresent, true, 'Activation must preserve unrelated caches');
     console.log('CHECKPOINT: service worker activated and cache lifecycle assertions passed');
@@ -1104,12 +1130,12 @@ try {
     });
     console.log('CHECKPOINT: page is controlled by the service worker');
 
-    const apiCacheCheck = await swPage.evaluate(async () => {
+    const apiCacheCheck = await swPage.evaluate(async cacheName => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open('ahmed-study-platform-v43');
+      const cache = await caches.open(cacheName);
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
-    });
+    }, currentCacheName);
     assert.equal(apiCacheCheck.status, 404, 'Unconfigured API probe should reach the local server');
     assert.equal(apiCacheCheck.cached, false, 'API responses must never enter the app-shell cache');
     console.log('CHECKPOINT: API cache exclusion assertions passed');

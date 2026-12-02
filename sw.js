@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahmed-study-platform-v48';
+const CACHE_NAME = 'ahmed-study-platform-v49';
 const APP_FILES = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const APP_FILES = [
   './assets/js/features/preferences.js',
   './assets/js/features/teacher-platforms.js',
   './assets/js/auth.js',
+  './assets/js/features/pwa-install.js',
   './assets/js/app.js',
   './manifest.webmanifest',
   './icon-192.png',

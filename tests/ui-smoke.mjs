@@ -26,6 +26,35 @@ page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const pwaInstallResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/pwa-install.js');
+  const manifestResponse = await page.request.get('http://127.0.0.1:4173/manifest.webmanifest');
+  assert.equal(pwaInstallResponse.status(), 200, 'PWA install prompt module must be served');
+  assert.equal(manifestResponse.status(), 200, 'Web app manifest must be served');
+  const pwaInstallSource = await pwaInstallResponse.text();
+  const pwaManifest = await manifestResponse.json();
+  assert.match(pwaInstallSource, /beforeinstallprompt/, 'PWA install module must handle the Android install event');
+  assert.equal(pwaManifest.name, 'Ahmed Study Platform — منصة أحمد التعليمية', 'PWA must use the platform name');
+  assert.equal(pwaManifest.start_url, './', 'PWA must launch from the project base path');
+  assert.equal(pwaManifest.display, 'standalone', 'PWA must request standalone app display');
+  assert.ok(pwaManifest.icons.some(icon => icon.sizes === '192x192'), 'PWA manifest must include its 192px icon');
+  assert.ok(pwaManifest.icons.some(icon => icon.sizes === '512x512'), 'PWA manifest must include its 512px icon');
+
+  const installPromptResult = await page.evaluate(() => {
+    const button = document.getElementById('pwaInstallButton');
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = async () => {
+      window.__pwaInstallPromptCalls = (window.__pwaInstallPromptCalls || 0) + 1;
+    };
+    event.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(event);
+    return { exists: Boolean(button), visible: Boolean(button && !button.hidden), prevented: event.defaultPrevented };
+  });
+  assert.equal(installPromptResult.exists, true, 'Platform header must include an install action');
+  assert.equal(installPromptResult.visible, true, 'Install action must appear when the browser offers installation');
+  assert.equal(installPromptResult.prevented, true, 'Install prompt must be deferred until the user taps the action');
+  await page.locator('#pwaInstallButton').click();
+  await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
+  assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
   const cssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/app.css');
   const jsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/app.js');
   const storageResponse = await page.request.get('http://127.0.0.1:4173/assets/js/core/storage.js');
@@ -54,6 +83,7 @@ try {
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/pwa-install.js'"), 'Service worker must precache the PWA install module');
   const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
   assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');

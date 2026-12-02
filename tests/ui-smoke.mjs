@@ -44,6 +44,7 @@ try {
   const performanceAnalyticsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/performance-analytics.js');
   const smartStudyPlanResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-study-plan.js');
   const examCenterResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/exam-center.js');
+  const advancedQuestionBankResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/advanced-question-bank.js');
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
   const smartRevisionResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-revision.js');
@@ -78,8 +79,9 @@ try {
   assert.ok(serviceWorkerSource.includes("'./assets/js/auth.js'"), 'Service worker must precache the student auth module');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/performance-analytics.js'"), 'Service worker must precache performance analytics');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-study-plan.js'"), 'Service worker must precache the adaptive study planner');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/advanced-question-bank.js'"), 'Service worker must precache the expanded question bank');
 
-  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
+  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/advanced-question-bank.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -107,6 +109,7 @@ try {
   assert.equal(performanceAnalyticsResponse.status(), 200, 'Performance analytics module must be served');
   assert.equal(smartStudyPlanResponse.status(), 200, 'Adaptive study planner module must be served');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
+  assert.equal(advancedQuestionBankResponse.status(), 200, 'Expanded six-subject question bank must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');
   const pastExamArchiveSource = await pastExamArchiveResponse.text();
   assert.match(pastExamArchiveSource, /مراجع الكتب الخارجية/, 'Past exam archive must include the external-book references section');
@@ -498,7 +501,28 @@ try {
     assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
     assert.equal(bank.uniqueQuestionCount, bank.count, bank.id + ' source question bank must not contain duplicate question prompts');
-    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'English 2027 must expose exactly 36 curriculum questions');
+    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'The original English course bank must expose its 36 curriculum questions');
+  }
+  const expandedBankAudit = await page.evaluate(() => {
+    const ids = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];
+    return ids.map(id => {
+      const questions = window.StudyAdvancedQuestionBank.getExamQuestions(id);
+      return {
+        id,
+        count: questions.length,
+        invalid: questions.filter(q => !q.question || !q.question.trim() || !Array.isArray(q.options) ||
+          q.options.length !== 4 || new Set(q.options).size !== 4 ||
+          !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 ||
+          !q.explanation || !q.explanation.trim() ||
+          !['أساسي','متوسط','متقدم'].includes(q.difficulty)).length,
+        unique: new Set(questions.map(q => q.question.trim())).size
+      };
+    });
+  });
+  for (const bank of expandedBankAudit) {
+    assert.equal(bank.count, 15, bank.id + ' must add fifteen new curriculum-topic questions');
+    assert.equal(bank.invalid, 0, bank.id + ' expanded questions must have valid options, answer indexes, explanations, and difficulty labels');
+    assert.equal(bank.unique, bank.count, bank.id + ' expanded questions must not repeat prompts');
   }
   const selfTestSubjectIds = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];
   for (const subjectId of selfTestSubjectIds) {
@@ -520,7 +544,9 @@ try {
       const questionAudit = await questions.evaluateAll(cards => cards.map(card => ({
         question: card.querySelector('h3')?.textContent?.trim() || '',
         options: Array.from(card.querySelectorAll('.self-test-options label span')).map(option => option.textContent.trim()),
-        radioCount: card.querySelectorAll('.self-test-options input[type="radio"]').length
+        radioCount: card.querySelectorAll('.self-test-options input[type="radio"]').length,
+        difficulty: card.dataset.difficulty,
+        questionType: card.querySelector('.self-test-meta small')?.textContent || ''
       })));
       const questionTexts = questionAudit.map(item => item.question);
       assert.ok(questionTexts.every(Boolean), subjectId + ' exam ' + examNumber + ' must not contain blank questions');
@@ -531,7 +557,10 @@ try {
         assert.equal(item.options.length, 4, subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must display four choice labels');
         assert.ok(item.options.every(Boolean), subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must not contain blank choices');
         assert.equal(new Set(item.options).size, 4, subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must not repeat a choice');
+        assert.ok(['أساسي','متوسط','متقدم'].includes(item.difficulty), subjectId + ' questions must declare a difficulty level');
+        assert.ok(item.questionType.includes(item.difficulty), subjectId + ' question metadata must show its difficulty');
       }
+      assert.deepEqual(new Set(questionAudit.map(item => item.difficulty)), new Set(['أساسي','متوسط','متقدم']), subjectId + ' exams must mix all three difficulty levels');
 
       const signature = questionTexts.slice().sort().join('\\n');
       questionSetSignatures.add(signature);
@@ -549,7 +578,7 @@ try {
     await page.locator('#selfTestBack').click();
   }
   await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
-  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 36 سؤالًا'), 'English 2027 must display its dedicated 36-question curriculum bank');
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 51 سؤالًا'), 'English 2027 must display its combined 51-question practice bank');
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
   await page.locator('#selfTestExit').click();
@@ -561,7 +590,7 @@ try {
   assert.ok(selfQuestionCount > 0 && selfQuestionCount <= 10, 'Each self-test must contain up to ten questions');
   assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), true, 'Self-test submission must wait until all answers are selected');
   const selfTestWrongChoices = await page.evaluate(() => {
-    const bank = window.StudySubjectCourses.getExamQuestions('math2027');
+    const bank = window.StudySelfTest.getQuestionBank('math2027');
     return [...document.querySelectorAll('#selfTestRoot .self-test-question')].map(card => {
       const prompt = card.querySelector('h3')?.textContent?.trim() || '';
       const source = bank.find(item => String(item.question || '').trim() === prompt);

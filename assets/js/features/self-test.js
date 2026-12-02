@@ -149,7 +149,7 @@
           '<div><span class="welcome-kicker">اختبر نفسك</span><h2>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</h2>' +
           '<p class="hint">' + a.questions.length + ' أسئلة · لا يوجد مؤقت · النتيجة بعد التسليم</p></div></div>' +
         '<div class="self-test-question-list">' + a.questions.map((q,i) =>
-          '<article class="panel self-test-question" data-self-test-question="' + i + '">' +
+          '<article class="panel self-test-question" data-self-test-question="' + i + '" data-difficulty="' + esc(q.difficulty || 'أساسي') + '">' +
             '<div class="self-test-meta"><span>السؤال ' + (i+1) + ' من ' + a.questions.length + '</span>' +
               '<small>' + esc(q.subject || a.subject) + ' · ' + esc(q.lesson || '') + '</small></div>' +
             '<h3>' + esc(q.question) + '</h3>' +

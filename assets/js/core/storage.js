@@ -22,9 +22,10 @@
     physicsLessonDone: {},
     englishPathDone: {},
     examHistory: [],
+    selfTestHistory: [],
     smartReview: {}
   };
-  const ARRAY_FIELDS = ['ev', 'notes', 'words', 'prac', 'mist', 'courseWords', 'courseWriting', 'examHistory'];
+  const ARRAY_FIELDS = ['ev', 'notes', 'words', 'prac', 'mist', 'courseWords', 'courseWriting', 'examHistory', 'selfTestHistory'];
   const OBJECT_FIELDS = ['focus', 'courseDone', 'courseExamChecks', 'subjectLessonDone', 'physicsLessonDone', 'englishPathDone', 'smartReview'];
 
   function isRecord(value) {

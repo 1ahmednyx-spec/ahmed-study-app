@@ -37,7 +37,7 @@ jobs:
       - name: Run Gemini provider diagnostics unit tests
         run: npm test --prefix cloudflare
       - name: Check JavaScript syntax
-        run: node --check cloudflare/src/index.js && node --check assets/js/core/storage.js && node --check assets/js/features/dashboard.js && node --check assets/js/features/lesson-videos.js && node --check assets/js/features/subject-courses.js && node --check assets/js/features/physics-reference.js && node --check assets/js/features/english-unit1.js && node --check assets/js/features/english-course.js && node --check assets/js/features/performance-analytics.js && node --check assets/js/features/exam-center.js && node --check assets/js/features/self-test.js
+        run: node --check cloudflare/src/index.js && node --check assets/js/core/storage.js && node --check assets/js/features/dashboard.js && node --check assets/js/features/lesson-videos.js && node --check assets/js/features/subject-courses.js && node --check assets/js/features/physics-reference.js && node --check assets/js/features/english-unit1.js && node --check assets/js/features/english-course.js && node --check assets/js/features/performance-analytics.js && node --check assets/js/features/exam-center.js && node --check assets/js/features/self-test.js && node --check assets/js/app.js && node --check assets/js/core/navigation.js && node --check assets/js/core/storage.js
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium

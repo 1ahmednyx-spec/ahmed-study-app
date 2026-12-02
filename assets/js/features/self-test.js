@@ -2,6 +2,18 @@
 (function (global) {
   'use strict';
 
+  function getQuestionBank(subjectId) {
+    const original = subjectId === 'english2027'
+      ? (global.StudyEnglishCourse?.getExamQuestions?.() || [])
+      : (global.StudySubjectCourses?.getExamQuestions?.(subjectId) || []);
+    const expanded = global.StudyAdvancedQuestionBank?.getExamQuestions?.(subjectId) || [];
+    return original.concat(expanded).map(question => ({
+      ...question,
+      difficulty: question.difficulty || 'أساسي',
+      questionType: question.questionType || 'سؤال الدرس'
+    }));
+  }
+
   function init({state, save, escapeHtml, recordAssessment}) {
     const root = document.getElementById('selfTestRoot');
     if (!root) return;
@@ -23,10 +35,7 @@
     let active = null;
 
     function bankFor(subjectId) {
-      if (subjectId === 'english2027') {
-        return global.StudyEnglishCourse?.getExamQuestions?.() || [];
-      }
-      return global.StudySubjectCourses?.getExamQuestions?.(subjectId) || [];
+      return getQuestionBank(subjectId);
     }
 
     function seededRandom(seed) {
@@ -37,17 +46,31 @@
       };
     }
 
+    function shuffle(items, random) {
+      const result = items.slice();
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
     function testQuestions(subjectId, examNumber) {
       const bank = bankFor(subjectId);
       if (!bank.length) return [];
       const subjectNumber = SUBJECTS.findIndex(item => item.id === subjectId) + 1;
       const random = seededRandom(subjectNumber * 100003 + examNumber * 7919);
-      const shuffled = bank.slice();
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      const targets = [['أساسي', 3], ['متوسط', 4], ['متقدم', 3]];
+      const selected = [];
+      targets.forEach(([level, count]) => {
+        const group = shuffle(bank.filter(question => question.difficulty === level), random);
+        selected.push(...group.slice(0, count));
+      });
+      if (selected.length < QUESTIONS_PER_EXAM) {
+        const remaining = shuffle(bank.filter(question => !selected.includes(question)), random);
+        selected.push(...remaining.slice(0, QUESTIONS_PER_EXAM - selected.length));
       }
-      return shuffled.slice(0, Math.min(QUESTIONS_PER_EXAM, shuffled.length));
+      return shuffle(selected, random).slice(0, Math.min(QUESTIONS_PER_EXAM, bank.length));
     }
 
     function attemptsFor(subjectId, examNumber) {
@@ -66,7 +89,7 @@
       const attempted = state.selfTestHistory.length;
       root.innerHTML =
         '<div class="self-test-hero"><span class="welcome-kicker">PRACTICE · CHECK · IMPROVE</span>' +
-          '<h2>اختبر نفسك</h2><p>اختر المادة، ثم اختر واحدًا من 20 اختبارًا. كل اختبار يحتوي على 10 أسئلة أو جميع الأسئلة المتاحة إذا كان البنك أصغر. لا يوجد مؤقت، وتظهر النتيجة بعد التسليم.</p>' +
+          '<h2>اختبر نفسك</h2><p>اختر المادة ثم واحدًا من 20 اختبارًا متنوعًا. يحتوي كل اختبار على 10 أسئلة موزعة بين المستوى الأساسي والمتوسط والمتقدم، وتظهر النتيجة والتصحيح بعد التسليم.</p>' +
           '<div class="self-test-points"><span>6 مواد</span><span>120 اختبارًا</span><span>تصحيح بعد التسليم</span></div></div>' +
         '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
         '<div class="self-test-subject-grid">' + SUBJECTS.map(subject => {
@@ -149,9 +172,9 @@
           '<div><span class="welcome-kicker">اختبر نفسك</span><h2>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</h2>' +
           '<p class="hint">' + a.questions.length + ' أسئلة · لا يوجد مؤقت · النتيجة بعد التسليم</p></div></div>' +
         '<div class="self-test-question-list">' + a.questions.map((q,i) =>
-          '<article class="panel self-test-question" data-self-test-question="' + i + '">' +
+          '<article class="panel self-test-question" data-self-test-question="' + i + '" data-difficulty="' + esc(q.difficulty || 'أساسي') + '">' +
             '<div class="self-test-meta"><span>السؤال ' + (i+1) + ' من ' + a.questions.length + '</span>' +
-              '<small>' + esc(q.subject || a.subject) + ' · ' + esc(q.lesson || '') + '</small></div>' +
+              '<small>' + esc(q.subject || a.subject) + ' · ' + esc(q.lesson || '') + ' · ' + esc(q.difficulty || 'أساسي') + ' · ' + esc(q.questionType || 'سؤال الدرس') + '</small></div>' +
             '<h3>' + esc(q.question) + '</h3>' +
             '<div class="self-test-options">' + q.options.map((option,j) =>
               '<label><input type="radio" name="selfTestAnswer-' + i + '" value="' + j + '"><span>' + esc(option) + '</span></label>'
@@ -199,12 +222,18 @@
         recordAssessment({source:'self-test', subjectId:a.subjectId, subject:a.subject, questions:review, assessmentId:record.id});
       }
       save();
+      const levelSummary = ['أساسي', 'متوسط', 'متقدم'].map(level => {
+        const items = review.filter(question => question.difficulty === level);
+        const right = items.filter(question => question.isCorrect).length;
+        return '<span><b>' + level + '</b> ' + right + ' / ' + items.length + '</span>';
+      }).join('');
       root.innerHTML =
         '<div class="self-test-result"><span class="welcome-kicker">نتيجة الاختبار</span>' +
           '<h2>' + (percent >= 85 ? 'ممتاز! استمر 👏' : percent >= 70 ? 'أحسنت، واصل التدريب' : 'انتهى الاختبار — راجع أخطاءك') + '</h2>' +
           '<div class="self-test-score">' + percent + '<small>%</small></div>' +
           '<p>إجابات صحيحة: <b>' + correct + ' من ' + a.questions.length + '</b></p>' +
           '<p>' + esc(a.subject) + ' — الاختبار ' + a.examNumber + '</p>' +
+          '<div class="self-test-level-results">' + levelSummary + '</div>' +
           '<div class="self-test-result-actions"><button type="button" class="p" id="selfTestAgain">إعادة الاختبار</button>' +
           '<button type="button" class="s" id="selfTestToList">قائمة اختبارات المادة</button>' +
           '<button type="button" class="s" data-go-tab="performanceCenter">تحليل الأداء ونقاط الضعف</button></div></div>' +
@@ -230,5 +259,5 @@
     return {render:renderSubjects};
   }
 
-  global.StudySelfTest = Object.freeze({init});
+  global.StudySelfTest = Object.freeze({init, getQuestionBank});
 })(window);

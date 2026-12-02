@@ -451,9 +451,52 @@ try {
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
     if (bank.id === 'english2027') assert.equal(bank.count, 36, 'English 2027 must expose exactly 36 curriculum questions');
   }
-  for (const subjectId of ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027']) {
+  const selfTestSubjectIds = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];
+  for (const subjectId of selfTestSubjectIds) {
     await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
-    assert.equal(await page.locator('#selfTestRoot .self-test-exam-card').count(), 20, subjectId + ' must provide twenty numbered exams');
+    const examCards = page.locator('#selfTestRoot .self-test-exam-card');
+    assert.equal(await examCards.count(), 20, subjectId + ' must provide twenty numbered exams');
+    const examNumbers = await examCards.evaluateAll(cards => cards.map(card => Number(card.dataset.selfTestExam)).sort((a,b) => a-b));
+    assert.deepEqual(examNumbers, Array.from({length:20}, (_,index) => index + 1), subjectId + ' must expose each exam number from 1 to 20 exactly once');
+
+    const questionSetSignatures = new Set();
+    let firstExamSignature = null;
+    for (let examNumber = 1; examNumber <= 20; examNumber++) {
+      const examCard = page.locator('#selfTestRoot [data-self-test-exam="' + examNumber + '"]');
+      assert.equal(await examCard.count(), 1, subjectId + ' exam ' + examNumber + ' must have one unique launch button');
+      await examCard.click();
+      const questions = page.locator('#selfTestRoot .self-test-question');
+      assert.equal(await questions.count(), 10, subjectId + ' exam ' + examNumber + ' must contain exactly ten questions');
+
+      const questionAudit = await questions.evaluateAll(cards => cards.map(card => ({
+        question: card.querySelector('h3')?.textContent?.trim() || '',
+        options: Array.from(card.querySelectorAll('.self-test-options label span')).map(option => option.textContent.trim()),
+        radioCount: card.querySelectorAll('.self-test-options input[type="radio"]').length
+      })));
+      const questionTexts = questionAudit.map(item => item.question);
+      assert.ok(questionTexts.every(Boolean), subjectId + ' exam ' + examNumber + ' must not contain blank questions');
+      assert.equal(new Set(questionTexts).size, 10, subjectId + ' exam ' + examNumber + ' must not repeat a question inside the same exam');
+      for (let questionIndex = 0; questionIndex < questionAudit.length; questionIndex++) {
+        const item = questionAudit[questionIndex];
+        assert.equal(item.radioCount, 4, subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must provide four choices');
+        assert.equal(item.options.length, 4, subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must display four choice labels');
+        assert.ok(item.options.every(Boolean), subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must not contain blank choices');
+        assert.equal(new Set(item.options).size, 4, subjectId + ' exam ' + examNumber + ' question ' + (questionIndex + 1) + ' must not repeat a choice');
+      }
+
+      const signature = questionTexts.slice().sort().join('\\n');
+      questionSetSignatures.add(signature);
+      if (examNumber === 1) firstExamSignature = signature;
+      await page.locator('#selfTestExit').click();
+    }
+
+    assert.equal(questionSetSignatures.size, 20, subjectId + ' must provide twenty different question sets, without duplicate exams');
+    await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
+    const repeatedExamSignature = await page.locator('#selfTestRoot .self-test-question h3').evaluateAll(nodes =>
+      nodes.map(node => node.textContent.trim()).sort().join('\\n')
+    );
+    assert.equal(repeatedExamSignature, firstExamSignature, subjectId + ' must reproduce the same questions when the same exam is reopened');
+    await page.locator('#selfTestExit').click();
     await page.locator('#selfTestBack').click();
   }
   await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();

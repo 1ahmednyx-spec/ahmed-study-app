@@ -49,15 +49,21 @@
     const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
     const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
 
-    state.smartStudySettings = Object.assign({},DEFAULT_SETTINGS,isObject(state.smartStudySettings)?state.smartStudySettings:{});
-    state.smartStudySettings.dailyHours = clamp(Number(state.smartStudySettings.dailyHours)||4,1,8);
-    state.smartStudySettings.sessionMinutes = [45,60,75,90].includes(Number(state.smartStudySettings.sessionMinutes)) ? Number(state.smartStudySettings.sessionMinutes) : 60;
-    state.smartStudySettings.studyDays = clamp(Number(state.smartStudySettings.studyDays)||6,5,7);
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(state.smartStudySettings.startTime)) state.smartStudySettings.startTime = DEFAULT_SETTINGS.startTime;
-    state.smartStudyPlan = Object.assign({days:[],startDate:'',generatedAt:'',settingsSnapshot:null},isObject(state.smartStudyPlan)?state.smartStudyPlan:{});
-    if (!Array.isArray(state.smartStudyPlan.days)) state.smartStudyPlan.days = [];
+    function ensureState() {
+      state.smartStudySettings = Object.assign({},DEFAULT_SETTINGS,isObject(state.smartStudySettings)?state.smartStudySettings:{});
+      state.smartStudySettings.dailyHours = clamp(Number(state.smartStudySettings.dailyHours)||4,1,8);
+      state.smartStudySettings.sessionMinutes = [45,60,75,90].includes(Number(state.smartStudySettings.sessionMinutes)) ? Number(state.smartStudySettings.sessionMinutes) : 60;
+      state.smartStudySettings.studyDays = clamp(Number(state.smartStudySettings.studyDays)||6,5,7);
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(state.smartStudySettings.startTime)) state.smartStudySettings.startTime = DEFAULT_SETTINGS.startTime;
+      state.smartStudyPlan = Object.assign({days:[],startDate:'',generatedAt:'',settingsSnapshot:null},isObject(state.smartStudyPlan)?state.smartStudyPlan:{});
+      if (!Array.isArray(state.smartStudyPlan.days)) state.smartStudyPlan.days = [];
+    }
+    ensureState();
 
-    const getTasks = () => state.smartStudyPlan.days.reduce((all,day)=>all.concat(Array.isArray(day.tasks)?day.tasks:[]),[]);
+    const getTasks = () => {
+      ensureState();
+      return state.smartStudyPlan.days.reduce((all,day)=>all.concat(Array.isArray(day.tasks)?day.tasks:[]),[]);
+    };
     const normalizeSubject = id => id === 'englishPath' ? 'english2027' : id;
     const findSubject = id => {
       const key = normalizeSubject(id);
@@ -65,6 +71,7 @@
     };
 
     function currentSettings() {
+      ensureState();
       const settings = state.smartStudySettings;
       return {
         dailyHours:settings.dailyHours,

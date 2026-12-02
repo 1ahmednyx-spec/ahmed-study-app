@@ -41,6 +41,7 @@ try {
   const subjectCoursesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/subject-courses.js');
   const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
   const lessonVideosResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/lesson-videos.js');
+  const performanceAnalyticsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/performance-analytics.js');
   const examCenterResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/exam-center.js');
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
@@ -74,8 +75,9 @@ try {
   assert.ok(serviceWorkerSource.includes("'./login.html'"), 'Service worker must precache the student login page');
   assert.ok(serviceWorkerSource.includes("'./assets/css/auth.css'"), 'Service worker must precache the student auth stylesheet');
   assert.ok(serviceWorkerSource.includes("'./assets/js/auth.js'"), 'Service worker must precache the student auth module');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/performance-analytics.js'"), 'Service worker must precache performance analytics');
 
-  for (const modulePath of ['./assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
+  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -100,6 +102,7 @@ try {
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init \}\)/, 'Physics reference must expose its platform initializer');
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
+  assert.equal(performanceAnalyticsResponse.status(), 200, 'Performance analytics module must be served');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');
   const pastExamArchiveSource = await pastExamArchiveResponse.text();
@@ -251,7 +254,8 @@ try {
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/subject-courses.js'), 'English learning path must load before subject courses');
   assert.ok(scriptOrder.indexOf('./assets/js/features/subject-courses.js') < scriptOrder.indexOf('./assets/js/features/physics-reference.js'), 'Subject course module must load before Physics reference');
   assert.ok(scriptOrder.indexOf('./assets/js/features/physics-reference.js') < scriptOrder.indexOf('./assets/js/features/chemistry-english-review.js'), 'Reference review module must load after Physics reference');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/chemistry-english-review.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Reference review module must load before exam center');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/chemistry-english-review.js') < scriptOrder.indexOf('./assets/js/features/performance-analytics.js'), 'Performance analytics must load after reference utilities');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/performance-analytics.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Performance analytics must load before exam center');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/dashboard.js'), 'English progress source must load before dashboard');
   assert.ok(scriptOrder.indexOf('./assets/js/features/dashboard.js') < scriptOrder.indexOf('./assets/js/features/smart-revision.js'), 'Dashboard must load before smart revision');
   assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart revision module must load before app initialization');
@@ -271,6 +275,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.StudySubjectCourses?.init), 'function', 'Subject courses module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPhysicsReference?.init), 'function', 'Physics reference module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyReferenceReviews?.init), 'function', 'Chemistry, English, and Arabic review module must expose its initializer');
+  assert.equal(await page.evaluate(() => typeof window.StudyPerformanceAnalytics?.init), 'function', 'Performance analytics module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyExamCenter?.init), 'function', 'Exam center module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyPastExamArchive?.init), 'function', 'Past exam archive module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudyMinistryLibrary?.init), 'function', 'Ministry library module must expose its initializer');
@@ -294,7 +299,7 @@ try {
   await page.locator('#enterPlatform').click();
   await page.locator('#welcomeScreen').waitFor({ state: 'hidden' });
   await page.locator('#home').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 20, 'Self-test must be added without removing existing platform tabs');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 21, 'Performance analytics must be added without removing existing platform tabs');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
@@ -435,6 +440,8 @@ try {
   await page.locator('#examCenterRoot .exam-result-hero').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#examCenterRoot .exam-review').count(), 5, 'Exam center must review every submitted answer');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).examHistory.length), 1, 'Exam result must persist in local study data');
+  const examAnalyticsState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.ok(examAnalyticsState.questionErrors.some(item => item.subjectId === 'biology2027' && item.needsReview), 'Incorrect or unanswered exam-center questions must be retained as reviewable errors');
   assert.equal(await page.locator('#examCenterRoot #examHistory .exam-history-item').count(), 1, 'Exam center must display the saved attempt in history');
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
@@ -516,8 +523,16 @@ try {
   const selfQuestionCount = await selfQuestions.count();
   assert.ok(selfQuestionCount > 0 && selfQuestionCount <= 10, 'Each self-test must contain up to ten questions');
   assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), true, 'Self-test submission must wait until all answers are selected');
+  const selfTestWrongChoices = await page.evaluate(() => {
+    const bank = window.StudySubjectCourses.getExamQuestions('math2027');
+    return [...document.querySelectorAll('#selfTestRoot .self-test-question')].map(card => {
+      const prompt = card.querySelector('h3')?.textContent?.trim() || '';
+      const source = bank.find(item => String(item.question || '').trim() === prompt);
+      return Number.isInteger(source?.answer) ? (source.answer + 1) % source.options.length : 0;
+    });
+  });
   for (let i=0; i<selfQuestionCount; i++) {
-    await selfQuestions.nth(i).locator('input[type="radio"]').first().check();
+    await selfQuestions.nth(i).locator('input[value="' + selfTestWrongChoices[i] + '"]').check();
   }
   assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), false, 'Self-test must enable submission after every question is answered');
   assert.equal(await page.locator('#selfTestRoot .self-test-result').count(), 0, 'Self-test result must remain hidden before submission');
@@ -525,6 +540,36 @@ try {
   await page.locator('#selfTestRoot .self-test-result').waitFor({state:'visible'});
   assert.equal(await page.locator('#selfTestRoot .self-test-review-card').count(), selfQuestionCount, 'Self-test must show corrections for every submitted question');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).selfTestHistory.length), 1, 'Self-test attempt must be saved locally');
+  const selfTestAnalyticsState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.ok(selfTestAnalyticsState.questionErrors.some(item => item.subjectId === 'math2027' && item.lastSource === 'self-test' && item.needsReview), 'Self-test mistakes must be saved with their subject for analytics');
+  assert.ok(selfTestAnalyticsState.questionErrors.some(item => item.subjectId === 'biology2027'), 'Exam-center mistakes must remain available alongside self-test mistakes');
+  await page.locator('[data-tab="performanceCenter"]').click();
+  await page.locator('#performanceCenterRoot .performance-metrics').waitFor({state:'visible'});
+  assert.equal(await page.locator('#performanceCenterRoot .performance-plan-day').count(), 7, 'Performance analytics must provide a seven-day review plan');
+  assert.ok(await page.locator('#performanceCenterRoot .performance-subject-card').count() >= 2, 'Performance analytics must compare subjects from both assessment types');
+  assert.ok(await page.locator('#performanceCenterRoot .performance-topic-card').count() >= 1, 'Performance analytics must identify recorded weak topics');
+  await page.locator('#performanceRemedialSubject').selectOption('math2027');
+  await page.locator('[data-performance-start]').click();
+  const remedialQuestions = page.locator('#performanceCenterRoot .performance-remedial-question');
+  assert.ok(await remedialQuestions.count() > 0, 'Targeted practice must be generated from recorded math mistakes');
+  const remedialCorrectChoices = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('study-v1') || '{}');
+    return [...document.querySelectorAll('#performanceCenterRoot .performance-remedial-question')].map(card => {
+      const prompt = card.querySelector('h3')?.textContent?.trim() || '';
+      const source = (saved.questionErrors || []).find(item => item.question === prompt && item.subjectId === 'math2027');
+      return Number.isInteger(source?.answer) ? source.answer : 0;
+    });
+  });
+  for (let index = 0; index < await remedialQuestions.count(); index++) {
+    await remedialQuestions.nth(index).locator('input[value="' + remedialCorrectChoices[index] + '"]').check();
+  }
+  await page.locator('[data-remedial-submit]').click();
+  await page.locator('#performanceCenterRoot .performance-result-hero').waitFor({state:'visible'});
+  assert.match(await page.locator('#performanceCenterRoot .performance-result-hero').innerText(), /100%/, 'A fully correct remedial quiz must show full marks');
+  const remedialState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.equal(remedialState.remedialHistory.length, 1, 'Remedial attempts must be retained in local study data');
+  assert.ok(remedialState.questionErrors.filter(item => item.subjectId === 'math2027').every(item => item.needsReview === false), 'Correct remedial answers must resolve the corresponding active errors');
+  assert.equal(await page.locator('[data-remedial-retry]').isDisabled(), false, 'Other subjects must keep their unresolved errors available for later practice');
   await page.locator('[data-tab="home"]').click();
   await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').waitFor({state:'visible'});
   assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '2', 'Dashboard exam count must include exam-center and self-test attempts');

@@ -602,3 +602,36 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   .smart-plan-settings{grid-template-columns:1fr}
   .smart-plan-hero{padding:18px}
 }
+
+
+/* Resumable exam center upgrades */
+.exam-progress-wrap{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:13px;margin:0 0 14px}
+.exam-progress-track{height:8px;border-radius:20px;background:var(--bg);overflow:hidden}
+.exam-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:var(--brand);transition:width .2s ease}
+.exam-progress-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.exam-navigator{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 0}
+.exam-navigator-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:7px;margin-top:10px}
+.exam-nav-cell{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.exam-nav-cell.is-answered{background:rgba(22,160,105,.12);border-color:var(--ok);color:var(--ok)}
+.exam-nav-cell.is-flagged{outline:2px solid var(--brand);outline-offset:1px}
+.exam-nav-legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:11px}
+.exam-nav-legend span{display:inline-flex;align-items:center;gap:5px}
+.exam-nav-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}
+.exam-nav-legend .exam-legend-answered{background:rgba(22,160,105,.25);border-color:var(--ok)}
+.exam-nav-legend .exam-legend-flagged{background:var(--brand);border-color:var(--brand)}
+.exam-flag-button{margin-top:12px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.exam-flag-button.is-flagged{border-color:var(--brand);color:var(--brand);font-weight:800}
+.exam-incomplete-warning{padding:14px;border:1px solid var(--danger);border-radius:13px;background:rgba(220,70,70,.07);margin:14px 0}
+.exam-incomplete-warning p{color:var(--muted);font-size:13px;line-height:1.7;margin:6px 0 12px}
+.exam-incomplete-warning>div{display:flex;gap:8px;flex-wrap:wrap}
+.exam-result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:15px}
+.exam-result-stats>div{padding:10px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.08)}
+.exam-result-stats b,.exam-result-stats span{display:block}
+.exam-result-stats b{font-size:19px}
+.exam-result-stats span{font-size:11px;color:#e6eef8;margin-top:3px}
+@media(max-width:600px){
+  .exam-progress-meta{flex-direction:column;gap:4px}
+  .exam-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exam-incomplete-warning>div{flex-direction:column}
+  .exam-incomplete-warning button{width:100%}
+}

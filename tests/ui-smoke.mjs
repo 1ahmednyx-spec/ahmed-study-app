@@ -429,7 +429,7 @@ try {
   await firstPathLesson.locator('[data-path-done]').check();
   assert.ok((await page.locator('#englishPathProgress').textContent()).includes('1 من'), 'English learning progress must update');
 
-  // Exam center must build timed exams from the existing lesson question banks and save graded attempts.
+  // Exam center: timed assessment, unanswered confirmation, review flags, and resume after reload.
   await page.locator('[data-tab="examCenter"]').click();
   await page.locator('#examSubject').selectOption('biology2027');
   assert.ok((await page.locator('#examBankInfo').textContent()).includes('سؤالًا'), 'Exam center must report the available lesson question bank');
@@ -440,12 +440,46 @@ try {
   await page.locator('#examCenterRoot .exam-options input').first().check();
   assert.ok((await page.locator('#examAnswered').textContent()).includes('1 من 5'), 'Exam center must count answered questions');
   await page.locator('#examSubmit').click();
+  assert.equal(await page.locator('#examIncompleteWarning').isVisible(), true, 'Exam center must warn before submitting unanswered questions');
+  assert.equal(await page.locator('#examCenterRoot .exam-result-hero').count(), 0, 'Exam result must wait for incomplete-submission confirmation');
+  await page.locator('#examConfirmSubmit').click();
   await page.locator('#examCenterRoot .exam-result-hero').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#examCenterRoot .exam-review').count(), 5, 'Exam center must review every submitted answer');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).examHistory.length), 1, 'Exam result must persist in local study data');
   const examAnalyticsState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
   assert.ok(examAnalyticsState.questionErrors.some(item => item.subjectId === 'biology2027' && item.needsReview), 'Incorrect or unanswered exam-center questions must be retained as reviewable errors');
   assert.equal(await page.locator('#examCenterRoot #examHistory .exam-history-item').count(), 1, 'Exam center must display the saved attempt in history');
+  assert.equal(await page.locator('#examCenterRoot .exam-result-stats').count(), 1, 'Exam results must summarize answered, unanswered, duration, and review flags');
+
+  // An unfinished attempt must retain its selected answers and review flags across a full reload.
+  await page.locator('#examAgain').click();
+  await page.locator('#examSubject').selectOption('biology2027');
+  await page.locator('#examCount').selectOption('5');
+  await page.locator('#examMinutes').selectOption('10');
+  await page.locator('#examStart').click();
+  await page.locator('#examCenterRoot .exam-options input').nth(0).check();
+  await page.locator('#examCenterRoot .exam-options input').nth(4).check();
+  await page.locator('#examCenterRoot [data-exam-flag="0"]').click();
+  assert.ok((await page.locator('#examCenterRoot [data-exam-flag="0"]').textContent()).includes('إزالة علامة'), 'Exam center must allow marking a question for later review');
+  assert.equal(await page.locator('#examCenterRoot [data-exam-jump].is-flagged').count(), 1, 'Question map must reflect review flags');
+  const beforeExamReload = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).activeExam);
+  assert.equal(Object.keys(beforeExamReload.answers).length, 2, 'Selected answers must be saved as the student works');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await reenterAfterReload();
+  await page.locator('[data-tab="examCenter"]').click();
+  await page.locator('#examCenterRoot .exam-question').first().waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#examCenterRoot .exam-question').count(), 5, 'An unfinished exam must resume after reloading the platform');
+  assert.ok((await page.locator('#examCenterRoot #examAnswered').textContent()).includes('2 من 5'), 'Saved answers must be restored after reload');
+  assert.equal(await page.locator('#examCenterRoot [data-exam-jump].is-flagged').count(), 1, 'Saved review flags must be restored after reload');
+  assert.equal(await page.locator('#examCenterRoot .exam-options input:checked').count(), 2, 'Selected choices must remain checked after reload');
+  await page.locator('#examSubmit').click();
+  assert.equal(await page.locator('#examIncompleteWarning').isVisible(), true, 'Resumed exams must keep incomplete-answer protection');
+  await page.locator('#examConfirmSubmit').click();
+  await page.locator('#examCenterRoot .exam-result-hero').waitFor({ state: 'visible' });
+  const completedExamState = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.equal(completedExamState.examHistory.length, 2, 'Both completed exam attempts must be recorded');
+  assert.equal(completedExamState.activeExam, null, 'The active exam snapshot must clear after submission');
+  assert.equal(completedExamState.examHistory[0].flagged, 1, 'The submitted attempt must record review flags');
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
@@ -575,7 +609,7 @@ try {
   assert.equal(await page.locator('[data-remedial-retry]').isDisabled(), false, 'Other subjects must keep their unresolved errors available for later practice');
   await page.locator('[data-tab="home"]').click();
   await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').waitFor({state:'visible'});
-  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '2', 'Dashboard exam count must include exam-center and self-test attempts');
+  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '3', 'Dashboard exam count must include both exam-center attempts and the self-test attempt');
 
 
   // Ministry library must show the 2026/2027 track subjects and shared pass/fail subjects.

@@ -1,7 +1,7 @@
 /* Ahmed Study Platform — timed exam center */
 (function (global) {
   'use strict';
-  function init({state, save, escapeHtml: esc}) {
+  function init({state, save, escapeHtml: esc, recordAssessment}) {
     const root = document.getElementById('examCenterRoot');
     if (!root) return;
     state.examHistory = Array.isArray(state.examHistory) ? state.examHistory : [];
@@ -75,7 +75,7 @@
       const questions=shuffle(bank).slice(0,Math.min(requested,bank.length));
       const subject=SUBJECTS.find(s=>s.id===subjectId)?.name || 'كل المواد';
       const duration=Number($('#examMinutes').value)*60;
-      active={subject,questions,answers:{},duration,endsAt:Date.now()+duration*1000,finished:false};
+      active={subject,subjectId,questions,answers:{},duration,endsAt:Date.now()+duration*1000,finished:false};
       renderExam();
       stopTimer();
       timer=global.setInterval(()=>{
@@ -114,12 +114,13 @@
       });
       const percent=Math.round(correct/a.questions.length*100);
       const elapsed=Math.min(a.duration,Math.max(0,Math.round((Date.now()-(a.endsAt-a.duration*1000))/1000)));
-      const record={id:Date.now().toString(36),subject:a.subject,total:a.questions.length,correct,percent,duration:elapsed,date:new Date().toLocaleString('ar-EG'),byTime};
+      const record={id:Date.now().toString(36),subject:a.subject,subjectId:a.subjectId,total:a.questions.length,correct,percent,duration:elapsed,date:new Date().toLocaleString('ar-EG'),byTime};
       state.examHistory.unshift(record);
       state.examHistory=state.examHistory.slice(0,50);
+      if(typeof recordAssessment==='function') recordAssessment({source:'exam-center',subjectId:a.subjectId,subject:a.subject,questions:reviewed,assessmentId:record.id});
       save();
       root.innerHTML='<div class="exam-result-hero"><span class="welcome-kicker">YOUR RESULT</span><h2>'+(percent>=85?'ممتاز! أداء قوي 👏':percent>=70?'أحسنت، استمر في التقدم':'انتهى الامتحان — راجع أخطاءك')+'</h2><div class="exam-score">'+percent+'<small>%</small></div><p>أجبت إجابة صحيحة عن '+correct+' من '+a.questions.length+' سؤالًا.</p>'+(byTime?'<p class="exam-time-note">انتهى الوقت وتم تسليم إجاباتك تلقائيًا.</p>':'')+'</div>'+
-        '<div class="exam-result-actions"><button class="p" type="button" id="examAgain">امتحان جديد</button></div>'+
+        '<div class="exam-result-actions"><button class="p" type="button" id="examAgain">امتحان جديد</button><button class="s" type="button" data-go-tab="performanceCenter">تحليل الأداء ونقاط الضعف</button></div>'+
         '<h3>مراجعة الإجابات</h3><div class="exam-review-list">'+reviewed.map((q,i)=>
           '<article class="exam-review '+(q.correct?'is-correct':'is-wrong')+'"><b>السؤال '+(i+1)+': '+esc(q.question)+'</b><p>إجابتك: '+(q.selected===undefined?'<span>لم تجب</span>':esc(q.options[q.selected]))+'</p><p>الإجابة الصحيحة: <strong>'+esc(q.options[q.answer])+'</strong></p><p class="hint">'+esc(q.explanation)+'</p><small>'+esc(q.subject)+' · '+esc(q.lesson)+'</small></article>'
         ).join('')+'</div><section class="exam-history"><h3>سجل محاولاتك</h3><div id="examHistory"></div></section>';

@@ -1075,7 +1075,7 @@ try {
     });
     await swPage.goto('http://localhost:4173/', { waitUntil: 'load' });
     console.log('CHECKPOINT: isolated page loaded; waiting for service-worker activation');
-    const lifecycle = await swPage.evaluate(async () => {
+    const lifecycle = await swPage.evaluate(async cacheName => {
       const withTimeout = (promise, label, milliseconds = 15000) => {
         let timer;
         return Promise.race([
@@ -1106,11 +1106,11 @@ try {
       const cacheKeys = await caches.keys();
       return {
         activeState: registration.active?.state,
-        currentCachePresent: cacheKeys.includes(currentCacheName),
+        currentCachePresent: cacheKeys.includes(cacheName),
         oldAppCachePresent: cacheKeys.includes('ahmed-study-platform-v31'),
         unrelatedCachePresent: cacheKeys.includes('unrelated-cache-preserve')
       };
-    });
+    }, currentCacheName);
     assert.equal(lifecycle.activeState, 'activated', 'Service worker must activate');
     assert.equal(lifecycle.currentCachePresent, true, 'Current app-shell cache must be created');
     assert.equal(lifecycle.oldAppCachePresent, false, 'Activation must delete the previous app cache v31');
@@ -1130,12 +1130,12 @@ try {
     });
     console.log('CHECKPOINT: page is controlled by the service worker');
 
-    const apiCacheCheck = await swPage.evaluate(async () => {
+    const apiCacheCheck = await swPage.evaluate(async cacheName => {
       const response = await fetch('/api/sw-cache-probe');
-      const cache = await caches.open(currentCacheName);
+      const cache = await caches.open(cacheName);
       const cachedResponse = await cache.match(new Request(new URL('/api/sw-cache-probe', location.origin)));
       return { status: response.status, cached: Boolean(cachedResponse) };
-    });
+    }, currentCacheName);
     assert.equal(apiCacheCheck.status, 404, 'Unconfigured API probe should reach the local server');
     assert.equal(apiCacheCheck.cached, false, 'API responses must never enter the app-shell cache');
     console.log('CHECKPOINT: API cache exclusion assertions passed');

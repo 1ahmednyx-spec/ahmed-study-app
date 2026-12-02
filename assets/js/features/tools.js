@@ -49,7 +49,7 @@
       try{downloadFile('revision-sheet.md',`# ورقة مراجعة: ${s}\n\n`+n.map(x=>`## ${x.title}\n${x.sum}`).join('\n\n'),'text/markdown;charset=utf-8');st.textContent='تم تجهيز ورقة المراجعة'}catch(e){st.textContent='مقدرتش أحفظ الملف'}};
     const BACKUP_FORMAT='ahmed-study-platform-backup',BACKUP_VERSION=2;
     const ARRAY_KEYS=['ev','notes','words','prac','mist','courseWords','courseWriting','examHistory'];
-    const OBJECT_KEYS=['focus','courseDone','courseExamChecks','subjectLessonDone','englishPathDone','smartReview','studyPlan'];
+    const OBJECT_KEYS=['focus','courseDone','courseExamChecks','subjectLessonDone','englishPathDone','smartReview','studyPlan','smartStudySettings','smartStudyPlan'];
     const WEEKLY_KEY='study-v1-weekly-backups',SAFETY_KEY='study-v1-before-restore';
     let pendingRestore=null;
     const clone=value=>JSON.parse(JSON.stringify(value));
@@ -77,7 +77,7 @@
       const safe={};Object.keys(data).forEach(key=>{if(!['__proto__','prototype','constructor'].includes(key))safe[key]=data[key]});return safe;
     }
     function completeState(data){
-      return Object.assign({ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},englishPathDone:{},examHistory:[],smartReview:{}},clone(data));
+      return Object.assign({ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},englishPathDone:{},examHistory:[],smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},smartStudyPlan:{}},clone(data));
     }
     function refreshAfterRestore(){
       save();renderSched();renderNotes();renderWords();renderPrac();renderMist();pmShow();fillSubjects();
@@ -85,6 +85,7 @@
       if(typeof global.dashboardRender==='function')global.dashboardRender();
       if(typeof global.smartReviewRender==='function')global.smartReviewRender();
       if(typeof global.examCenterRender==='function')global.examCenterRender();
+      if(typeof global.smartStudyPlanRender==='function')global.smartStudyPlanRender();
     }
     $('#bkGo').onclick=()=>{
       try{const payload={format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),app:'Ahmed Study Platform',data:clone(S)};

@@ -21,6 +21,49 @@
       return 'بعد ' + parts.join(' و ');
     }
 
+
+    function updateNotificationControl() {
+      const button = $('#enableNotifications');
+      const status = $('#notificationStatus');
+      if (!button) return;
+      button.hidden = !('Notification' in window);
+      if (!('Notification' in window)) {
+        if (status) status.textContent = 'المتصفح لا يدعم إشعارات سطح المكتب؛ ستظل تنبيهات المنصة ظاهرة أثناء فتحها.';
+      } else if (Notification.permission === 'granted' && state.browserNotifications === true) {
+        button.textContent = 'إيقاف إشعارات المتصفح';
+        button.disabled = false;
+        if (status) status.textContent = 'إشعارات المتصفح مفعّلة لهذا الجهاز.';
+      } else if (Notification.permission === 'denied') {
+        button.textContent = 'إشعارات المتصفح محظورة';
+        button.disabled = true;
+        if (status) status.textContent = 'تم حظر الإشعارات من إعدادات المتصفح.';
+      } else {
+        button.textContent = 'تفعيل إشعارات المتصفح';
+        button.disabled = false;
+        if (status) status.textContent = 'اختياري: فعّل الإشعارات لتصلك تنبيهات المواعيد والصفحة مفتوحة.';
+      }
+    }
+
+    $('#enableNotifications').onclick = async () => {
+      if (!('Notification' in window)) return;
+      if (state.browserNotifications === true && Notification.permission === 'granted') {
+        state.browserNotifications = false;
+        save();
+        updateNotificationControl();
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        state.browserNotifications = permission === 'granted';
+        save();
+        updateNotificationControl();
+        if (permission === 'granted') showAlert('تم تفعيل إشعارات المواعيد على هذا الجهاز.');
+      } catch {
+        const status = $('#notificationStatus');
+        if (status) status.textContent = 'تعذر طلب إذن الإشعارات من المتصفح.';
+      }
+    };
+
     function render() {
       const now = Date.now();
       const sorted = [...state.ev].sort((a, b) => at(a) - at(b));
@@ -84,6 +127,9 @@
           changed = true;
           const message = (event.lead ? left(timestamp - now) + ': ' : 'حان الآن: ') + event.title;
           showAlert(message);
+          if (state.browserNotifications === true && 'Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('موعد مذاكرتك', { body: message, tag: 'study-event-' + event.id, icon: './icon-192.png' }); } catch {}
+          }
         }
       });
       if (changed) {
@@ -92,6 +138,7 @@
       }
     }
 
+    updateNotificationControl();
     window.setInterval(() => {
       tickHero();
       checkReminders();

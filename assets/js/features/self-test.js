@@ -12,7 +12,7 @@
     const QUESTIONS_PER_EXAM = 10;
     const SUBJECTS = [
       {id:'arabic2027', name:'اللغة العربية', icon:'📖'},
-      {id:'englishPath', name:'اللغة الإنجليزية', icon:'🇬🇧'},
+      {id:'english2027', name:'اللغة الإنجليزية 2027', icon:'🇬🇧'},
       {id:'chemistry2027', name:'الكيمياء', icon:'🧪'},
       {id:'physics2027', name:'الفيزياء', icon:'⚛️'},
       {id:'biology2027', name:'الأحياء', icon:'🧬'},
@@ -23,8 +23,8 @@
     let active = null;
 
     function bankFor(subjectId) {
-      if (subjectId === 'englishPath') {
-        return global.StudyEnglishPath?.getExamQuestions?.() || [];
+      if (subjectId === 'english2027') {
+        return global.StudyEnglishCourse?.getExamQuestions?.() || [];
       }
       return global.StudySubjectCourses?.getExamQuestions?.(subjectId) || [];
     }

@@ -36,6 +36,7 @@
     <nav class="tabs" role="tablist" aria-label="أقسام المنصة">
       <button type="button" role="tab" aria-selected="true" data-tab="home"><span aria-hidden="true">🏠</span> الرئيسية</button>
       <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="performanceCenter"><span aria-hidden="true">📊</span> تحليل الأداء</button>
       <button type="button" role="tab" aria-selected="false" data-tab="sched"><span aria-hidden="true">🗓️</span> جدول المذاكرة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="notes"><span aria-hidden="true">📝</span> الملخصات</button>
       <button type="button" role="tab" aria-selected="false" data-tab="eng"><span aria-hidden="true">🔤</span> قاموس الكلمات</button>
@@ -168,6 +169,10 @@
 
 <section id="selfTest" hidden>
   <div id="selfTestRoot" aria-label="قسم اختبر نفسك"></div>
+</section>
+
+<section id="performanceCenter" hidden>
+  <div id="performanceCenterRoot" aria-label="تحليل أداء الطالب ونقاط الضعف"></div>
 </section>
 
 <section id="pastExamArchive" hidden>
@@ -360,6 +365,7 @@
 <script src="./assets/js/features/subject-courses.js"></script>
 <script src="./assets/js/features/physics-reference.js"></script>
 <script src="./assets/js/features/chemistry-english-review.js"></script>
+<script src="./assets/js/features/performance-analytics.js"></script>
 <script src="./assets/js/features/exam-center.js"></script>
 <script src="./assets/js/features/self-test.js"></script>
 <script src="./assets/js/features/past-exam-archive.js"></script>

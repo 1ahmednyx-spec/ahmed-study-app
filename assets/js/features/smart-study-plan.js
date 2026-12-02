@@ -108,10 +108,9 @@
         const row = rows.find(item=>normalizeSubject(item.id)===subject.id);
         const subjectErrors = errors.filter(item=>normalizeSubject(item.subjectId || item.subject)===subject.id);
         const average = row && row.average !== null && row.average !== undefined && Number.isFinite(Number(row.average)) ? Number(row.average) : null;
-        const priority = (average === null ? 32 : (100-average)*0.55)
-          + Math.min(subjectErrors.length*5,25)
-          + (row && row.weak ? 10 : 0)
-          + (average === null && subjectErrors.length === 0 ? 0 : 3);
+        const priority = (average === null ? (subjectErrors.length ? 38 : 0) : (100-average)*0.75)
+          + Math.min(subjectErrors.length*8,32)
+          + (row && row.weak ? 12 : 0);
         const topic = topics
           .filter(item=>normalizeSubject(item.subjectId || item.subject)===subject.id)
           .sort((a,b)=>(Number(b.count)||0)-(Number(a.count)||0))[0];

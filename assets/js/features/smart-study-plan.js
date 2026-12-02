@@ -107,7 +107,7 @@
       return base.map(subject => {
         const row = rows.find(item=>normalizeSubject(item.id)===subject.id);
         const subjectErrors = errors.filter(item=>normalizeSubject(item.subjectId || item.subject)===subject.id);
-        const average = row && Number.isFinite(Number(row.average)) ? Number(row.average) : null;
+        const average = row && row.average !== null && row.average !== undefined && Number.isFinite(Number(row.average)) ? Number(row.average) : null;
         const priority = (average === null ? 32 : (100-average)*0.55)
           + Math.min(subjectErrors.length*5,25)
           + (row && row.weak ? 10 : 0)

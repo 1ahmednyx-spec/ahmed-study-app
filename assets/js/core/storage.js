@@ -22,6 +22,7 @@
     physicsLessonDone: {},
     englishPathDone: {},
     examHistory: [],
+    activeExam: null,
     selfTestHistory: [],
     questionErrors: [],
     remedialHistory: [],

@@ -39,22 +39,6 @@ try {
   assert.ok(pwaManifest.icons.some(icon => icon.sizes === '192x192'), 'PWA manifest must include its 192px icon');
   assert.ok(pwaManifest.icons.some(icon => icon.sizes === '512x512'), 'PWA manifest must include its 512px icon');
 
-  const installPromptResult = await page.evaluate(() => {
-    const button = document.getElementById('pwaInstallButton');
-    const event = new Event('beforeinstallprompt', { cancelable: true });
-    event.prompt = async () => {
-      window.__pwaInstallPromptCalls = (window.__pwaInstallPromptCalls || 0) + 1;
-    };
-    event.userChoice = Promise.resolve({ outcome: 'accepted' });
-    window.dispatchEvent(event);
-    return { exists: Boolean(button), visible: Boolean(button && !button.hidden), prevented: event.defaultPrevented };
-  });
-  assert.equal(installPromptResult.exists, true, 'Platform header must include an install action');
-  assert.equal(installPromptResult.visible, true, 'Install action must appear when the browser offers installation');
-  assert.equal(installPromptResult.prevented, true, 'Install prompt must be deferred until the user taps the action');
-  await page.locator('#pwaInstallButton').click();
-  await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
-  assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
   const cssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/app.css');
   const jsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/app.js');
   const storageResponse = await page.request.get('http://127.0.0.1:4173/assets/js/core/storage.js');
@@ -335,6 +319,22 @@ try {
   await page.locator('#enterPlatform').click();
   await page.locator('#welcomeScreen').waitFor({ state: 'hidden' });
   await page.locator('#home').waitFor({ state: 'visible' });
+  const installPromptResult = await page.evaluate(() => {
+    const button = document.getElementById('pwaInstallButton');
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = async () => {
+      window.__pwaInstallPromptCalls = (window.__pwaInstallPromptCalls || 0) + 1;
+    };
+    event.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(event);
+    return { exists: Boolean(button), visible: Boolean(button && !button.hidden), prevented: event.defaultPrevented };
+  });
+  assert.equal(installPromptResult.exists, true, 'Platform header must include an install action');
+  assert.equal(installPromptResult.visible, true, 'Install action must appear when the browser offers installation');
+  assert.equal(installPromptResult.prevented, true, 'Install prompt must be deferred until the user taps the action');
+  await page.locator('#pwaInstallButton').click();
+  await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
+  assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
   assert.equal(await page.locator('.tabs [role="tab"]').count(), 21, 'Performance analytics must be added without removing existing platform tabs');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');

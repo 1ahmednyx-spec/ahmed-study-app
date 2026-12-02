@@ -443,7 +443,7 @@ try {
     return banks.map(bank => ({
       id: bank.id,
       count: bank.questions.length,
-      invalid: bank.questions.filter(q => !q.question || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length || !q.options[q.answer]).length
+      invalid: bank.questions.filter(q => !q.question || !String(q.question).trim() || !Array.isArray(q.options) || q.options.length !== 4 || !q.options.every(option => typeof option === 'string' && option.trim()) || new Set(q.options.map(option => option.trim())).size !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length || !q.options[q.answer] || !q.explanation || !String(q.explanation).trim()).length
     }));
   });
   for (const bank of bankAudit) {

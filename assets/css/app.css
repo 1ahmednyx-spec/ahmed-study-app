@@ -561,7 +561,7 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .smart-plan-hero{padding:22px 24px;margin:18px 0 12px;border-radius:18px;background:linear-gradient(120deg,#0B1930,#123E70 65%,#1769B8);color:#fff}
 .smart-plan-hero h2{font-size:23px;margin:4px 0;color:#fff}
 .smart-plan-hero p{margin:4px 0 0;color:#D8E9FA;font-size:14px}
-.smart-plan-settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.smart-plan-settings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
 .smart-plan-settings label{margin-top:0}
 .smart-plan-settings button{width:100%;margin-top:0}
 .smart-plan-settings .smart-plan-date{grid-column:span 1}

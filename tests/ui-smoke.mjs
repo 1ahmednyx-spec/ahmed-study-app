@@ -443,12 +443,14 @@ try {
     return banks.map(bank => ({
       id: bank.id,
       count: bank.questions.length,
+      uniqueQuestionCount: new Set(bank.questions.map(q => String(q.question || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase())).size,
       invalid: bank.questions.filter(q => !q.question || !String(q.question).trim() || !Array.isArray(q.options) || q.options.length !== 4 || !q.options.every(option => typeof option === 'string' && option.trim()) || new Set(q.options.map(option => option.trim())).size !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length || !q.options[q.answer] || !q.explanation || !String(q.explanation).trim()).length
     }));
   });
   for (const bank of bankAudit) {
     assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
+    assert.equal(bank.uniqueQuestionCount, bank.count, bank.id + ' source question bank must not contain duplicate question prompts');
     if (bank.id === 'english2027') assert.equal(bank.count, 36, 'English 2027 must expose exactly 36 curriculum questions');
   }
   const selfTestSubjectIds = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];

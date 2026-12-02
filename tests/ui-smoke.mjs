@@ -609,7 +609,7 @@ try {
   assert.equal(await page.locator('[data-remedial-retry]').isDisabled(), false, 'Other subjects must keep their unresolved errors available for later practice');
   await page.locator('[data-tab="home"]').click();
   await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').waitFor({state:'visible'});
-  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '2', 'Dashboard exam count must include exam-center and self-test attempts');
+  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '3', 'Dashboard exam count must include both exam-center attempts and the self-test attempt');
 
 
   // Ministry library must show the 2026/2027 track subjects and shared pass/fail subjects.

@@ -53,6 +53,8 @@ try {
   const serviceWorkerSource = await serviceWorkerResponse.text();
   const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
   assert.ok(currentCacheName, 'Service worker must declare its current cache name');
+  const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
+  assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
   const loginPageResponse = await page.request.get('http://127.0.0.1:4173/login.html');
   const authCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/auth.css');
@@ -436,11 +438,17 @@ try {
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
-  for (const subjectId of ['arabic2027','englishPath','chemistry2027','physics2027','biology2027','math2027']) {
+  for (const subjectId of ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027']) {
     await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
     assert.equal(await page.locator('#selfTestRoot .self-test-exam-card').count(), 20, subjectId + ' must provide twenty numbered exams');
     await page.locator('#selfTestBack').click();
   }
+  await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('36 سؤالًا في البنك'), 'English 2027 must use its dedicated 36-question curriculum bank');
+  await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
+  assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
+  await page.locator('#selfTestExit').click();
+  await page.locator('#selfTestBack').click();
   await page.locator('#selfTestRoot [data-self-test-subject="math2027"]').click();
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   const selfQuestions = page.locator('#selfTestRoot .self-test-question');
@@ -456,6 +464,9 @@ try {
   await page.locator('#selfTestRoot .self-test-result').waitFor({state:'visible'});
   assert.equal(await page.locator('#selfTestRoot .self-test-review-card').count(), selfQuestionCount, 'Self-test must show corrections for every submitted question');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).selfTestHistory.length), 1, 'Self-test attempt must be saved locally');
+  await page.locator('[data-tab="home"]').click();
+  await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').waitFor({state:'visible'});
+  assert.equal((await page.locator('#smartDashboard .smart-metric').nth(1).locator('strong').innerText()).trim(), '2', 'Dashboard exam count must include exam-center and self-test attempts');
 
 
   // Ministry library must show the 2026/2027 track subjects and shared pass/fail subjects.

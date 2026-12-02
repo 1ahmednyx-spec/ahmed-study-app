@@ -449,6 +449,7 @@ try {
   for (const bank of bankAudit) {
     assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
+    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'English 2027 must expose exactly 36 curriculum questions');
   }
   for (const subjectId of ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027']) {
     await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
@@ -456,7 +457,7 @@ try {
     await page.locator('#selfTestBack').click();
   }
   await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
-  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('36 سؤالًا في البنك'), 'English 2027 must use its dedicated 36-question curriculum bank');
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 36 سؤالًا'), 'English 2027 must display its dedicated 36-question curriculum bank');
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
   await page.locator('#selfTestExit').click();

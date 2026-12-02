@@ -53,8 +53,6 @@ try {
   const serviceWorkerSource = await serviceWorkerResponse.text();
   const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
   assert.ok(currentCacheName, 'Service worker must declare its current cache name');
-  const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
-  assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
   const loginPageResponse = await page.request.get('http://127.0.0.1:4173/login.html');
   const authCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/auth.css');

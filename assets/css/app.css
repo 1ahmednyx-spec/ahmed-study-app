@@ -635,3 +635,7 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   .exam-incomplete-warning>div{flex-direction:column}
   .exam-incomplete-warning button{width:100%}
 }
+
+
+/* Expanded self-test question levels */
+.self-test-level-results{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 18px}.self-test-level-results span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:13px}.self-test-meta small{line-height:1.8}

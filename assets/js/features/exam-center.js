@@ -84,7 +84,7 @@
       if (!list) return;
       const items=state.examHistory.slice(0,8);
       list.innerHTML = items.length ? items.map(item=>
-        '<div class="exam-history-item"><div><b>'+esc(item.subject)+'</b><small>'+esc(item.date)+' · '+item.correct+'/'+item.total+' إجابة صحيحة</small></div><strong class="'+(item.percent>=70?'exam-good':'exam-low')+'">'+Number(item.percent)||0+'%</strong></div>'
+        '<div class="exam-history-item"><div><b>'+esc(item.subject)+'</b><small>'+esc(item.date)+' · '+item.correct+'/'+item.total+' إجابة صحيحة</small></div><strong class="'+(item.percent>=70?'exam-good':'exam-low')+'">'+(Number(item.percent)||0)+'%</strong></div>'
       ).join('') : '<div class="empty">لم تؤدِّ أي امتحان بعد. أول نتيجة ستظهر هنا.</div>';
     }
     function renderSetup() {

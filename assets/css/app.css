@@ -555,3 +555,50 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   .performance-submit{align-items:stretch;flex-direction:column}
   .performance-submit button{width:100%}
 }
+
+
+/* Adaptive study plan — performance-based weekly tasks */
+.smart-plan-hero{padding:22px 24px;margin:18px 0 12px;border-radius:18px;background:linear-gradient(120deg,#0B1930,#123E70 65%,#1769B8);color:#fff}
+.smart-plan-hero h2{font-size:23px;margin:4px 0;color:#fff}
+.smart-plan-hero p{margin:4px 0 0;color:#D8E9FA;font-size:14px}
+.smart-plan-settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.smart-plan-settings label{margin-top:0}
+.smart-plan-settings button{width:100%;margin-top:0}
+.smart-plan-settings .smart-plan-date{grid-column:span 1}
+.smart-plan-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.smart-plan-summary article{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);min-width:0}
+.smart-plan-summary small{display:block;color:var(--muted);font-size:12px}
+.smart-plan-summary strong{display:block;color:var(--brand);font-size:23px}
+.smart-plan-progress{height:9px;overflow:hidden;border-radius:20px;background:var(--line);margin-top:8px}
+.smart-plan-progress span{display:block;height:100%;background:var(--brand);border-radius:20px;transition:width .2s ease}
+.smart-plan-day-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.smart-plan-day{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.smart-plan-day.is-rest{background:var(--bg)}
+.smart-plan-day-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.smart-plan-day-head b{font-size:15px}
+.smart-plan-day-head small{display:block;color:var(--muted);font-size:12px}
+.smart-plan-day-count{flex:none;padding:3px 8px;border-radius:20px;background:var(--bg);color:var(--muted);font-size:11px}
+.smart-plan-task{display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;padding:10px 0;border-top:1px solid var(--line)}
+.smart-plan-task:first-of-type{border-top:0}
+.smart-plan-task input{width:19px;height:19px;margin:4px 0 0;accent-color:var(--brand)}
+.smart-plan-task-content{min-width:0}
+.smart-plan-task-content b{display:block;font-size:14px;line-height:1.5}
+.smart-plan-task-content small{display:block;color:var(--muted);font-size:12px}
+.smart-plan-task-content p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.smart-plan-task.is-done .smart-plan-task-content b{text-decoration:line-through;color:var(--muted)}
+.smart-plan-task-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.smart-plan-task-actions a,.smart-plan-task-actions button{font-size:12px;margin:0;padding:4px 8px}
+.smart-plan-note{padding:11px 13px;margin:10px 0;border-radius:11px;background:var(--bg);color:var(--muted);font-size:13px}
+.smart-plan-empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:13px;color:var(--muted)}
+.smart-plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.smart-plan-actions button{margin:0}
+.smart-plan-rest-copy{margin:0;color:var(--muted);font-size:13px}
+@media(max-width:800px){
+  .smart-plan-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .smart-plan-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .smart-plan-day-list{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .smart-plan-settings{grid-template-columns:1fr}
+  .smart-plan-hero{padding:18px}
+}

@@ -24,7 +24,9 @@
       const subjects = subjectStats();
       const completedLessons = subjects.reduce((sum, item) => sum + item.completed, 0);
       const totalLessons = subjects.reduce((sum, item) => sum + item.total, 0);
-      const exams = Array.isArray(state.examHistory) ? state.examHistory : [];
+      const selfTestExams = Array.isArray(state.selfTestHistory) ? state.selfTestHistory : [];
+      const centerExams = Array.isArray(state.examHistory) ? state.examHistory : [];
+      const exams = [...selfTestExams, ...centerExams];
       const validExams = exams.filter(item => Number.isFinite(Number(item.percent)));
       const average = validExams.length ? Math.round(validExams.reduce((sum, item) => sum + Number(item.percent), 0) / validExams.length) : null;
       const practice = (Array.isArray(state.prac) ? state.prac : []).filter(item => {

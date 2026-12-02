@@ -101,6 +101,8 @@ window.StudyPhysicsReference.init({state:S,save});
 window.StudyReferenceReviews.init({state:S,save});
 window.StudyLessonVideos.init({showAlert});
 const performanceAnalytics=window.StudyPerformanceAnalytics.init({state:S,save,escapeHtml:esc});
+const smartStudyPlan=window.StudySmartStudyPlan.init({state:S,save,escapeHtml:esc,getPerformanceReport:performanceAnalytics.getReport,getTrack:()=>S.track,renderSchedule:renderSched});
+window.smartStudyPlanRender=smartStudyPlan.render;
 const examCenter=window.StudyExamCenter.init({state:S,save,escapeHtml:esc,recordAssessment:performanceAnalytics.recordAssessment});
 const selfTest=window.StudySelfTest.init({state:S,save,escapeHtml:esc,recordAssessment:performanceAnalytics.recordAssessment});
 window.performanceCenterRender=performanceAnalytics.render;

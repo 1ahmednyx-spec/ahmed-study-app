@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { getProviderDiagnostics } from "./provider-diagnostics.js";
+import { getApiPublicHeaders, validApiOrigin } from "./api-origin.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -208,29 +209,9 @@ async function handleDatabase(request, env, url, origin = "") {
   }
 }
 
-const APP_ORIGINS = new Set([
-  "https://1ahmednyx-spec.github.io",
-  "https://sparkling-disk-d582ahmed-study-ai.1ahmednyx.workers.dev"
-]);
-const LOCAL_DEV_ORIGINS = new Set([
-  "http://localhost:8787",
-  "http://127.0.0.1:8787"
-]);
-const API_PUBLIC_HEADERS = {
-  "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "access-control-allow-headers": "Authorization, Content-Type",
-  "access-control-max-age": "86400",
-  "vary": "Origin"
-};
 function apiJson(data, status = 200, origin = "") {
-  const headers = { ...JSON_HEADERS, ...API_PUBLIC_HEADERS };
-  if (APP_ORIGINS.has(origin) || LOCAL_DEV_ORIGINS.has(origin)) {
-    headers["access-control-allow-origin"] = origin;
-  }
+  const headers = { ...JSON_HEADERS, ...getApiPublicHeaders(origin) };
   return new Response(JSON.stringify(data), { status, headers });
-}
-function validApiOrigin(origin) {
-  return !origin || APP_ORIGINS.has(origin) || LOCAL_DEV_ORIGINS.has(origin);
 }
 function b64url(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 function fromB64url(value){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,char=>char.charCodeAt(0));}

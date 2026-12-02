@@ -438,6 +438,20 @@ try {
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
+  const bankAudit = await page.evaluate(() => {
+    const ids = ['arabic2027','chemistry2027','physics2027','biology2027','math2027'];
+    const banks = ids.map(id => ({id, questions:window.StudySubjectCourses.getExamQuestions(id)}));
+    banks.push({id:'english2027', questions:window.StudyEnglishCourse.getExamQuestions()});
+    return banks.map(bank => ({
+      id: bank.id,
+      count: bank.questions.length,
+      invalid: bank.questions.filter(q => !q.question || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length || !q.options[q.answer]).length
+    }));
+  });
+  for (const bank of bankAudit) {
+    assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
+    assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
+  }
   for (const subjectId of ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027']) {
     await page.locator('#selfTestRoot [data-self-test-subject="' + subjectId + '"]').click();
     assert.equal(await page.locator('#selfTestRoot .self-test-exam-card').count(), 20, subjectId + ' must provide twenty numbered exams');

@@ -48,7 +48,12 @@
       const overall = data.totalLessons ? Math.round(data.completedLessons / data.totalLessons * 100) : 0;
       const bestNext = data.subjects.filter(item => item.total > 0).sort((a,b) => a.percent-b.percent)[0];
       const nextEvent = data.events[0];
-      const recent = data.validExams.slice(0,3);
+      const recent = data.validExams.slice().sort((a,b) => {
+        const timeA = Number.parseInt(String(a.id || ''), 36);
+        const timeB = Number.parseInt(String(b.id || ''), 36);
+        if (Number.isFinite(timeA) && Number.isFinite(timeB)) return timeB - timeA;
+        return 0;
+      }).slice(0,3);
       const activityPercent = data.questions ? Math.round(data.correct / data.questions * 100) : 0;
       root.innerHTML =
         '<div class="smart-heading"><div><span class="eyebrow">YOUR LEARNING OVERVIEW</span><h2>لوحة تقدمك</h2><p>ملخص مباشر لما أنجزته وما يحتاج إلى متابعة.</p></div><span class="smart-updated">تُحدّث عند فتح الرئيسية</span></div>'+

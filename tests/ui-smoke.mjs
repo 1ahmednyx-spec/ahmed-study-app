@@ -42,6 +42,7 @@ try {
   const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
   const lessonVideosResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/lesson-videos.js');
   const performanceAnalyticsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/performance-analytics.js');
+  const smartStudyPlanResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-study-plan.js');
   const examCenterResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/exam-center.js');
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
@@ -76,8 +77,9 @@ try {
   assert.ok(serviceWorkerSource.includes("'./assets/css/auth.css'"), 'Service worker must precache the student auth stylesheet');
   assert.ok(serviceWorkerSource.includes("'./assets/js/auth.js'"), 'Service worker must precache the student auth module');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/performance-analytics.js'"), 'Service worker must precache performance analytics');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-study-plan.js'"), 'Service worker must precache the adaptive study planner');
 
-  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
+  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -103,6 +105,7 @@ try {
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
   assert.equal(performanceAnalyticsResponse.status(), 200, 'Performance analytics module must be served');
+  assert.equal(smartStudyPlanResponse.status(), 200, 'Adaptive study planner module must be served');
   assert.equal(examCenterResponse.status(), 200, 'Exam center module must be served');
   assert.equal(pastExamArchiveResponse.status(), 200, 'Past exam archive module must be served');
   const pastExamArchiveSource = await pastExamArchiveResponse.text();
@@ -629,6 +632,49 @@ try {
   await page.locator('#upList').getByText('اختبار واجهة المنصة').waitFor({ state: 'visible' });
   await page.locator('#upList [data-del]').click();
   await page.locator('#upList').getByText('ضيف أول موعد مذاكرة من الأعلى').waitFor({ state: 'visible' });
+
+  // Adaptive weekly planning should respond to saved performance and persist progress locally.
+  await page.locator('#smartStudyPlanRoot').waitFor({ state: 'visible' });
+  await page.locator('#smartPlanHours').fill('4');
+  await page.locator('#smartPlanSession').selectOption('60');
+  await page.locator('#smartPlanDays').selectOption('5');
+  const localToday = await page.evaluate(() => {
+    const date = new Date();
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  });
+  await page.locator('#smartPlanStartDate').fill(localToday);
+  await page.locator('#smartPlanStartTime').fill('16:00');
+  await page.locator('#smartPlanGenerate').click();
+  await page.locator('.smart-plan-day-list').waitFor({ state: 'visible' });
+  const generatedSmartPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).smartStudyPlan);
+  assert.equal(generatedSmartPlan.days.length, 7, 'Smart planner must generate a seven-day view');
+  assert.equal(generatedSmartPlan.days.filter(day => !day.isRest).length, 5, 'Smart planner must respect the selected five study days');
+  assert.equal(generatedSmartPlan.days.filter(day => day.isRest).length, 2, 'Smart planner must preserve two rest days');
+  const generatedTasks = generatedSmartPlan.days.flatMap(day => day.tasks);
+  assert.ok(generatedTasks.length >= 5, 'Smart planner must create daily study tasks');
+  assert.ok(generatedTasks.every(task => task.duration === 60 && task.date && task.time), 'Each planned session must store its duration, date, and time');
+  for (const day of generatedSmartPlan.days.filter(item => item.tasks.length)) {
+    assert.equal(new Set(day.tasks.map(task => task.subjectId)).size, day.tasks.length, 'A day should avoid repeating a subject before covering other subjects');
+  }
+  await page.locator('[data-smart-plan-task]').first().check();
+  const completedTaskState = await page.evaluate(() => {
+    const value = JSON.parse(localStorage.getItem('study-v1'));
+    return value.smartStudyPlan.days.flatMap(day => day.tasks).find(task => task.completed);
+  });
+  assert.ok(completedTaskState, 'Checking a plan task must persist completion');
+  assert.ok((await page.locator('.smart-plan-summary').innerText()).includes('1'), 'Weekly report must refresh after marking a session complete');
+  await page.locator('#smartPlanAddCalendar').click();
+  const linkedCalendarEvents = await page.evaluate(() => {
+    const value = JSON.parse(localStorage.getItem('study-v1'));
+    return value.ev.filter(item => item.smartPlanTaskId).length;
+  });
+  assert.equal(linkedCalendarEvents, generatedTasks.length, 'Planner must sync generated tasks into the existing schedule without duplicates');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await reenterAfterReload();
+  await page.locator('[data-tab="sched"]').click();
+  await page.locator('.smart-plan-day-list').waitFor({ state: 'visible' });
+  assert.ok(await page.locator('[data-smart-plan-task]:checked').count() >= 1, 'Plan completion must survive a page reload');
+  assert.equal(await page.locator('#smartPlanAddCalendar').count(), 1, 'Calendar sync action must remain available after reload');
 
   // Notes should be saved locally without requiring an AI provider.
   await page.locator('[data-tab="notes"]').click();

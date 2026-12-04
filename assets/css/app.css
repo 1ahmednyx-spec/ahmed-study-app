@@ -647,3 +647,6 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .pwa-install-button:disabled{opacity:.65;cursor:wait}
 .pwa-install-button[hidden]{display:none}
 @media(max-width:650px){.topbar-meta{gap:8px}.pwa-install-button{padding:7px 8px;font-size:11px}}
+
+/* Ahmed Gab Men Elakher subject shelf */
+.ahmed-final-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.ahmed-final-grid .course-box{margin:0;min-height:175px;display:flex;flex-direction:column;align-items:flex-start}.ahmed-final-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:rgba(22,119,232,.1);font-size:23px;margin-bottom:8px}.ahmed-final-ready{border-color:var(--brand);box-shadow:0 8px 24px rgba(22,119,232,.08)}.ahmed-final-ready button{margin-top:auto}

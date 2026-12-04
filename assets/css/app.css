@@ -725,3 +725,42 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   outline: 3px solid rgba(59, 130, 246, .5);
   outline-offset: 3px;
 }
+
+
+/* Interactive assessment reports inside the six subject encyclopedias */
+.encyclopedia-quiz{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface, var(--bg));}
+.encyclopedia-quiz-heading h3{margin:0 0 6px;color:var(--text)}
+.encyclopedia-quiz-heading p,.encyclopedia-quiz-history{margin:5px 0 12px;color:var(--muted);font-size:13px;line-height:1.8}
+.encyclopedia-quiz-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:10px 12px;border-radius:11px;background:var(--bg);color:var(--muted);font-size:13px}
+.encyclopedia-quiz-progress-track{height:8px;flex:1;max-width:180px;overflow:hidden;border-radius:999px;background:var(--line)}
+.encyclopedia-quiz-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--brand);transition:width .2s ease}
+.encyclopedia-quiz-question{min-width:0;margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.encyclopedia-quiz-question legend{max-width:100%;padding:0 5px;color:var(--text);font-weight:800;line-height:1.8}
+.encyclopedia-quiz-option{display:flex;align-items:flex-start;gap:9px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--text);line-height:1.7;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.encyclopedia-quiz-option:hover{border-color:var(--brand);background:rgba(22,119,232,.06)}
+.encyclopedia-quiz-option input{flex:none;margin-top:5px;accent-color:var(--brand)}
+.encyclopedia-quiz-option input:disabled{cursor:default}
+.encyclopedia-quiz-option.is-correct{border-color:var(--ok);background:rgba(22,160,105,.09)}
+.encyclopedia-quiz-option.is-wrong{border-color:var(--danger);background:rgba(220,70,70,.08)}
+.encyclopedia-quiz-question.is-correct{border-color:var(--ok)}
+.encyclopedia-quiz-question.is-wrong{border-color:var(--danger)}
+.encyclopedia-quiz-feedback{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface-2, var(--bg));color:var(--text);font-size:13px;line-height:1.85}
+.encyclopedia-quiz-feedback p{margin:5px 0}
+.encyclopedia-quiz-feedback .is-correct-text{color:var(--ok)}
+.encyclopedia-quiz-feedback .is-wrong-text{color:var(--danger)}
+.encyclopedia-quiz-submit-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.encyclopedia-quiz-submit-bar button:disabled{opacity:.45;cursor:not-allowed}
+.encyclopedia-quiz-retry{padding:10px 15px;border:1px solid var(--brand);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.encyclopedia-quiz-notice{min-height:1.5em;color:var(--muted);font-size:13px}
+.encyclopedia-quiz-result{margin-top:14px;padding:15px;border:1px solid var(--brand);border-radius:13px;background:rgba(22,119,232,.07);color:var(--text);line-height:1.8}
+.encyclopedia-quiz-result h3{margin:0 0 6px}
+.encyclopedia-quiz-score{font-size:20px;font-weight:900;color:var(--brand)}
+.encyclopedia-quiz-error{padding:10px;border-inline-start:3px solid var(--danger);color:var(--muted)}
+.encyclopedia-quiz [hidden]{display:none!important}
+@media(max-width:600px){
+  .encyclopedia-quiz{padding:11px}
+  .encyclopedia-quiz-progress{align-items:flex-start;flex-direction:column;gap:8px}
+  .encyclopedia-quiz-progress-track{width:100%;max-width:none;flex:none}
+  .encyclopedia-quiz-submit-bar{flex-direction:column;align-items:stretch}
+  .encyclopedia-quiz-submit-bar button{width:100%}
+}

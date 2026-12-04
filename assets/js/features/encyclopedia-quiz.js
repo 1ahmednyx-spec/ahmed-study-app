@@ -85,7 +85,7 @@
     submitButton.disabled = answered !== total;
   }
 
-  function renderQuiz(subjectId, subjectName, bank, bankBody, questions) {
+  function renderQuiz(subjectId, subjectName, mount, bankBody, questions) {
     const root = makeElement('section', 'encyclopedia-quiz');
     root.setAttribute('aria-label', 'اختبار ' + subjectName);
     const heading = makeElement('div', 'encyclopedia-quiz-heading');
@@ -252,38 +252,57 @@
     });
 
     retryButton.addEventListener('click', resetQuiz);
-    bankBody.insertBefore(root, bankBody.querySelector('details.course-unit'));
-    bankBody.querySelectorAll(':scope > details.course-unit').forEach(function (node) {
-      node.hidden = true;
-    });
+    mount.appendChild(root);
   }
 
-  function init() {
-    SUBJECTS.forEach(function (subject) {
-      const section = document.getElementById(subject[0]);
-      if (!section || section.dataset.quizInitialized === 'true') return;
-      const bank = Array.from(section.querySelectorAll('details.course-unit')).find(function (node) {
-        const summary = node.querySelector(':scope > summary');
-        return summary && summary.textContent.indexOf('بنك تدريبات تفاعلي') !== -1;
-      });
-      if (!bank) return;
-      const bankBody = bank.querySelector(':scope > .course-unit-body');
-      if (!bankBody) return;
-      const questions = extractQuestions(bankBody);
-      if (questions.length !== 10) {
-        const warning = makeElement('p', 'encyclopedia-quiz-error',
-          'تعذر تجهيز الاختبار تلقائيًا. يمكنك استخدام الأسئلة وشرح الإجابات الموجودين أدناه.');
-        bankBody.insertBefore(warning, bankBody.firstChild);
-        return;
-      }
-      renderQuiz(subject[0], subject[1], bank, bankBody, questions);
-      section.dataset.quizInitialized = 'true';
+  function startQuiz(subjectId, subjectName) {
+    const section = document.getElementById(subjectId);
+    const launcher = section && section.querySelector('[data-quiz-launcher="' + subjectId + '"]');
+    const mount = launcher && launcher.querySelector('[data-quiz-mount="' + subjectId + '"]');
+    const status = launcher && launcher.querySelector('[data-quiz-status="' + subjectId + '"]');
+    const button = launcher && launcher.querySelector('[data-start-encyclopedia-quiz="' + subjectId + '"]');
+    if (!section || !launcher || !mount || !button) return;
+
+    if (mount.dataset.ready === 'true') {
+      mount.hidden = !mount.hidden;
+      button.textContent = mount.hidden ? 'ابدأ الاختبار الآن' : 'إخفاء الاختبار';
+      if (!mount.hidden) mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    const bank = Array.from(section.querySelectorAll('details.course-unit')).find(function (node) {
+      const summary = node.querySelector(':scope > summary');
+      return summary && summary.textContent.indexOf('بنك تدريبات تفاعلي') !== -1;
     });
+    const bankBody = bank && bank.querySelector(':scope > .course-unit-body');
+    if (!bank || !bankBody) {
+      if (status) status.textContent = 'لم يتم العثور على أسئلة هذه المادة. حدّث الصفحة وحاول مرة أخرى.';
+      return;
+    }
+
+    const questions = extractQuestions(bankBody);
+    if (questions.length !== 10) {
+      if (status) status.textContent = 'تعذر تجهيز الأسئلة (' + questions.length + ' من 10). يرجى تحديث الصفحة.';
+      return;
+    }
+
+    renderQuiz(subjectId, subjectName, mount, bankBody, questions);
+    mount.hidden = false;
+    mount.dataset.ready = 'true';
+    bank.hidden = true;
+    button.textContent = 'إخفاء الاختبار';
+    if (status) status.textContent = 'تم تجهيز الاختبار. اختر إجابتك عن كل سؤال ثم سلّم الإجابات.';
+    mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  document.addEventListener('click', function (event) {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-start-encyclopedia-quiz]')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    const subjectId = button.getAttribute('data-start-encyclopedia-quiz');
+    const subjectName = SUBJECTS.find(function (item) { return item[0] === subjectId; });
+    if (subjectName) startQuiz(subjectId, subjectName[1]);
+  });
 })();

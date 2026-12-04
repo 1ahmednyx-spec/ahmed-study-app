@@ -683,3 +683,17 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 
 /* Mathematics memo — Ahmed Gab Men Elakher */
 .math-memo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.math-memo-grid .course-box{margin:0;display:block;min-width:0}.math-memo-grid .course-box h3{color:var(--text);margin:0 0 12px}.math-memo-grid .course-box h4{margin:15px 0 7px;color:var(--brand);font-size:1rem}.math-memo-grid ul{padding-inline-start:22px;margin:8px 0;line-height:1.9}.math-memo-grid li{margin-bottom:8px}.math-memo-panel{border-inline-start:4px solid var(--brand)}.math-memo-formula{display:block;margin:7px 0;padding:9px 11px;border-radius:9px;background:var(--bg);direction:rtl;unicode-bidi:plaintext;font-weight:700;overflow-wrap:anywhere}.math-memo-table-wrap{width:100%;overflow-x:auto}.math-memo-table{width:100%;min-width:650px;border-collapse:collapse;line-height:1.8}.math-memo-table th,.math-memo-table td{padding:10px;border:1px solid var(--line);text-align:right;vertical-align:top}.math-memo-table th{background:rgba(22,119,232,.08)}@media(max-width:600px){.math-memo-grid{grid-template-columns:1fr}}
+
+/* Biology memo — Ahmed Gab Men Elakher */
+.biology-memo-grid{grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.biology-memo-grid .course-box{margin:0;display:block;min-width:0}
+.biology-memo-grid .course-box h3{color:var(--text);margin:0 0 12px}
+.biology-memo-grid .course-box h4{margin:15px 0 8px;color:var(--brand);font-size:1rem}
+.biology-memo-grid ul{padding-inline-start:22px;margin:8px 0;line-height:1.9}
+.biology-memo-grid li{margin-bottom:8px}
+.biology-memo-panel{border-inline-start:4px solid var(--brand)}
+.biology-memo-table-wrap{width:100%;overflow-x:auto}
+.biology-memo-table{width:100%;min-width:700px;border-collapse:collapse;line-height:1.8}
+.biology-memo-table th,.biology-memo-table td{padding:10px;border:1px solid var(--line);text-align:right;vertical-align:top}
+.biology-memo-table th{background:rgba(22,119,232,.08)}
+@media(max-width:600px){.biology-memo-grid{grid-template-columns:1fr}}

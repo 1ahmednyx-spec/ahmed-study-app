@@ -697,3 +697,31 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .biology-memo-table th,.biology-memo-table td{padding:10px;border:1px solid var(--line);text-align:right;vertical-align:top}
 .biology-memo-table th{background:rgba(22,119,232,.08)}
 @media(max-width:600px){.biology-memo-grid{grid-template-columns:1fr}}
+
+
+/* Return navigation for Ahmed Gab Elakher subject pages */
+.ahmed-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 11px 18px;
+  min-height: 44px;
+  border: 1px solid rgba(59, 130, 246, .42);
+  border-radius: 12px;
+  background: rgba(37, 99, 235, .10);
+  color: var(--text, inherit);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.ahmed-back-button:hover {
+  background: rgba(37, 99, 235, .18);
+  transform: translateY(-1px);
+}
+.ahmed-back-button:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, .5);
+  outline-offset: 3px;
+}

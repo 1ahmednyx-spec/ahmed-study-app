@@ -1,9 +1,9 @@
 /* Main navigation */
 (function () {
-  const ids = ['home', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'tools', 'eng', 'library', 'english2027', 'englishPath', 'arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
+  const ids = ['home', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'tools', 'eng', 'library', 'english2027', 'englishPath', 'arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027', 'physicsMemo', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
   const $ = selector => document.querySelector(selector);
 
-  const subjectDetailTabs = ['arabicMemo', 'englishMemo', 'mathMemo', 'physics2027', 'chemistryMemo', 'biologyMemo', 'arabicIdeas2027', 'englishIdeas2027', 'mathIdeas2027', 'physicsIdeas2027', 'chemistryIdeas2027', 'biologyIdeas2027'];
+  const subjectDetailTabs = ['arabicMemo', 'englishMemo', 'mathMemo', 'physicsMemo', 'chemistryMemo', 'biologyMemo', 'arabicIdeas2027', 'englishIdeas2027', 'mathIdeas2027', 'physicsIdeas2027', 'chemistryIdeas2027', 'biologyIdeas2027'];
 
   function ensureSubjectBackButton(id) {
     if (!subjectDetailTabs.includes(id)) return;

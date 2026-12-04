@@ -1,6 +1,6 @@
 /* Main navigation */
 (function () {
-  const ids = ['home', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'tools', 'eng', 'library', 'english2027', 'englishPath', 'arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027', 'teacherPlatforms', 'ahmedGabElakher'];
+  const ids = ['home', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'tools', 'eng', 'library', 'english2027', 'englishPath', 'arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo'];
   const $ = selector => document.querySelector(selector);
 
   function activateTab(id) {

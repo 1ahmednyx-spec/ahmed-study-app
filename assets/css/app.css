@@ -764,3 +764,14 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   .encyclopedia-quiz-submit-bar{flex-direction:column;align-items:stretch}
   .encyclopedia-quiz-submit-bar button{width:100%}
 }
+
+
+/* Prominent quiz entry cards on each encyclopedia page */
+.encyclopedia-quiz-launcher{margin:18px 0 22px;padding:16px;border:1px solid rgba(22,119,232,.32);border-radius:16px;background:linear-gradient(135deg,rgba(22,119,232,.09),rgba(22,119,232,.025));}
+.encyclopedia-quiz-launcher h3{margin:7px 0;color:var(--text)}
+.encyclopedia-quiz-launcher p{margin:6px 0 12px;color:var(--muted);line-height:1.8;font-size:13px}
+.encyclopedia-quiz-launcher button{min-height:44px;padding:10px 18px}
+.encyclopedia-quiz-launcher-status{margin:8px 0 0!important;color:var(--brand)!important;font-weight:700}
+.encyclopedia-quiz-mount{margin-top:16px}
+.encyclopedia-quiz-launcher [hidden]{display:none!important}
+@media(max-width:600px){.encyclopedia-quiz-launcher{padding:12px}.encyclopedia-quiz-launcher button{width:100%}}

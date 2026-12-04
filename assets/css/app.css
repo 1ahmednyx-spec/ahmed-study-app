@@ -658,3 +658,11 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .chemistry-memo-grid ul{padding-inline-start:22px;margin:8px 0;line-height:1.9}
 .chemistry-memo-grid li{margin-bottom:7px}
 .chemistry-memo-panel{border-inline-start:4px solid var(--brand)}
+
+/* English memo inside Ahmed Gab Men Elakher */
+.english-memo-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.english-memo-grid .course-box{margin:0;display:block;min-height:100%}
+.english-memo-grid .course-box h3{color:var(--text);margin-bottom:10px}
+.english-memo-grid ul{padding-inline-start:22px;margin:8px 0;line-height:1.9}
+.english-memo-grid li{margin-bottom:7px}
+.english-memo-panel{border-inline-start:4px solid var(--brand)}

@@ -891,6 +891,7 @@ try {
   }
   const firstArabicLink = page.locator('#arabic2027 [data-sfz-open-subject]').first();
   await page.locator('[data-tab="arabic2027"]').click();
+  await page.locator('#arabic2027 [data-sfz-course-map] details.sfz-course-unit').first().locator(':scope > summary').click();
   await firstArabicLink.click();
   assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');

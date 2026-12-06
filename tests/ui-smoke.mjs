@@ -930,6 +930,14 @@ try {
   await page.locator('[data-tab="english2027"]').click();
   await englishMap.locator('[data-sfz-open-english-unit="1"]').click();
   assert.equal(await page.locator('#ecUnitList > details.course-unit').first().evaluate(el => el.open), true, 'English map must open the matching existing unit');
+  await page.route('**/api/chat', async route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({text: JSON.stringify(mockAiLesson)})
+  }));
+  await englishMap.locator('[data-sfz-ai-english="1"]').click();
+  await englishMap.locator('[data-sfz-ai-panel="english-unit-1"] .sfz-ai-generated').waitFor({state:'visible'});
+  await page.unroute('**/api/chat');
   await page.locator('[data-tab="physics2027"]').click();
 
   await studyFromZero.locator('[data-sfz-open-reference="1"]').click();

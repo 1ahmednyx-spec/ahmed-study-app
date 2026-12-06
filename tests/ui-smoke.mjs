@@ -420,6 +420,9 @@ try {
   await page.locator('[data-tab="physics2027"]').click();
   await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 17, 'Every Physics lesson must provide a quick final summary');
+  assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().length), 8, 'Physics reference data must expose all eight chapter assessments');
+
   await page.locator('#physicsSearch').fill('فاراداي');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
   await page.locator('#physicsSearch').fill('');

@@ -278,5 +278,30 @@
     });
     return items;
   }
-  global.StudySubjectCourses = {init, getExamQuestions, getProgressStats, getReviewItems};
+  function getCourseCatalog() {
+    return Object.entries(COURSES).map(([id, course]) => ({
+      id,
+      title: course.title,
+      icon: course.icon,
+      units: course.units.map((unit, unitIndex) => ({
+        name: unit.name,
+        unitIndex,
+        lessons: unit.lessons.map((lesson, lessonIndex) => {
+          const [title, explanation, takeaway, question, ...rest] = lesson;
+          return {
+            lessonIndex,
+            key: unitIndex + '-' + lessonIndex,
+            title,
+            explanation,
+            takeaway,
+            question,
+            options: rest.slice(0, 4),
+            answer: Number(rest[4]),
+            feedback: rest[5] || takeaway || explanation
+          };
+        })
+      }))
+    }));
+  }
+  global.StudySubjectCourses = {init, getExamQuestions, getProgressStats, getReviewItems, getCourseCatalog};
 })(window);

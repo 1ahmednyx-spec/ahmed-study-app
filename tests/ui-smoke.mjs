@@ -875,6 +875,7 @@ try {
   await page.locator('[data-tab="english2027"]').click();
   await page.locator('[data-tab="physics2027"]').click();
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
+  const studyFromZero = page.locator('#studyFromZeroRoot');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
   assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 17, 'Study From Zero must index all 17 existing Physics topics');
   assert.equal(await studyFromZero.locator('.sfz-chapter-test').count(), 8, 'Study From Zero must surface the eight existing chapter tests');
@@ -886,7 +887,6 @@ try {
   assert.equal(studyFromZeroResponse.status(), 200, 'Study From Zero module must be served');
   assert.ok((await studyFromZeroResponse.text()).includes('window.StudyFromZero'), 'Study From Zero module must expose its initializer');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/study-from-zero.js'"), 'Study From Zero module must be precached for offline shell use');
-  const studyFromZero = page.locator('#studyFromZeroRoot');
   assert.equal(await studyFromZero.locator('.sfz-section').count(), 5, 'The pilot lesson must contain five structured learning sections');
   assert.equal(await studyFromZero.locator('[data-sfz-practice-check]').count(), 3, 'The pilot lesson must include immediate-feedback practice');
   assert.equal(await studyFromZero.locator('input[name^="sfz-exam-"]').count(), 20, 'The lesson exam must contain five four-option questions');

@@ -928,6 +928,24 @@ try {
   assert.ok(aiSaved.includes('arabic2027-0-0'), 'Expanded AI lesson content must be saved in local progress');
   await page.unroute('**/api/chat');
 
+  await page.locator('[data-tab="math2027"]').click();
+  const mathFirstLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').first();
+  await mathFirstLesson.locator(':scope > summary').click();
+  const staticMathLesson = mathFirstLesson.locator('[data-static-lesson="math-binomial-positive"]');
+  assert.equal(await staticMathLesson.count(), 1, 'The first Math topic must include permanent offline lesson content');
+  assert.equal(await staticMathLesson.locator('.sfz-static-part').count(), 3, 'The binomial lesson must have three structured teaching sections');
+  assert.equal(await staticMathLesson.locator('.sfz-static-example').count(), 2, 'The binomial lesson must include two worked examples');
+  assert.equal(await staticMathLesson.locator('.sfz-static-question').count(), 3, 'The binomial lesson must include three explained practice questions');
+  assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');
+  await staticMathLesson.locator('[data-static-deep-complete="math-binomial-positive"]').first().check();
+  await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="1"]').check();
+  await staticMathLesson.locator('[data-static-deep-check="math-binomial-positive"][data-static-deep-index="0"]').click();
+  assert.match(await staticMathLesson.locator('.sfz-static-feedback').first().textContent(), /إجابة صحيحة/, 'Static lesson practice must explain correct answers');
+  assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /2 من 6/, 'Static lesson progress must update as the student completes work');
+  const mathProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1') || '{}').studyFromZeroProgress['math-binomial-positive']);
+  assert.equal(mathProgress.sections.foundation, true, 'Static lesson section completion must be saved locally');
+  assert.equal(mathProgress.practice[0], true, 'Correct static practice answers must be saved locally');
+
   await page.locator('[data-tab="english2027"]').click();
   await englishMap.locator('[data-sfz-open-english-unit="1"]').click();
   assert.equal(await page.locator('#ecUnitList > details.course-unit').first().evaluate(el => el.open), true, 'English map must open the matching existing unit');

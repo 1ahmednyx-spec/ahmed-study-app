@@ -936,6 +936,14 @@ try {
   assert.equal(await staticMathLesson.locator('.sfz-static-part').count(), 3, 'The binomial lesson must have three structured teaching sections');
   assert.equal(await staticMathLesson.locator('.sfz-static-example').count(), 2, 'The binomial lesson must include two worked examples');
   assert.equal(await staticMathLesson.locator('.sfz-static-question').count(), 3, 'The binomial lesson must include three explained practice questions');
+  const mathSecondLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(1);
+  await mathSecondLesson.locator(':scope > summary').click();
+  const selectedTermLesson = mathSecondLesson.locator('[data-static-lesson="math-binomial-selected-term"]');
+  assert.equal(await selectedTermLesson.count(), 1, 'The second Math topic must include permanent selected-term lesson content');
+  assert.equal(await selectedTermLesson.locator('.sfz-static-part').count(), 3, 'The selected-term lesson must contain three structured teaching sections');
+  assert.equal(await selectedTermLesson.locator('.sfz-static-example').count(), 2, 'The selected-term lesson must include two worked examples');
+  assert.equal(await selectedTermLesson.locator('.sfz-static-question').count(), 3, 'The selected-term lesson must include three explained practice questions');
+
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');
   await staticMathLesson.locator('[data-static-deep-complete="math-binomial-positive"]').first().check();
   await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="1"]').check();

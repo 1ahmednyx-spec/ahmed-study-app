@@ -968,12 +968,53 @@ try {
   const vectorsStatic = vectorsLesson.locator('[data-static-lesson="math-vectors-products"]');
   assert.equal(await vectorsStatic.count(), 1, 'Vectors topic must have permanent detailed content');
   assert.equal(await vectorsStatic.locator('.sfz-static-example').count(), 2, 'Vectors lesson must have two worked examples');
+  await vectorsStatic.locator('input[name="static-deep-math-vectors-products-2"][value="1"]').check();
+  await vectorsStatic.locator('[data-static-deep-check="math-vectors-products"][data-static-deep-index="2"]').click();
+  assert.match(await vectorsStatic.locator('.sfz-static-feedback').nth(2).textContent(), /إجابة صحيحة/, 'Scalar product practice answer must be correct');
 
   const linesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(6);
   await linesLesson.locator(':scope > summary').click();
   const linesStatic = linesLesson.locator('[data-static-lesson="math-lines-planes-space"]');
   assert.equal(await linesStatic.count(), 1, 'Lines and planes topic must have permanent detailed content');
   assert.equal(await linesStatic.locator('.sfz-static-example').count(), 2, 'Lines and planes lesson must have two worked examples');
+  const implicitLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(7);
+  await implicitLesson.locator(':scope > summary').click();
+  const implicitStatic = implicitLesson.locator('[data-static-lesson="math-implicit-parametric-derivatives"]');
+  assert.equal(await implicitStatic.count(), 1, 'Implicit and parametric differentiation lesson must be present');
+  assert.equal(await implicitStatic.locator('.sfz-static-example').count(), 2);
+
+  const higherLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(8);
+  await higherLesson.locator(':scope > summary').click();
+  const higherStatic = higherLesson.locator('[data-static-lesson="math-higher-derivatives"]');
+  assert.equal(await higherStatic.count(), 1, 'Higher derivatives lesson must be present');
+  assert.equal(await higherStatic.locator('.sfz-static-example').count(), 2);
+
+  const exponentialLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(9);
+  await exponentialLesson.locator(':scope > summary').click();
+  const exponentialStatic = exponentialLesson.locator('[data-static-lesson="math-exponential-logarithmic-derivatives"]');
+  assert.equal(await exponentialStatic.count(), 1, 'Exponential and logarithmic derivatives lesson must be present');
+
+  const relatedRatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(10);
+  await relatedRatesLesson.locator(':scope > summary').click();
+  const relatedRatesStatic = relatedRatesLesson.locator('[data-static-lesson="math-related-rates"]');
+  assert.equal(await relatedRatesStatic.count(), 1, 'Related rates lesson must be present');
+
+  const extremaLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(11);
+  await extremaLesson.locator(':scope > summary').click();
+  const extremaStatic = extremaLesson.locator('[data-static-lesson="math-increasing-decreasing-extrema"]');
+  assert.equal(await extremaStatic.count(), 1, 'Increasing, decreasing and extrema lesson must be present');
+
+  const curveLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(12);
+  await curveLesson.locator(':scope > summary').click();
+  const curveStatic = curveLesson.locator('[data-static-lesson="math-curve-sketching-optimization"]');
+  assert.equal(await curveStatic.count(), 1, 'Curve sketching and optimization lesson must be present');
+
+  const integralLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(13);
+  await integralLesson.locator(':scope > summary').click();
+  const integralStatic = integralLesson.locator('[data-static-lesson="math-definite-integral-applications"]');
+  assert.equal(await integralStatic.count(), 1, 'Definite integral lesson must be present');
+  assert.equal(await integralStatic.locator('.sfz-static-example').count(), 2);
+
 
 
 

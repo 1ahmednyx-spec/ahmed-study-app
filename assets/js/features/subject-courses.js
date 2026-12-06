@@ -271,6 +271,11 @@
       }).join('') + '</section>';
     }).join('') || '<div class="empty">لا توجد دروس مطابقة للبحث.</div>';
     root.querySelector('[data-subject-count]').textContent = lessons.length + ' درسًا متاحًا في هذه الخريطة التعليمية.';
+    const deepHolder = root.querySelector('[data-static-lesson]');
+    if (deepHolder) {
+      const deepLesson = Object.values(STATIC_DEEP_LESSONS).find(item => item.id === deepHolder.dataset.staticLesson);
+      if (deepLesson) renderStaticDeepProgress(deepHolder, deepLesson, getStaticDeepProgress(deepLesson.id));
+    }
   }
   function init(options) {
     state = options.state; save = options.save;

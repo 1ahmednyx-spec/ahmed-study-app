@@ -68,6 +68,7 @@
             <h3>إمتى أستخدم القانون؟</h3><p>${esc(lesson.use)}</p>
             <h3>مثال محلول خطوة بخطوة</h3><p><b>السؤال:</b> ${esc(lesson.example)}</p><ol>${lesson.steps.map(step=>'<li>'+esc(step)+'</li>').join('')}</ol>
             <h3>أفكار مهمة في المسائل</h3><ul>${lesson.ideas.map(idea=>'<li>'+esc(idea)+'</li>').join('')}</ul>
+            <section class="sfz-ai-expand"><button type="button" class="s" data-sfz-ai-physics="${lesson.index}">اشرح الموضوع بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="physics-${lesson.index}" aria-live="polite"></div></section>
             <details class="physics-summary-details"><summary>الملخص النهائي للدرس — مراجعة سريعة</summary><div class="course-unit-body physics-summary-body">
               <p><b>الفكرة الأساسية:</b> ${esc(lesson.idea)}</p>
               <p><b>مفتاح اختيار القانون:</b> ${esc(lesson.use)}</p>

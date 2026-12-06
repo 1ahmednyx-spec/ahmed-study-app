@@ -950,6 +950,31 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-part').count(), 3, 'The complex-number lesson must contain three structured sections');
   assert.equal(await complexStaticLesson.locator('.sfz-static-example').count(), 2, 'The complex-number lesson must include two worked examples');
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
+  const deMoivreLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(3);
+  await deMoivreLesson.locator(':scope > summary').click();
+  const deMoivreStatic = deMoivreLesson.locator('[data-static-lesson="math-de-moivre-roots"]');
+  assert.equal(await deMoivreStatic.count(), 1, 'De Moivre topic must have permanent detailed content');
+  assert.equal(await deMoivreStatic.locator('.sfz-static-example').count(), 2, 'De Moivre lesson must have two worked examples');
+  assert.equal(await deMoivreStatic.locator('.sfz-static-question').count(), 3, 'De Moivre lesson must have three practice questions');
+
+  const coordinatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(4);
+  await coordinatesLesson.locator(':scope > summary').click();
+  const coordinatesStatic = coordinatesLesson.locator('[data-static-lesson="math-three-dimensional-coordinate"]');
+  assert.equal(await coordinatesStatic.count(), 1, 'Three-dimensional coordinates topic must have permanent detailed content');
+  assert.equal(await coordinatesStatic.locator('.sfz-static-example').count(), 2, 'Three-dimensional coordinates lesson must have two worked examples');
+
+  const vectorsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(5);
+  await vectorsLesson.locator(':scope > summary').click();
+  const vectorsStatic = vectorsLesson.locator('[data-static-lesson="math-vectors-products"]');
+  assert.equal(await vectorsStatic.count(), 1, 'Vectors topic must have permanent detailed content');
+  assert.equal(await vectorsStatic.locator('.sfz-static-example').count(), 2, 'Vectors lesson must have two worked examples');
+
+  const linesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(6);
+  await linesLesson.locator(':scope > summary').click();
+  const linesStatic = linesLesson.locator('[data-static-lesson="math-lines-planes-space"]');
+  assert.equal(await linesStatic.count(), 1, 'Lines and planes topic must have permanent detailed content');
+  assert.equal(await linesStatic.locator('.sfz-static-example').count(), 2, 'Lines and planes lesson must have two worked examples');
+
 
 
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');

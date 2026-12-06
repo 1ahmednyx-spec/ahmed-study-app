@@ -69,6 +69,8 @@
 
   let state = null;
   let saveState = function () {};
+  let getAI = function () { return null; };
+  let getErrorMessage = function () { return 'تعذر إنشاء الشرح حاليًا. حاول مرة أخرى.'; };
 
   const esc = function (value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
@@ -242,6 +244,8 @@
     options = options || {};
     state = options.state;
     saveState = typeof options.save === 'function' ? options.save : function () {};
+    getAI = typeof options.getAI === 'function' ? options.getAI : function () { return null; };
+    getErrorMessage = typeof options.getErrorMessage === 'function' ? options.getErrorMessage : function () { return 'تعذر إنشاء الشرح حاليًا.'; };
     if (!state || typeof state !== 'object') throw new Error('Study From Zero requires the shared study state.');
     getProgress();
     render();
@@ -257,6 +261,60 @@
     });
 
     document.addEventListener('click', function (event) {
+      const aiSubjectButton = event.target.closest('[data-sfz-ai-subject]');
+      if (aiSubjectButton) {
+        const subjectId = aiSubjectButton.dataset.sfzAiSubject;
+        const unitIndex = Number(aiSubjectButton.dataset.sfzAiUnit);
+        const lessonIndex = Number(aiSubjectButton.dataset.sfzAiLesson);
+        const catalog = global.StudySubjectCourses && global.StudySubjectCourses.getCourseCatalog ? global.StudySubjectCourses.getCourseCatalog() : [];
+        const course = catalog.find(function (item) { return item.id === subjectId; });
+        const unit = course && course.units[unitIndex];
+        const lesson = unit && unit.lessons[lessonIndex];
+        if (!course || !unit || !lesson) {
+          const panel = aiSubjectButton.parentElement.querySelector('[data-sfz-ai-panel]');
+          if (panel) panel.textContent = 'تعذر العثور على بيانات الدرس. حدّث الصفحة وحاول مرة أخرى.';
+          return;
+        }
+        const cacheKey = subjectId + '-' + unitIndex + '-' + lessonIndex;
+        generateAiForButton(aiSubjectButton, buildSubjectPrompt(course, unit, lesson), cacheKey);
+        return;
+      }
+
+      const aiEnglishButton = event.target.closest('[data-sfz-ai-english]');
+      if (aiEnglishButton) {
+        const unitNumber = Number(aiEnglishButton.dataset.sfzAiEnglish);
+        const units = global.StudyEnglishCourse && global.StudyEnglishCourse.getUnitCatalog ? global.StudyEnglishCourse.getUnitCatalog() : [];
+        const unit = units.find(function (item) { return item.n === unitNumber; });
+        if (!unit) {
+          const panel = aiEnglishButton.parentElement.querySelector('[data-sfz-ai-panel]');
+          if (panel) panel.textContent = 'تعذر العثور على بيانات الوحدة.';
+          return;
+        }
+        generateAiForButton(aiEnglishButton, buildEnglishPrompt(unit), 'english-unit-' + unit.n);
+        return;
+      }
+
+      const aiCheck = event.target.closest('[data-sfz-ai-check]');
+      if (aiCheck) {
+        const cacheKey = aiCheck.dataset.sfzAiCheck;
+        const index = Number(aiCheck.dataset.sfzAiIndex);
+        const data = getAiCache()[cacheKey];
+        const question = data && data.practice[index];
+        const card = aiCheck.closest('[data-sfz-ai-question]');
+        const selected = card && card.querySelector('input[type="radio"]:checked');
+        const feedback = card && card.querySelector('.sfz-ai-feedback');
+        if (!question || !selected) {
+          if (feedback) feedback.textContent = 'اختر إجابة أولًا.';
+          return;
+        }
+        const correct = Number(selected.value) === question.answerIndex;
+        if (feedback) {
+          feedback.textContent = (correct ? 'إجابة صحيحة. ' : 'الإجابة غير صحيحة. ') + question.explanation;
+          feedback.className = 'sfz-ai-feedback ' + (correct ? 'is-correct' : 'is-wrong');
+        }
+        return;
+      }
+
       const subjectButton = event.target.closest('[data-sfz-open-subject]');
       if (subjectButton) {
         const subjectId = subjectButton.dataset.sfzOpenSubject;
@@ -465,6 +523,150 @@
         '<div class="sfz-english-unit-grid">' + englishUnits.map(function (unit) {
           return '<article class="sfz-english-unit"><div><span>Unit ' + unit.n + ' · Term ' + unit.t + '</span>' + (done[unit.n] ? '<b>✓ مكتملة</b>' : '') + '</div><h4>' + esc(unit.name) + '</h4><p>' + esc(unit.ar) + '</p><p><b>Grammar:</b> ' + esc(unit.grammar) + '</p><small>' + unit.lessons.length + ' محاور دراسية</small><button type="button" class="s" data-sfz-open-english-unit="' + unit.n + '">افتح الوحدة</button></article>';
         }).join('') + '</div><p class="sfz-map-note">هذه خريطة للمراجعة والتنقل، وعناوين المحاور ليست بديلًا عن نصوص وأنشطة كتاب الوزارة.</p>';
+    }
+  }
+
+  function getAiCache() {
+    if (!state.studyFromZeroAiCache || typeof state.studyFromZeroAiCache !== 'object' || Array.isArray(state.studyFromZeroAiCache)) {
+      state.studyFromZeroAiCache = {};
+    }
+    return state.studyFromZeroAiCache;
+  }
+
+  function asTextList(value, maxItems) {
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, maxItems || 8).map(function (item) {
+      return typeof item === 'string' ? item.trim() : '';
+    }).filter(Boolean);
+  }
+
+  function normalizeAiLesson(value) {
+    if (!value || typeof value !== 'object') throw new Error('invalid_ai_content');
+    const steps = asTextList(value.teachingSteps, 8);
+    const summary = asTextList(value.summary, 8);
+    const mistakes = asTextList(value.commonMistakes, 8);
+    const goals = asTextList(value.learningGoals, 6);
+    const example = value.workedExample && typeof value.workedExample === 'object' ? value.workedExample : {};
+    const exampleSteps = asTextList(example.steps, 8);
+    const practice = Array.isArray(value.practice) ? value.practice.slice(0, 4).map(function (item) {
+      return {
+        question: typeof item.question === 'string' ? item.question : '',
+        options: asTextList(item.options, 4),
+        answerIndex: Number(item.answerIndex),
+        explanation: typeof item.explanation === 'string' ? item.explanation : ''
+      };
+    }).filter(function (item) {
+      return item.question && item.options.length === 4 &&
+        Number.isInteger(item.answerIndex) && item.answerIndex >= 0 && item.answerIndex < 4;
+    }) : [];
+    if (!steps.length || !summary.length || !exampleSteps.length || !practice.length ||
+        typeof value.introduction !== 'string' || typeof example.question !== 'string' ||
+        typeof example.answer !== 'string') throw new Error('incomplete_ai_content');
+    return {
+      introduction: value.introduction,
+      learningGoals: goals,
+      teachingSteps: steps,
+      workedExample: {question:example.question, steps:exampleSteps, answer:example.answer},
+      summary: summary,
+      commonMistakes: mistakes,
+      practice: practice
+    };
+  }
+
+  function renderAiLesson(data, cacheKey) {
+    const practiceHtml = data.practice.map(function (item, index) {
+      return '<article class="sfz-ai-practice" data-sfz-ai-question="' + esc(cacheKey) + '-' + index + '">' +
+        '<b>' + (index + 1) + '. ' + esc(item.question) + '</b>' +
+        '<div class="sfz-ai-options">' + item.options.map(function (option, optionIndex) {
+          return '<label><input type="radio" name="sfz-ai-' + esc(cacheKey) + '-' + index + '" value="' + optionIndex + '"><span>' + esc(option) + '</span></label>';
+        }).join('') + '</div>' +
+        '<button type="button" class="s" data-sfz-ai-check="' + esc(cacheKey) + '" data-sfz-ai-index="' + index + '">تحقق من الإجابة</button>' +
+        '<p class="sfz-ai-feedback" aria-live="polite"></p></article>';
+    }).join('');
+    return '<section class="sfz-ai-generated">' +
+      '<div class="sfz-ai-generated-head"><b>شرح مساعد موسّع من الصفر</b><span>محتوى مولّد يحتاج مراجعة مع المصدر الدراسي</span></div>' +
+      '<h4>مقدمة الفكرة</h4><p>' + esc(data.introduction) + '</p>' +
+      (data.learningGoals.length ? '<h4>ماذا ستتعلم؟</h4><ul>' + data.learningGoals.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      '<h4>الشرح خطوة بخطوة</h4><ol>' + data.teachingSteps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' +
+      '<div class="sfz-ai-example"><span>مثال توضيحي</span><b>' + esc(data.workedExample.question) + '</b><ol>' + data.workedExample.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><p><b>الخلاصة:</b> ' + esc(data.workedExample.answer) + '</p></div>' +
+      '<h4>الملخص النهائي</h4><ul>' + data.summary.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+      (data.commonMistakes.length ? '<h4>أخطاء انتبه لها</h4><ul>' + data.commonMistakes.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      '<h4>تدرّب بنفسك</h4>' + practiceHtml +
+      '<p class="sfz-ai-disclaimer">هذا شرح مساعد تم إنشاؤه آليًا من بيانات الدرس الموجودة في المنصة، وليس نصًا رسميًا أو مُراجعًا من وزارة التعليم. راجع النقاط والقوانين والأمثلة مع كتابك المعتمد، وأبلغ الإدارة عن أي خطأ.</p>' +
+      '</section>';
+  }
+
+  function buildSubjectPrompt(course, unit, lesson) {
+    const correct = lesson.options[lesson.answer] || '';
+    return [
+      'أنت معلم خبير يشرح لطالب الصف الثالث الثانوي في مصر. أعد شرحًا تعليميًا أصليًا باللغة العربية البسيطة المناسبة لطالب يبدأ من الصفر.',
+      'المطلوب شرح موسع ومنظم للدرس المحدد فقط. لا تخترع حقائق أو قوانين أو تفاصيل منهجية غير موجودة في بيانات الدرس. إذا احتجت توضيحًا عامًا فصرّح أنه مثال توضيحي. لا تنقل نصوص كتب أو مذكرات حرفيًا.',
+      'خصّص طريقة التدريس لطبيعة المادة: الرياضيات والكيمياء حسابات وخطوات تحقق؛ الأحياء مفاهيم وعلاقات ومقارنات؛ العربية تحليل لغوي/أدبي بحسب عنوان الدرس؛ لا تستخدم أمثلة حسابية في المواد غير الحسابية.',
+      'أعد JSON فقط دون Markdown وفق المفاتيح: introduction (string), learningGoals (array of 2-4 strings), teachingSteps (array of 4-7 strings), workedExample (object: question string, steps array of 3-6 strings, answer string), summary (array of 3-6 strings), commonMistakes (array of 2-4 strings), practice (array of 3 objects: question string, options array من 4 اختيارات, answerIndex من 0 إلى 3, explanation string).',
+      'تحقق من صحة المثال وإجابة كل سؤال تدريبي قبل إخراج JSON. لا تستخدم سؤال المصدر نفسه كما هو ضمن الأسئلة الجديدة. إذا كانت البيانات غير كافية لشرح تفصيلي آمن، اذكر حدود المعلومات بوضوح ولا تستكمل بتخمين.',
+      'المادة: ' + course.title,
+      'الوحدة: ' + unit.name,
+      'عنوان الدرس: ' + lesson.title,
+      'الشرح المتاح: ' + lesson.explanation,
+      'الخلاصة المتاحة: ' + lesson.takeaway,
+      'سؤال التحقق الحالي: ' + lesson.question,
+      'الإجابة الصحيحة الحالية: ' + correct,
+      'تفسير الإجابة الحالية: ' + lesson.feedback,
+      'شعبة الطالب: ' + (state.track === 'math' ? 'علمي رياضة' : state.track === 'sci' ? 'علمي علوم' : 'أدبي')
+    ].join('\n\n');
+  }
+
+  function buildEnglishPrompt(unit) {
+    return [
+      'أنت مدرس لغة إنجليزية للصف الثالث الثانوي في مصر. اشرح محور القواعد في الوحدة من الصفر بالعربية البسيطة مع أمثلة إنجليزية أصلية قصيرة.',
+      'اعتمد فقط على موضوع القاعدة المرفق ووصفها. لا تدّع تغطية نصوص القراءة أو مفردات الكتاب غير المتاحة. لا تنسخ كتابًا أو مذكرة.',
+      'أعد JSON فقط بهذه المفاتيح: introduction (string بالعربية), learningGoals (array من 2-3), teachingSteps (array من 4-6), workedExample (object: question, steps array, answer), summary (array من 3-5), commonMistakes (array من 2-4), practice (array من 3 أسئلة بأربعة اختيارات وanswerIndex وexplanation).',
+      'الوحدة: ' + unit.name + ' — ' + unit.ar,
+      'القاعدة: ' + unit.grammar,
+      'محاور الوحدة: ' + unit.lessons.join('، '),
+      'يجب أن تكون الجمل الإنجليزية أمثلة أصلية صحيحة، ويجب مراجعة النحو قبل إرسال النتيجة.'
+    ].join('\n\n');
+  }
+
+  function renderCachedPanel(panel, cacheKey) {
+    const cached = getAiCache()[cacheKey];
+    if (!cached) return false;
+    panel.innerHTML = renderAiLesson(cached, cacheKey);
+    return true;
+  }
+
+  async function generateAiForButton(button, prompt, cacheKey) {
+    const host = button.parentElement;
+    const panel = host && host.querySelector('[data-sfz-ai-panel]');
+    if (!panel) return;
+    if (renderCachedPanel(panel, cacheKey)) {
+      panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+      return;
+    }
+    const provider = typeof getAI === 'function' ? getAI() : null;
+    if (!provider || typeof provider.json !== 'function') {
+      panel.textContent = 'ميزة الشرح الذكي غير متاحة حاليًا. حدّث الصفحة وحاول مرة أخرى.';
+      return;
+    }
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = 'جارٍ إعداد الشرح والأمثلة والتدريبات…';
+    panel.textContent = 'يتم إعداد شرح موسّع ومراجعة الأسئلة التدريبية…';
+    try {
+      const generated = normalizeAiLesson(await provider.json(prompt));
+      const cache = getAiCache();
+      cache[cacheKey] = generated;
+      const keys = Object.keys(cache);
+      while (keys.length > 12) delete cache[keys.shift()];
+      saveState();
+      panel.innerHTML = renderAiLesson(generated, cacheKey);
+      panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+    } catch (error) {
+      const message = typeof getErrorMessage === 'function' ? getErrorMessage(error) : 'تعذر إعداد الشرح حاليًا.';
+      panel.textContent = message + ' يمكنك متابعة الشرح الأساسي والعودة للمحاولة لاحقًا.';
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
     }
   }
 

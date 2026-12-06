@@ -167,7 +167,7 @@
     }
   };
 
-  const STATIC_DEEP_LESSONS = {
+  const STATIC_DEEP_LESSONS = Object.assign({
     'math2027-0-0': {
       id: 'math-binomial-positive',
       title: 'نظرية ذات الحدين بأس صحيح موجب',

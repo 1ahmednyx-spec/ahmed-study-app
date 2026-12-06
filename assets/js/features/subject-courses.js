@@ -167,6 +167,83 @@
     }
   };
 
+  const STATIC_DEEP_LESSONS = {
+    'math2027-0-0': {
+      id: 'math-binomial-positive',
+      title: 'نظرية ذات الحدين بأس صحيح موجب',
+      parts: [
+        {key:'foundation',title:'1) الفكرة من الصفر',summary:'نفهم معنى ذات الحدين قبل استخدام القانون.',content:
+          '<p>ذات الحدين تعني مقدارًا مكوّنًا من حدين بينهما جمع أو طرح، مثل (س + 2) أو (2س − 3). عندما نرفع هذا المقدار إلى أس صحيح موجب، نريد كتابة الناتج على صورة مجموع حدود مرتبة من غير ضرب الأقواس واحدًا واحدًا.</p>' +
+          '<div class="sfz-static-callout"><b>الفكرة الأساسية:</b> نفك القوة باستخدام معاملات ثابتة تسمى معاملات ذات الحدين، ونحصل على عدد حدود يساوي الأس زائد واحد.</div>' +
+          '<h4>المتطلبات السابقة</h4><ul><li>قواعد الأسس: عند ضرب نفس الأساس نجمع الأسس، وعند رفع قوة لقوة نضرب الأسس.</li><li>مفهوم المضروب: n! = n × (n−1) × … × 1، و0! = 1.</li><li>التوافيق: C(n,r) = n! ÷ [r!(n−r)!]، وهي عدد طرق اختيار r عناصر من n دون ترتيب.</li></ul>' +
+          '<p>مثال سريع: C(5,2) = 5! ÷ (2! × 3!) = 10. هذا العدد هو معامل الحد الذي يقابل اختيار حدين من العوامل الخمسة.</p>'},
+        {key:'general-term',title:'2) القانون والحد العام',summary:'نحدد موضع الحد وقوة المتغير بدقة.',content:
+          '<div class="sfz-static-formula" dir="ltr">(a + b)<sup>n</sup> = Σ C(n,r) a<sup>n−r</sup> b<sup>r</sup>, &nbsp; r = 0,1,…,n</div>' +
+          '<p>الحد العام هو <bdi dir="ltr">T<sub>r+1</sub> = C(n,r) a<sup>n−r</sup> b<sup>r</sup></bdi>. الرمز r يبدأ من صفر، لكن ترتيب الحد يبدأ من واحد؛ لذلك الحد الأول يقابله r=0، والحد الرابع يقابله r=3.</p>' +
+          '<div class="sfz-static-table-wrap"><table class="sfz-static-table"><thead><tr><th>المعلومة</th><th>ماذا نفعل؟</th></tr></thead><tbody><tr><td>عدد الحدود</td><td>n + 1</td></tr><tr><td>أس a</td><td>يبدأ n ثم يقل واحدًا في كل حد</td></tr><tr><td>أس b</td><td>يبدأ صفرًا ثم يزيد واحدًا في كل حد</td></tr><tr><td>المعامل</td><td>C(n,r) حيث r ترتيب الحد ناقص واحد</td></tr></tbody></table></div>' +
+          '<h4>مثلث باسكال</h4><p>يمكن أخذ معاملات المفكوك من صف مثلث باسكال الموافق للأس n. يبدأ كل صف وينتهي بالعدد 1، وكل عدد داخلي يساوي مجموع العددين فوقه مباشرة. مثلًا صف الأس 4 هو: 1، 4، 6، 4، 1.</p>' +
+          '<div class="sfz-static-callout sfz-static-warning"><b>انتبه للإشارة:</b> في (a − b)<sup>n</sup> نعامل الحد الثاني على أنه (−b)، لذلك تتناوب الإشارات في الحدود بحسب قوة b، ولا نحذف الإشارة السالبة من الحد العام.</div>'},
+        {key:'worked-examples',title:'3) أمثلة محلولة وطريقة الحل',summary:'نطبق الحد العام بدل التخمين أو العد العشوائي.',content:
+          '<article class="sfz-static-example"><span>مثال 1 · فك مفكوك كامل</span><h4>أوجد مفكوك (س + 2)<sup>5</sup></h4><ol><li>نحدد: a = س، وb = 2، وn = 5.</li><li>نكتب الحدود الستة لأن عددها n+1 = 6.</li><li>نستخدم معاملات الصف الخامس: 1، 5، 10، 10، 5، 1.</li><li>نقلل أس س من 5 إلى صفر، ونزيد أس 2 من صفر إلى 5.</li></ol><div class="sfz-static-formula" dir="ltr">(x + 2)<sup>5</sup> = x<sup>5</sup> + 10x<sup>4</sup> + 40x<sup>3</sup> + 80x<sup>2</sup> + 80x + 32</div><p><b>مراجعة:</b> الحد الأخير يساوي 2<sup>5</sup> = 32، والحد الأول يساوي x<sup>5</sup>؛ وهذا يطابق ترتيب القوى.</p></article>' +
+          '<article class="sfz-static-example"><span>مثال 2 · معامل حد معين</span><h4>أوجد معامل س<sup>3</sup> في (2س + 3)<sup>5</sup></h4><ol><li>الحد العام: T<sub>r+1</sub> = C(5,r)(2س)<sup>5−r</sup>3<sup>r</sup>.</li><li>نريد قوة س تساوي 3، إذن 5−r = 3 ومنها r = 2.</li><li>نعوض: T<sub>3</sub> = C(5,2)(2س)<sup>3</sup>3<sup>2</sup>.</li><li>المعامل العددي = 10 × 8 × 9 = 720.</li></ol><p><b>الإجابة:</b> معامل س<sup>3</sup> هو 720، والحد نفسه 720س<sup>3</sup>.</p></article>' +
+          '<h4>خطة حل أي سؤال</h4><ol><li>اكتب الحد العام قبل التعويض.</li><li>حوّل عبارة «الحد رقم k» إلى r = k−1.</li><li>إذا طُلبت قوة متغير، ساوِ أس المتغير في الحد العام بالقوة المطلوبة.</li><li>احسب التوافيق والأسس كلًّا على حدة، ثم اضرب النتائج.</li><li>راجع الإشارة وقوة كل متغير، وتأكد هل المطلوب الحد أم معامله فقط.</li></ol>'}
+      ],
+      questions: [
+        {q:'كم عدد حدود مفكوك (س + 3)⁷؟',options:['7','8','9','14'],answer:1,why:'عدد الحدود في مفكوك (a+b)^n يساوي n+1؛ إذن 7+1=8.'},
+        {q:'ما معامل س² في مفكوك (س + 1)⁴؟',options:['4','6','8','12'],answer:1,why:'في الحد العام C(4,r)س^(4−r)، نجعل 4−r=2 فنجد r=2، والمعامل C(4,2)=6.'},
+        {q:'ما الحد الرابع في مفكوك (س + 2)⁵؟',options:['20س³','40س²','80س²','80س'],answer:2,why:'الحد الرابع يقابله r=3؛ T4=C(5,3)س²×2³=10×8س²=80س².'}
+      ]
+    }
+  };
+
+  function getStaticDeepProgress(id) {
+    state.studyFromZeroProgress = state.studyFromZeroProgress || {};
+    const record = state.studyFromZeroProgress[id] && typeof state.studyFromZeroProgress[id] === 'object'
+      ? state.studyFromZeroProgress[id] : {};
+    if (!record.sections || typeof record.sections !== 'object') record.sections = {};
+    if (!record.practice || typeof record.practice !== 'object') record.practice = {};
+    state.studyFromZeroProgress[id] = record;
+    return record;
+  }
+
+  function renderStaticDeepProgress(root, lesson, progress) {
+    const completedParts = lesson.parts.filter(part => !!progress.sections[part.key]).length;
+    const completedQuestions = lesson.questions.filter((question, index) => !!progress.practice[index]).length;
+    const total = lesson.parts.length + lesson.questions.length;
+    const done = completedParts + completedQuestions;
+    const percent = Math.round(done / total * 100);
+    const text = root.querySelector('[data-static-progress-text]');
+    const bar = root.querySelector('[data-static-progress-bar]');
+    if (text) text.textContent = done + ' من ' + total + ' خطوات مكتملة · ' + percent + '%';
+    if (bar) bar.style.width = percent + '%';
+  }
+
+  function renderStaticDeepLesson(id, unitIndex, lessonIndex) {
+    const lesson = STATIC_DEEP_LESSONS[id + '-' + unitIndex + '-' + lessonIndex];
+    if (!lesson) return '';
+    const progress = getStaticDeepProgress(lesson.id);
+    return '<section class="sfz-static-lesson" data-static-lesson="' + esc(lesson.id) + '">' +
+      '<div class="sfz-static-lesson-head"><div><span class="sfz-static-eyebrow">محتوى ثابت داخل المنصة · لا يحتاج إلى إنترنت</span><h4>شرح تفصيلي: ' + esc(lesson.title) + '</h4></div><span>نسخة تعليمية أولى</span></div>' +
+      '<p class="sfz-static-intro">هذا الشرح متاح دائمًا دون توليد آلي. ادرس الأقسام بالترتيب، ثم حل التدريبات وارجع إلى كتاب الوزارة عند المراجعة.</p>' +
+      '<div class="sfz-static-progress"><span data-static-progress-text></span><div><i data-static-progress-bar></i></div></div>' +
+      lesson.parts.map(function (part, index) {
+        return '<details class="sfz-static-part" ' + (index === 0 ? 'open' : '') + '><summary><b>' + esc(part.title) + '</b><small>' + esc(part.summary) + '</small></summary><div class="sfz-static-part-body">' +
+          part.content +
+          '<label class="sfz-static-done"><input type="checkbox" data-static-deep-complete="' + esc(lesson.id) + '" data-static-deep-part="' + esc(part.key) + '" ' + (progress.sections[part.key] ? 'checked' : '') + '> أنهيت هذا الجزء وفهمته</label>' +
+          '</div></details>';
+      }).join('') +
+      '<div class="sfz-static-practice"><h4>اختبر فهمك — تدريب بإجابة مفسرة</h4><p>اختر إجابتك ثم اضغط «تحقق». يُحسب السؤال ضمن تقدمك عند الإجابة الصحيحة.</p>' +
+      lesson.questions.map(function (question, index) {
+        return '<article class="sfz-static-question" data-static-deep-question="' + index + '"><b>' + (index + 1) + '. ' + esc(question.q) + '</b><div class="sfz-static-options">' +
+          question.options.map(function (option, optionIndex) {
+            return '<label><input type="radio" name="static-deep-' + esc(lesson.id) + '-' + index + '" value="' + optionIndex + '"><span>' + esc(option) + '</span></label>';
+          }).join('') +
+          '</div><button class="s" type="button" data-static-deep-check="' + esc(lesson.id) + '" data-static-deep-index="' + index + '">تحقق من الإجابة</button><p class="sfz-static-feedback" aria-live="polite">' + (progress.practice[index] ? '✓ تم حل هذا السؤال بشكل صحيح.' : '') + '</p></article>';
+      }).join('') + '</div>' +
+      '<p class="sfz-static-source-note">المحتوى شرح تعليمي أصلي مبني على موضوع الدرس وقواعده العامة. كتاب الوزارة هو المرجع الأساسي لأي تفاصيل أو تحديثات مقررة.</p>' +
+      '</section>';
+  }
+
   const $ = selector => document.querySelector(selector);
   let state = null, save = null;
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -190,7 +267,7 @@
       return '<section class="subject-unit"><h3>' + esc(unit.name) + '</h3>' + items.map(({lesson, key, li}) => {
         const [title, explanation, takeaway, question, ...rest] = lesson;
         const options = rest.slice(0,4), answer = rest[4], feedback = rest[5];
-        return '<details class="course-unit subject-lesson"><summary><input type="checkbox" class="course-done" data-subject-done="' + key + '" ' + (done[key] ? 'checked' : '') + ' aria-label="إتمام الدرس"><span><b>' + esc(title) + '</b><br><span class="course-muted">' + (done[key] ? 'تمت المذاكرة' : 'شرح وتطبيق') + '</span></span></summary><div class="course-unit-body"><h4>الشرح المبسّط</h4><p>' + esc(explanation) + '</p><div class="course-feedback"><b>الخلاصة:</b> ' + esc(takeaway) + '</div><section class="sfz-ai-expand"><button class="s" type="button" data-sfz-ai-subject="' + id + '" data-sfz-ai-unit="' + ui + '" data-sfz-ai-lesson="' + li + '">اشرح الدرس بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="' + id + '-' + key + '" aria-live="polite"></div></section>' + (global.StudyLessonVideos ? global.StudyLessonVideos.renderSlot(id, ui, li) : '') + '<h4>اختبر فهمك</h4><p>' + esc(question) + '</p><div class="subject-options">' + options.map((option, oi) => '<label><input type="radio" name="' + id + '-' + key + '" value="' + oi + '"><span>' + esc(option) + '</span></label>').join('') + '</div><button class="s" type="button" data-subject-check="' + key + '" data-answer="' + answer + '" data-explain="' + encodeURIComponent(feedback) + '">صحّح إجابتي</button><div class="hint" data-subject-feedback="' + key + '" aria-live="polite"></div></div></details>';
+        return '<details class="course-unit subject-lesson"><summary><input type="checkbox" class="course-done" data-subject-done="' + key + '" ' + (done[key] ? 'checked' : '') + ' aria-label="إتمام الدرس"><span><b>' + esc(title) + '</b><br><span class="course-muted">' + (done[key] ? 'تمت المذاكرة' : 'شرح وتطبيق') + '</span></span></summary><div class="course-unit-body"><h4>الشرح المبسّط</h4><p>' + esc(explanation) + '</p><div class="course-feedback"><b>الخلاصة:</b> ' + esc(takeaway) + '</div>' + renderStaticDeepLesson(id, ui, li) + '<section class="sfz-ai-expand"><button class="s" type="button" data-sfz-ai-subject="' + id + '" data-sfz-ai-unit="' + ui + '" data-sfz-ai-lesson="' + li + '">اشرح الدرس بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="' + id + '-' + key + '" aria-live="polite"></div></section>' + (global.StudyLessonVideos ? global.StudyLessonVideos.renderSlot(id, ui, li) : '') + '<h4>اختبر فهمك</h4><p>' + esc(question) + '</p><div class="subject-options">' + options.map((option, oi) => '<label><input type="radio" name="' + id + '-' + key + '" value="' + oi + '"><span>' + esc(option) + '</span></label>').join('') + '</div><button class="s" type="button" data-subject-check="' + key + '" data-answer="' + answer + '" data-explain="' + encodeURIComponent(feedback) + '">صحّح إجابتي</button><div class="hint" data-subject-feedback="' + key + '" aria-live="polite"></div></div></details>';
       }).join('') + '</section>';
     }).join('') || '<div class="empty">لا توجد دروس مطابقة للبحث.</div>';
     root.querySelector('[data-subject-count]').textContent = lessons.length + ' درسًا متاحًا في هذه الخريطة التعليمية.';
@@ -213,6 +290,17 @@
       if (event.target.matches('[data-subject-search]')) render(event.target.closest('[data-subject-course]').closest('section').id);
     });
     document.addEventListener('change', event => {
+      const deepInput = event.target;
+      if (deepInput.matches('[data-static-deep-complete]')) {
+        const lessonId = deepInput.dataset.staticDeepComplete;
+        const progress = getStaticDeepProgress(lessonId);
+        progress.sections[deepInput.dataset.staticDeepPart] = deepInput.checked;
+        save();
+        const holder = deepInput.closest('[data-static-lesson]');
+        const lesson = Object.values(STATIC_DEEP_LESSONS).find(item => item.id === lessonId);
+        if (holder && lesson) renderStaticDeepProgress(holder, lesson, progress);
+        return;
+      }
       const input = event.target;
       if (!input.matches('[data-subject-done]')) return;
       const id = input.closest('[data-subject-course]').closest('section').id;
@@ -221,6 +309,33 @@
       save(); render(id);
     });
     document.addEventListener('click', event => {
+      const deepButton = event.target.closest('[data-static-deep-check]');
+      if (deepButton) {
+        const lessonId = deepButton.dataset.staticDeepCheck;
+        const lesson = Object.values(STATIC_DEEP_LESSONS).find(item => item.id === lessonId);
+        const index = Number(deepButton.dataset.staticDeepIndex);
+        const question = lesson && lesson.questions[index];
+        const card = deepButton.closest('[data-static-deep-question]');
+        const selected = card && card.querySelector('input[type="radio"]:checked');
+        const feedback = card && card.querySelector('.sfz-static-feedback');
+        if (!question || !selected) {
+          if (feedback) feedback.textContent = 'اختر إجابة أولًا.';
+          return;
+        }
+        const correct = Number(selected.value) === question.answer;
+        if (feedback) {
+          feedback.textContent = (correct ? 'إجابة صحيحة! ' : 'ليست صحيحة. ') + question.why;
+          feedback.className = 'sfz-static-feedback ' + (correct ? 'is-correct' : 'is-wrong');
+        }
+        if (correct) {
+          const progress = getStaticDeepProgress(lessonId);
+          progress.practice[index] = true;
+          save();
+          const holder = deepButton.closest('[data-static-lesson]');
+          if (holder) renderStaticDeepProgress(holder, lesson, progress);
+        }
+        return;
+      }
       const button = event.target.closest('[data-subject-check]');
       if (!button) return;
       const id = button.closest('[data-subject-course]').closest('section').id;

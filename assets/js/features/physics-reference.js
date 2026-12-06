@@ -138,5 +138,45 @@
     } catch (_) {}
     render();
   }
-  window.StudyPhysicsReference = Object.freeze({ init });
+  function getLessons() {
+    return lessons.map((lesson, index) => ({
+      index,
+      unit: lesson.unit,
+      chapter: lesson.chapter,
+      title: lesson.title,
+      idea: lesson.idea,
+      laws: lesson.laws.slice(),
+      symbols: lesson.symbols,
+      use: lesson.use,
+      example: lesson.example,
+      steps: lesson.steps.slice(),
+      ideas: lesson.ideas.slice(),
+      quiz: {
+        q: lesson.quiz.q,
+        o: lesson.quiz.o.slice(),
+        a: lesson.quiz.a,
+        why: lesson.quiz.why
+      }
+    }));
+  }
+  function getChapterTests() {
+    const groups = [];
+    lessons.forEach((lesson, index) => {
+      let group = groups.find(item => item.chapter === lesson.chapter);
+      if (!group) {
+        group = { chapter: lesson.chapter, firstIndex: index, questions: [] };
+        groups.push(group);
+      }
+      group.questions.push({
+        index,
+        title: lesson.title,
+        question: lesson.quiz.q,
+        options: lesson.quiz.o.slice(),
+        answer: lesson.quiz.a,
+        explanation: lesson.quiz.why
+      });
+    });
+    return groups;
+  }
+  window.StudyPhysicsReference = Object.freeze({ init, getLessons, getChapterTests });
 })();

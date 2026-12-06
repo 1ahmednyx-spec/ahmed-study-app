@@ -234,6 +234,7 @@
       '</section>';
 
     updateProgressUI(root);
+    renderCurriculum(root);
   }
 
   function init(options) {
@@ -321,6 +322,33 @@
         return;
       }
 
+
+      const openReference = event.target.closest('[data-sfz-open-reference]');
+      if (openReference) {
+        const index = Number(openReference.dataset.sfzOpenReference);
+        const referenceRoot = document.getElementById('physicsReferenceRoot');
+        const details = referenceRoot && referenceRoot.querySelectorAll('details.physics-lesson')[index];
+        if (details) {
+          details.open = true;
+          details.scrollIntoView({behavior:'smooth', block:'start'});
+          const summary = details.querySelector('summary');
+          if (summary) summary.focus({preventScroll:true});
+        }
+        return;
+      }
+
+      const openChapterTest = event.target.closest('[data-sfz-open-chapter-test]');
+      if (openChapterTest) {
+        const index = Number(openChapterTest.dataset.sfzOpenChapterTest);
+        const referenceRoot = document.getElementById('physicsReferenceRoot');
+        const button = referenceRoot && referenceRoot.querySelector('[data-physics-unit-start="' + index + '"]');
+        if (button) {
+          button.click();
+          button.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+        return;
+      }
+
       const printButton = event.target.closest('[data-sfz-print]');
       if (printButton) {
         const sheet = root.querySelector('.sfz-summary-sheet');
@@ -338,5 +366,37 @@
     });
   }
 
-  global.StudyFromZero = Object.freeze({ init: init });
+
+  function getPhysicsLessons() {
+    const api = global.StudyPhysicsReference;
+    return api && typeof api.getLessons === 'function' ? api.getLessons() : [];
+  }
+
+  function renderCurriculum(root) {
+    const lessons = getPhysicsLessons();
+    const groups = global.StudyPhysicsReference && typeof global.StudyPhysicsReference.getChapterTests === 'function'
+      ? global.StudyPhysicsReference.getChapterTests() : [];
+    const done = state.physicsLessonDone && typeof state.physicsLessonDone === 'object' ? state.physicsLessonDone : {};
+    const completed = lessons.filter(function (lesson) { return !!done[lesson.index]; }).length;
+    const curriculum = root.querySelector('[data-sfz-curriculum]');
+    if (!curriculum) return;
+    curriculum.innerHTML =
+      '<div class="sfz-section-heading"><div><span class="sfz-eyebrow">PHYSICS CURRICULUM</span><h3>خريطة منهج الفيزياء بالكامل</h3></div><span class="sfz-review-label">' + lessons.length + ' موضوعًا · ' + groups.length + ' فصول</span></div>' +
+      '<div class="sfz-overview sfz-curriculum-overview"><div class="sfz-progress-head"><b>تقدمك في المرجع الكامل</b><span>' + completed + ' من ' + lessons.length + ' درس · ' + (lessons.length ? Math.round(completed / lessons.length * 100) : 0) + '%</span></div><div class="sfz-progress-track"><span style="width:' + (lessons.length ? Math.round(completed / lessons.length * 100) : 0) + '%"></span></div><p class="sfz-muted">كل موضوع يفتح الشرح والقوانين والأمثلة والتدريب المرتبط به داخل مرجع الفيزياء الحالي.</p></div>' +
+      '<div class="sfz-curriculum-grid">' + lessons.map(function (lesson) {
+        const isDone = !!done[lesson.index];
+        return '<article class="sfz-curriculum-lesson">' +
+          '<div class="sfz-curriculum-meta"><span>' + esc(lesson.unit) + '</span><span class="' + (isDone ? 'is-done' : '') + '">' + (isDone ? '✓ تمت المذاكرة' : 'لم يكتمل بعد') + '</span></div>' +
+          '<h4>' + esc(lesson.title) + '</h4><p>' + esc(lesson.chapter) + '</p>' +
+          '<button type="button" class="s" data-sfz-open-reference="' + lesson.index + '">افتح شرح الدرس</button>' +
+        '</article>';
+      }).join('') + '</div>' +
+      '<div class="sfz-chapter-tests"><div class="sfz-section-heading"><div><span class="sfz-eyebrow">CHAPTER ASSESSMENT</span><h3>اختبارات الفصول</h3></div></div><p class="sfz-muted">اختبار كل فصل يجمع أسئلة الموضوعات الموجودة فيه من بنك الفيزياء الحالي، ثم يعرض الدرجة وتفسير الإجابات.</p>' +
+      '<div class="sfz-chapter-test-grid">' + groups.map(function (group) {
+        return '<button type="button" class="sfz-chapter-test" data-sfz-open-chapter-test="' + group.firstIndex + '"><b>' + esc(group.chapter) + '</b><span>' + group.questions.length + ' سؤالًا</span></button>';
+      }).join('') + '</div></div>';
+  }
+
+  global.StudyFromZero = Object.freeze({ init: init, renderCurriculum: renderCurriculum });
+
 })(window);

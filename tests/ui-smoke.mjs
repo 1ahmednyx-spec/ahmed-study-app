@@ -882,6 +882,24 @@ try {
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
   assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 17, 'Study From Zero must index all 17 existing Physics topics');
   assert.equal(await studyFromZero.locator('.sfz-chapter-test').count(), 8, 'Study From Zero must surface the eight existing chapter tests');
+  assert.equal(await page.evaluate(() => window.StudySubjectCourses.getCourseCatalog().length), 5, 'Study From Zero must expose catalogs for the five existing subject-course modules');
+  assert.equal(await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog().length), 12, 'Study From Zero must expose all twelve English 2027 units');
+  for (const subject of ['arabic2027', 'chemistry2027', 'biology2027', 'math2027']) {
+    const subjectMap = page.locator('#' + subject + ' [data-sfz-course-map]');
+    assert.equal(await subjectMap.count(), 1, subject + ' must show its Study From Zero map');
+    assert.ok(await subjectMap.locator('[data-sfz-open-subject]').count() > 0, subject + ' map must have working lesson links');
+  }
+  const firstArabicLink = page.locator('#arabic2027 [data-sfz-open-subject]').first();
+  await page.locator('[data-tab="arabic2027"]').click();
+  await firstArabicLink.click();
+  assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
+  const englishMap = page.locator('#english2027 [data-sfz-english-map]');
+  assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
+  await page.locator('[data-tab="english2027"]').click();
+  await englishMap.locator('[data-sfz-open-english-unit="1"]').click();
+  assert.equal(await page.locator('#ecUnitList > details.course-unit').first().evaluate(el => el.open), true, 'English map must open the matching existing unit');
+  await page.locator('[data-tab="physics2027"]').click();
+
   await studyFromZero.locator('[data-sfz-open-reference="1"]').click();
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').nth(1).evaluate(el => el.open), true, 'Curriculum links must open the matching detailed Physics lesson');
   await studyFromZero.locator('[data-sfz-open-chapter-test]').first().click();

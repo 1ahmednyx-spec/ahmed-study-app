@@ -420,6 +420,7 @@ try {
   await page.locator('[data-tab="physics2027"]').click();
   await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
+  assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 17, 'All 17 Physics topics must offer expanded AI explanations');
   assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 17, 'Every Physics lesson must provide a quick final summary');
   assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().length), 8, 'Physics reference data must expose all eight chapter assessments');
 
@@ -939,6 +940,15 @@ try {
   await englishMap.locator('[data-sfz-ai-panel="english-unit-1"] .sfz-ai-generated').waitFor({state:'visible'});
   await page.unroute('**/api/chat');
   await page.locator('[data-tab="physics2027"]').click();
+  await page.locator('#physicsReferenceRoot details.physics-lesson').first().locator(':scope > summary').click();
+  await page.route('**/api/chat', async route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({text: JSON.stringify(mockAiLesson)})
+  }));
+  await page.locator('#physicsReferenceRoot [data-sfz-ai-physics="0"]').click();
+  await page.locator('#physicsReferenceRoot [data-sfz-ai-panel="physics-0"] .sfz-ai-generated').waitFor({state:'visible'});
+  await page.unroute('**/api/chat');
 
   await studyFromZero.locator('[data-sfz-open-reference="1"]').click();
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').nth(1).evaluate(el => el.open), true, 'Curriculum links must open the matching detailed Physics lesson');

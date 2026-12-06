@@ -891,3 +891,31 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .physics-summary-details>summary{padding:10px 12px;color:var(--brand);font-weight:800;cursor:pointer}
 .physics-summary-body{padding:0 12px 12px}
 .physics-summary-body>p{line-height:1.8;margin:8px 0}
+
+
+/* Study From Zero — subject and English course maps */
+.sfz-course-map{margin:12px 0 16px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.sfz-course-map-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sfz-course-map-head h3{font-size:17px;margin:3px 0}
+.sfz-course-map-head p{font-size:12px;line-height:1.7;color:var(--muted);margin:3px 0 0}
+.sfz-course-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--bg);font-size:25px;flex:none}
+.sfz-course-map-units{display:grid;gap:8px;margin-top:12px}
+.sfz-course-unit{border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+.sfz-course-unit>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer}
+.sfz-course-unit>summary span{font-size:11px;color:var(--muted);white-space:nowrap}
+.sfz-course-unit-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
+.sfz-course-lesson-link{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;min-width:0}
+.sfz-course-lesson-link>span:first-child{display:grid;gap:2px;min-width:0}
+.sfz-course-lesson-link b{font-size:12px;line-height:1.6}
+.sfz-course-lesson-link small{font-size:10px;color:var(--muted)}
+.sfz-course-lesson-link>span:last-child{color:var(--brand);font-weight:900;flex:none}
+.sfz-english-unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-top:12px}
+.sfz-english-unit{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-width:0}
+.sfz-english-unit>div{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px}
+.sfz-english-unit>div b{color:var(--ok)}
+.sfz-english-unit h4{font-size:14px;margin:2px 0}
+.sfz-english-unit p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.sfz-english-unit small{font-size:10px;color:var(--muted)}
+.sfz-english-unit button{align-self:flex-start;margin-top:5px}
+.sfz-map-note{font-size:10px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+@media(max-width:560px){.sfz-course-unit-links{grid-template-columns:1fr}.sfz-course-map{padding:11px}.sfz-course-map-head h3{font-size:15px}}

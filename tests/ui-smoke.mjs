@@ -943,6 +943,14 @@ try {
   assert.equal(await selectedTermLesson.locator('.sfz-static-part').count(), 3, 'The selected-term lesson must contain three structured teaching sections');
   assert.equal(await selectedTermLesson.locator('.sfz-static-example').count(), 2, 'The selected-term lesson must include two worked examples');
   assert.equal(await selectedTermLesson.locator('.sfz-static-question').count(), 3, 'The selected-term lesson must include three explained practice questions');
+  const complexNumberLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(2);
+  await complexNumberLesson.locator(':scope > summary').click();
+  const complexStaticLesson = complexNumberLesson.locator('[data-static-lesson="math-complex-trigonometric-form"]');
+  assert.equal(await complexStaticLesson.count(), 1, 'The third Math topic must include permanent complex-number lesson content');
+  assert.equal(await complexStaticLesson.locator('.sfz-static-part').count(), 3, 'The complex-number lesson must contain three structured sections');
+  assert.equal(await complexStaticLesson.locator('.sfz-static-example').count(), 2, 'The complex-number lesson must include two worked examples');
+  assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
+
 
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');
   await staticMathLesson.locator('[data-static-deep-complete="math-binomial-positive"]').first().check();

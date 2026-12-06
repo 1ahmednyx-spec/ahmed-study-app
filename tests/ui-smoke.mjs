@@ -950,6 +950,19 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-part').count(), 3, 'The complex-number lesson must contain three structured sections');
   assert.equal(await complexStaticLesson.locator('.sfz-static-example').count(), 2, 'The complex-number lesson must include two worked examples');
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
+
+  const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
+  assert.equal(mathLessonTotal, 21, 'The Math catalog must contain all 21 lessons');
+  for (let lessonIndex = 3; lessonIndex < mathLessonTotal; lessonIndex++) {
+    const lessonCard = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex);
+    await lessonCard.locator(':scope > summary').click();
+    const deepLesson = lessonCard.locator('[data-static-lesson]');
+    assert.equal(await deepLesson.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must have permanent offline content');
+    assert.equal(await deepLesson.locator('.sfz-static-part').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three structured sections');
+    assert.ok(await deepLesson.locator('.sfz-static-example').count() >= 2, 'Math lesson ' + (lessonIndex + 1) + ' must have at least two worked examples');
+    assert.equal(await deepLesson.locator('.sfz-static-question').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+  }
+
   const deMoivreLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(3);
   await deMoivreLesson.locator(':scope > summary').click();
   const deMoivreStatic = deMoivreLesson.locator('[data-static-lesson="math-de-moivre-roots"]');

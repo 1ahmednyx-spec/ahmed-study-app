@@ -53,6 +53,7 @@ try {
   const englishLearningPathResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-learning-path.js');
   const subjectCoursesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/subject-courses.js');
   const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
+  const studyFromZeroResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/study-from-zero.js');
   const lessonVideosResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/lesson-videos.js');
   const performanceAnalyticsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/performance-analytics.js');
   const smartStudyPlanResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-study-plan.js');
@@ -875,6 +876,24 @@ try {
   await page.locator('[data-tab="physics2027"]').click();
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
+  assert.equal(studyFromZeroResponse.status(), 200, 'Study From Zero module must be served');
+  assert.ok((await studyFromZeroResponse.text()).includes('window.StudyFromZero'), 'Study From Zero module must expose its initializer');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/study-from-zero.js'"), 'Study From Zero module must be precached for offline shell use');
+  const studyFromZero = page.locator('#studyFromZeroRoot');
+  assert.equal(await studyFromZero.locator('.sfz-section').count(), 5, 'The pilot lesson must contain five structured learning sections');
+  assert.equal(await studyFromZero.locator('[data-sfz-practice-check]').count(), 3, 'The pilot lesson must include immediate-feedback practice');
+  assert.equal(await studyFromZero.locator('input[name^="sfz-exam-"]').count(), 20, 'The lesson exam must contain five four-option questions');
+  await studyFromZero.locator('[data-sfz-start]').click();
+  await studyFromZero.locator('[data-sfz-section-complete="foundation"]').check();
+  await studyFromZero.locator('input[name="sfz-practice-0"][value="1"]').check();
+  await studyFromZero.locator('[data-sfz-practice-check="0"]').click();
+  assert.match(await studyFromZero.locator('[data-sfz-practice-feedback="0"]').textContent(), /إجابة صحيحة/, 'Practice must show immediate feedback and explanation');
+  for (let examIndex = 0; examIndex < 5; examIndex++) {
+    await studyFromZero.locator('input[name="sfz-exam-' + examIndex + '"]').first().check();
+  }
+  await studyFromZero.locator('[data-sfz-submit-exam]').click();
+  assert.match(await studyFromZero.locator('[data-sfz-exam-result]').textContent(), /النتيجة:/, 'Submitting the exam must display a score and review');
+
   const subjectLibraryChecks = [
     {tab:'biology2027', name:'الأحياء', title:'كتاب الأحياء باللغة العربية — الفصل الدراسي الأول'},
     {tab:'chemistry2027', name:'الكيمياء', title:'كتاب الكيمياء باللغة العربية — الفصل الدراسي الأول'},

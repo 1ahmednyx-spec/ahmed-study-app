@@ -98,7 +98,7 @@ window.StudyEnglishUnit1.init({state:S,save});
 window.StudyEnglishPath.init({state:S,save,escapeHtml:esc,showAlert});
 window.StudySubjectCourses.init({state:S,save,escapeHtml:esc,showAlert});
 window.StudyPhysicsReference.init({state:S,save});
-window.StudyFromZero.init({state:S,save});
+window.StudyFromZero.init({state:S,save,getAI:()=>AI,getErrorMessage:errMsg});
 window.StudyReferenceReviews.init({state:S,save});
 window.StudyLessonVideos.init({showAlert});
 const performanceAnalytics=window.StudyPerformanceAnalytics.init({state:S,save,escapeHtml:esc});

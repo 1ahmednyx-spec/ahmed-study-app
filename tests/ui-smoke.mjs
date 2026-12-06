@@ -427,7 +427,7 @@ try {
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
   await page.locator('#physicsSearch').fill('');
   const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
-  await firstPhysicsLesson.locator('summary').click();
+  await firstPhysicsLesson.locator(':scope > summary').click();
   await firstPhysicsLesson.locator('input[name="physics-q-0"][value="1"]').check();
   await firstPhysicsLesson.locator('[data-physics-check="0"]').click();
   assert.match(await firstPhysicsLesson.locator('[data-physics-feedback="0"]').innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');

@@ -245,10 +245,60 @@
     if (!state || typeof state !== 'object') throw new Error('Study From Zero requires the shared study state.');
     getProgress();
     render();
+    renderSubjectMaps();
 
     const root = document.getElementById('studyFromZeroRoot');
     if (!root || root.dataset.sfzBound === 'true') return;
     root.dataset.sfzBound = 'true';
+
+
+    document.addEventListener('change', function (event) {
+      if (event.target.matches('[data-subject-done]') || event.target.matches('[data-ec-done]')) renderSubjectMaps();
+    });
+
+    document.addEventListener('click', function (event) {
+      const subjectButton = event.target.closest('[data-sfz-open-subject]');
+      if (subjectButton) {
+        const subjectId = subjectButton.dataset.sfzOpenSubject;
+        const courseHost = document.querySelector('#' + subjectId + ' [data-subject-course]');
+        const search = courseHost && courseHost.querySelector('[data-subject-search]');
+        if (search && search.value) {
+          search.value = '';
+          if (typeof global.subjectCourseRender === 'function') global.subjectCourseRender(subjectId);
+        }
+        const units = Number(subjectButton.dataset.sfzUnitIndex);
+        const lessonIndex = Number(subjectButton.dataset.sfzLessonIndex);
+        const courseApi = global.StudySubjectCourses && global.StudySubjectCourses.getCourseCatalog ? global.StudySubjectCourses.getCourseCatalog() : [];
+        const course = courseApi.find(function (item) { return item.id === subjectId; });
+        const flatIndex = course ? course.units.slice(0, units).reduce(function (sum, item) { return sum + item.lessons.length; }, 0) + lessonIndex : -1;
+        const details = courseHost && courseHost.querySelectorAll('[data-subject-units] details.subject-lesson')[flatIndex];
+        if (details) {
+          details.open = true;
+          details.scrollIntoView({behavior:'smooth', block:'start'});
+          const summary = details.querySelector(':scope > summary');
+          if (summary) summary.focus({preventScroll:true});
+        }
+        return;
+      }
+
+      const englishButton = event.target.closest('[data-sfz-open-english-unit]');
+      if (englishButton) {
+        const search = document.getElementById('ecSearch');
+        const term = document.getElementById('ecTerm');
+        if (search) search.value = '';
+        if (term) term.value = 'all';
+        if (typeof global.ecRender === 'function') global.ecRender();
+        const index = Number(englishButton.dataset.sfzOpenEnglishUnit) - 1;
+        const details = document.querySelectorAll('#ecUnitList > details.course-unit')[index];
+        if (details) {
+          details.open = true;
+          details.scrollIntoView({behavior:'smooth', block:'start'});
+          const summary = details.querySelector(':scope > summary');
+          if (summary) summary.focus({preventScroll:true});
+        }
+        return;
+      }
+    });
 
     root.addEventListener('change', function (event) {
       const input = event.target;
@@ -367,6 +417,56 @@
     });
   }
 
+
+  function renderSubjectMaps() {
+    const api = global.StudySubjectCourses;
+    const catalogs = api && typeof api.getCourseCatalog === 'function' ? api.getCourseCatalog() : [];
+    catalogs.filter(function (course) { return course.id !== 'physics2027'; }).forEach(function (course) {
+      const section = document.getElementById(course.id);
+      const host = section && section.querySelector('[data-subject-course]');
+      const hero = host && host.querySelector('.course-hero');
+      if (!host || !hero) return;
+      let map = host.querySelector('[data-sfz-course-map]');
+      if (!map) {
+        hero.insertAdjacentHTML('afterend', '<section class="sfz-course-map" data-sfz-course-map="' + esc(course.id) + '"></section>');
+        map = host.querySelector('[data-sfz-course-map]');
+      }
+      const progress = state.subjectLessonDone && state.subjectLessonDone[course.id] || {};
+      const total = course.units.reduce(function (sum, unit) { return sum + unit.lessons.length; }, 0);
+      const completed = Object.values(progress).filter(Boolean).length;
+      const percent = total ? Math.round(completed / total * 100) : 0;
+      map.innerHTML =
+        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · 2027</span><h3>' + esc(course.title) + ' — خريطة المذاكرة</h3><p>اختر الوحدة ثم افتح الدرس. الشرح والخلاصة والتدريب موجودة داخل الدرس نفسه.</p></div><span class="sfz-course-icon">' + esc(course.icon || '📘') + '</span></div>' +
+        '<div class="sfz-progress-head"><span>' + completed + ' من ' + total + ' درس مكتمل</span><b>' + percent + '%</b></div><div class="sfz-progress-track"><span style="width:' + percent + '%"></span></div>' +
+        '<div class="sfz-course-map-units">' + course.units.map(function (unit) {
+          return '<details class="sfz-course-unit"><summary><b>' + esc(unit.name) + '</b><span>' + unit.lessons.length + ' درس</span></summary><div class="sfz-course-unit-links">' +
+            unit.lessons.map(function (lesson) {
+              const isDone = !!progress[lesson.key];
+              return '<button type="button" class="sfz-course-lesson-link" data-sfz-open-subject="' + esc(course.id) + '" data-sfz-subject-index="' + (unit.lessons.length ? unit.lessons[0].lessonIndex : 0) + '" data-sfz-unit-index="' + unit.unitIndex + '" data-sfz-lesson-index="' + lesson.lessonIndex + '"><span><b>' + esc(lesson.title) + '</b><small>' + (isDone ? '✓ تمت المذاكرة' : 'شرح مبسط · خلاصة · تدريب') + '</small></span><span aria-hidden="true">←</span></button>';
+            }).join('') + '</div></details>';
+        }).join('') + '</div>';
+    });
+
+    const englishApi = global.StudyEnglishCourse;
+    const englishUnits = englishApi && typeof englishApi.getUnitCatalog === 'function' ? englishApi.getUnitCatalog() : [];
+    const englishSection = document.getElementById('english2027');
+    const englishHero = englishSection && englishSection.querySelector('.course-hero');
+    if (englishSection && englishHero && englishUnits.length) {
+      let englishMap = englishSection.querySelector('[data-sfz-english-map]');
+      if (!englishMap) {
+        englishHero.insertAdjacentHTML('afterend', '<section class="sfz-course-map sfz-english-map" data-sfz-english-map></section>');
+        englishMap = englishSection.querySelector('[data-sfz-english-map]');
+      }
+      const done = state.courseDone || {};
+      const completed = englishUnits.filter(function (unit) { return !!done[unit.n]; }).length;
+      englishMap.innerHTML =
+        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · ENGLISH 2027</span><h3>خريطة وحدات اللغة الإنجليزية</h3><p>12 وحدة مرتبة على الترمين، مع محور القواعد ومحاور الدروس لكل وحدة.</p></div><span class="sfz-course-icon">🇬🇧</span></div>' +
+        '<div class="sfz-progress-head"><span>' + completed + ' من ' + englishUnits.length + ' وحدة مكتملة</span><b>' + Math.round(completed / englishUnits.length * 100) + '%</b></div><div class="sfz-progress-track"><span style="width:' + Math.round(completed / englishUnits.length * 100) + '%"></span></div>' +
+        '<div class="sfz-english-unit-grid">' + englishUnits.map(function (unit) {
+          return '<article class="sfz-english-unit"><div><span>Unit ' + unit.n + ' · Term ' + unit.t + '</span>' + (done[unit.n] ? '<b>✓ مكتملة</b>' : '') + '</div><h4>' + esc(unit.name) + '</h4><p>' + esc(unit.ar) + '</p><p><b>Grammar:</b> ' + esc(unit.grammar) + '</p><small>' + unit.lessons.length + ' محاور دراسية</small><button type="button" class="s" data-sfz-open-english-unit="' + unit.n + '">افتح الوحدة</button></article>';
+        }).join('') + '</div><p class="sfz-map-note">هذه خريطة للمراجعة والتنقل، وعناوين المحاور ليست بديلًا عن نصوص وأنشطة كتاب الوزارة.</p>';
+    }
+  }
 
   function getPhysicsLessons() {
     const api = global.StudyPhysicsReference;

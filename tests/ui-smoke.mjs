@@ -955,7 +955,6 @@ try {
   assert.equal(mathLessonTotal, 21, 'The Math catalog must contain all 21 lessons');
   for (let lessonIndex = 3; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonCard = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex);
-    await lessonCard.locator(':scope > summary').click();
     const deepLesson = lessonCard.locator('[data-static-lesson]');
     assert.equal(await deepLesson.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must have permanent offline content');
     assert.equal(await deepLesson.locator('.sfz-static-part').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three structured sections');

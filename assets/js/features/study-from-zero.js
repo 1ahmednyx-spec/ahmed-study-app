@@ -229,7 +229,8 @@
               (latest ? '<div class="sfz-result-score"><b>آخر نتيجة: ' + latest.score + ' / ' + latest.total + ' (' + latest.percent + '%)</b><span>' + (latest.passed ? 'اجتزت الاختبار التدريبي' : 'راجع الإجابات وحاول مرة أخرى') + '</span></div>' + renderExamReview(latest) : '') +
             '</div>' +
           '</section>' +
-          '<p class="sfz-disclaimer">هذا نموذج تعليمي تجريبي لدرس واحد، والمحتوى يحتاج مراجعة واعتمادًا علميًا قبل اعتباره مرجعًا نهائيًا. لا يُعد اجتياز هذا الدرس ضمانًا للتفوق أو بديلًا عن تغطية المنهج كاملًا.</p>' +
+          '<div data-sfz-curriculum></div>' +
+          '<p class="sfz-disclaimer">الشرح التفصيلي التجريبي معروض في الدرس الأول، وخريطة الموضوعات الـ17 تربطك بباقي شروح الفيزياء الحالية واختبارات الفصول. المحتوى التعليمي يحتاج مراجعة واعتمادًا علميًا قبل اعتباره مرجعًا نهائيًا.</p>' +
         '</div>' +
       '</section>';
 
@@ -397,6 +398,6 @@
       }).join('') + '</div></div>';
   }
 
-  global.StudyFromZero = Object.freeze({ init: init, renderCurriculum: renderCurriculum });
+  window.StudyFromZero = Object.freeze({ init: init, renderCurriculum: renderCurriculum });
 
 })(window);

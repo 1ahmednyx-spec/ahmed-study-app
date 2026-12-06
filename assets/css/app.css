@@ -948,3 +948,50 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-ai-disclaimer{padding-top:9px;margin-top:12px!important;border-top:1px solid var(--line);font-size:10px!important;color:var(--muted);line-height:1.75}
 .sfz-english-unit .sfz-ai-expand{margin-top:6px}
 @media(max-width:560px){.sfz-ai-options{grid-template-columns:1fr}.sfz-ai-generated{padding:10px}}
+
+
+/* Permanent offline lesson content — Study From Zero */
+.sfz-static-lesson{display:grid;gap:12px;margin:16px 0;padding:14px;border:1px solid rgba(22,119,232,.24);border-radius:14px;background:var(--surface)}
+.sfz-static-lesson-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sfz-static-lesson-head h4{margin:4px 0;font-size:16px}
+.sfz-static-eyebrow{color:var(--brand);font-size:10px;font-weight:900}
+.sfz-static-lesson-head>span{padding:4px 8px;border-radius:20px;background:var(--bg);color:var(--muted);font-size:10px}
+.sfz-static-intro,.sfz-static-source-note{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.sfz-static-progress{display:grid;gap:7px;font-size:11px;font-weight:800}
+.sfz-static-progress>div{height:8px;overflow:hidden;border-radius:20px;background:var(--bg)}
+.sfz-static-progress i{display:block;width:0;height:100%;border-radius:inherit;background:var(--brand);transition:width .2s ease}
+.sfz-static-part{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.sfz-static-part>summary{display:grid;gap:4px;padding:12px;cursor:pointer;list-style:none}
+.sfz-static-part>summary::-webkit-details-marker{display:none}
+.sfz-static-part>summary b{font-size:13px}
+.sfz-static-part>summary small{color:var(--muted);font-size:11px}
+.sfz-static-part-body{padding:0 13px 13px;line-height:1.9;font-size:13px}
+.sfz-static-part-body h4{margin:13px 0 5px;color:var(--brand);font-size:13px}
+.sfz-static-part-body p{margin:8px 0}
+.sfz-static-part-body li{margin:5px 0}
+.sfz-static-callout{margin:10px 0;padding:10px 12px;border-inline-start:3px solid var(--brand);border-radius:8px;background:var(--surface);font-size:12px}
+.sfz-static-warning{border-inline-start-color:var(--danger)}
+.sfz-static-formula{overflow-x:auto;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);text-align:center;font-size:17px;font-weight:800;white-space:nowrap}
+.sfz-static-table-wrap{overflow-x:auto;margin:10px 0}
+.sfz-static-table{width:100%;border-collapse:collapse;font-size:12px}
+.sfz-static-table th,.sfz-static-table td{padding:8px;border:1px solid var(--line);text-align:right}
+.sfz-static-table th{background:var(--surface)}
+.sfz-static-example{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);line-height:1.9}
+.sfz-static-example>span{color:var(--brand);font-size:10px;font-weight:900}
+.sfz-static-example h4{margin:5px 0;font-size:13px}
+.sfz-static-example p{margin:7px 0;font-size:12px}
+.sfz-static-example li{margin:5px 0;font-size:12px}
+.sfz-static-done{display:flex;gap:8px;align-items:center;margin-top:13px;padding:9px;border-radius:8px;background:var(--surface);font-size:11px;font-weight:800}
+.sfz-static-done input,.sfz-static-options input{width:auto;flex:none;accent-color:var(--brand)}
+.sfz-static-practice{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.sfz-static-practice>h4{margin:0;font-size:14px}
+.sfz-static-practice>p{margin:0;color:var(--muted);font-size:11px}
+.sfz-static-question{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.sfz-static-question>b{font-size:13px;line-height:1.8}
+.sfz-static-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.sfz-static-options label{display:flex;gap:7px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;cursor:pointer}
+.sfz-static-feedback{min-height:18px;margin:6px 0 0;font-size:11px;line-height:1.7}
+.sfz-static-feedback.is-correct{color:var(--ok)}
+.sfz-static-feedback.is-wrong{color:var(--danger)}
+.sfz-static-source-note{padding-top:9px;border-top:1px solid var(--line);font-size:10px}
+@media(max-width:560px){.sfz-static-lesson{padding:10px}.sfz-static-options{grid-template-columns:1fr}.sfz-static-formula{font-size:14px}}

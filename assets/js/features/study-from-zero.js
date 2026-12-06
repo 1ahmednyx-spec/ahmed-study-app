@@ -325,7 +325,7 @@
       if (printButton) {
         const sheet = root.querySelector('.sfz-summary-sheet');
         if (!sheet) return;
-        const printWindow = global.open('', '_blank', 'noopener,noreferrer');
+        const printWindow = global.open('', '_blank');
         if (!printWindow) {
           global.print();
           return;

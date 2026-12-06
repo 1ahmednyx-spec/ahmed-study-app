@@ -896,6 +896,37 @@ try {
   assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');
   assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
+
+  const mockAiLesson = {
+    introduction: 'هذه مقدمة توضيحية للدرس.',
+    learningGoals: ['فهم الفكرة', 'تطبيق القاعدة'],
+    teachingSteps: ['الخطوة الأولى', 'الخطوة الثانية', 'الخطوة الثالثة', 'الخطوة الرابعة'],
+    workedExample: {question:'مثال تجريبي',steps:['نحدد المطلوب','نختار القاعدة','نطبقها'],answer:'هذه نتيجة المثال'},
+    summary: ['ملخص أول','ملخص ثان','ملخص ثالث'],
+    commonMistakes: ['خطأ شائع يجب تجنبه','خطأ آخر'],
+    practice: [
+      {question:'سؤال تجريبي 1',options:['أ','ب','ج','د'],answerIndex:1,explanation:'التفسير الأول'},
+      {question:'سؤال تجريبي 2',options:['أ','ب','ج','د'],answerIndex:2,explanation:'التفسير الثاني'},
+      {question:'سؤال تجريبي 3',options:['أ','ب','ج','د'],answerIndex:0,explanation:'التفسير الثالث'}
+    ]
+  };
+  await page.route('**/api/chat', async route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({text: JSON.stringify(mockAiLesson)})
+  }));
+  const arabicAiButton = page.locator('#arabic2027 [data-sfz-ai-subject]').first();
+  await arabicAiButton.click();
+  const arabicAiPanel = page.locator('#arabic2027 [data-sfz-ai-panel]').first();
+  await arabicAiPanel.locator('.sfz-ai-generated').waitFor({state:'visible'});
+  assert.equal(await arabicAiPanel.locator('.sfz-ai-practice').count(), 3, 'AI lesson expansion must render three interactive practice questions');
+  await arabicAiPanel.locator('input[type="radio"][value="1"]').first().check();
+  await arabicAiPanel.locator('[data-sfz-ai-check]').first().click();
+  assert.match(await arabicAiPanel.locator('.sfz-ai-feedback').first().textContent(), /إجابة صحيحة/, 'AI practice questions must provide immediate answer feedback');
+  const aiSaved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('study-v1') || '{}').studyFromZeroAiCache || {}));
+  assert.ok(aiSaved.includes('arabic2027-0-0'), 'Expanded AI lesson content must be saved in local progress');
+  await page.unroute('**/api/chat');
+
   await page.locator('[data-tab="english2027"]').click();
   await englishMap.locator('[data-sfz-open-english-unit="1"]').click();
   assert.equal(await page.locator('#ecUnitList > details.course-unit').first().evaluate(el => el.open), true, 'English map must open the matching existing unit');

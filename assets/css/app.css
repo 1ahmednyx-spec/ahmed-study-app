@@ -884,3 +884,10 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-chapter-test:hover{border-color:var(--brand);background:rgba(22,119,232,.06)}
 .sfz-chapter-test span{color:var(--muted);font-size:10px;white-space:nowrap}
 @media(max-width:520px){.sfz-curriculum-grid,.sfz-chapter-test-grid{grid-template-columns:1fr}.sfz-curriculum-lesson{padding:11px}}
+
+
+/* Final quick-revision sheet available in every Physics topic */
+.physics-summary-details{margin:12px 0;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+.physics-summary-details>summary{padding:10px 12px;color:var(--brand);font-weight:800;cursor:pointer}
+.physics-summary-body{padding:0 12px 12px}
+.physics-summary-body>p{line-height:1.8;margin:8px 0}

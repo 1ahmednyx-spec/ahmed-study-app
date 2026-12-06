@@ -261,6 +261,31 @@
     });
 
     document.addEventListener('click', function (event) {
+      const aiPhysicsButton = event.target.closest('[data-sfz-ai-physics]');
+      if (aiPhysicsButton) {
+        const index = Number(aiPhysicsButton.dataset.sfzAiPhysics);
+        const physicsLessons = getPhysicsLessons();
+        const item = physicsLessons[index];
+        if (!item) {
+          const panel = aiPhysicsButton.parentElement.querySelector('[data-sfz-ai-panel]');
+          if (panel) panel.textContent = 'تعذر العثور على بيانات الموضوع.';
+          return;
+        }
+        const course = {title:'الفيزياء'};
+        const unit = {name:item.chapter};
+        const lesson = {
+          title:item.title,
+          explanation:[item.idea, item.symbols, 'القوانين الأساسية: ' + item.laws.join('؛ ')].join('\n'),
+          takeaway:item.use,
+          question:item.quiz.q,
+          options:item.quiz.o,
+          answer:item.quiz.a,
+          feedback:item.quiz.why
+        };
+        generateAiForButton(aiPhysicsButton, buildSubjectPrompt(course, unit, lesson), 'physics-' + index);
+        return;
+      }
+
       const aiSubjectButton = event.target.closest('[data-sfz-ai-subject]');
       if (aiSubjectButton) {
         const subjectId = aiSubjectButton.dataset.sfzAiSubject;

@@ -876,6 +876,13 @@ try {
   await page.locator('[data-tab="physics2027"]').click();
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
+  assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 17, 'Study From Zero must index all 17 existing Physics topics');
+  assert.equal(await studyFromZero.locator('.sfz-chapter-test').count(), 8, 'Study From Zero must surface the eight existing chapter tests');
+  await studyFromZero.locator('[data-sfz-open-reference="1"]').click();
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').nth(1).evaluate(el => el.open), true, 'Curriculum links must open the matching detailed Physics lesson');
+  await studyFromZero.locator('[data-sfz-open-chapter-test]').first().click();
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-unit-test').first().isVisible(), true, 'Chapter-test shortcuts must open the matching existing chapter exam');
+
   assert.equal(studyFromZeroResponse.status(), 200, 'Study From Zero module must be served');
   assert.ok((await studyFromZeroResponse.text()).includes('window.StudyFromZero'), 'Study From Zero module must expose its initializer');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/study-from-zero.js'"), 'Study From Zero module must be precached for offline shell use');

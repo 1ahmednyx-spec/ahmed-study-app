@@ -440,6 +440,7 @@ try {
     assert.equal(await progressDashboard.locator('[data-subject-next]').count(), 1, subject + ' must recommend the next incomplete lesson');
     await progressDashboard.locator('[data-subject-next]').click();
     assert.equal(await page.locator('#' + subject + ' [data-subject-units] details.subject-lesson[open]').count(), 1, subject + ' next lesson action must open its lesson');
+    await page.locator('#' + subject + ' [data-subject-units] details.subject-lesson[open]').first().locator(':scope > summary').click();
   }
   // Independent Physics 2027 reference: lesson count, search, feedback, progress persistence, and chapter grading.
   await openSubject('physics2027');

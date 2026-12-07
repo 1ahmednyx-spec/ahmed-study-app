@@ -416,6 +416,29 @@ try {
   }
   assert.equal(curriculumCoverageAudit.appliedTopics.length, 7,
     'Applied mathematics syllabus supplement must retain seven separately assessable lessons');
+  const biologyChapterLessonCounts = await page.evaluate(() => {
+    const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'biology2027');
+    return course.units.map(unit => ({name:unit.name, lessons:unit.lessons.map(lesson => lesson.title)}));
+  });
+  assert.equal(biologyChapterLessonCounts[2].lessons.length, 5,
+    'Biology reproduction chapter must cover the five textbook lesson groups');
+  assert.equal(biologyChapterLessonCounts[3].lessons.length, 3,
+    'Biology immunity chapter must expose plant immunity, human immunity, and the immune mechanism');
+  for (const title of ['جهود العلماء لمعرفة المادة الوراثية للكائن الحي','DNA في أوليات وحقيقيات النواة',
+    'تركيب المحتوى الجيني','الطفرات']) {
+    assert.ok(biologyChapterLessonCounts[4].lessons.includes(title),
+      'Biology DNA chapter must include: ' + title);
+  }
+  for (const title of ['التكنولوجيا الجزيئية','الهندسة الوراثية']) {
+    assert.ok(biologyChapterLessonCounts[5].lessons.includes(title),
+      'Biology protein-synthesis chapter must include: ' + title);
+  }
+  for (const title of ['مكونات كوكب الأرض','العوامل الجيولوجية المشكلة لصور القشرة الأرضية',
+    'الزمن الجيولوجي','أنواع الصخور: الصخور النارية',
+    'أنواع الصخور: الصخور الرسوبية والصخور المتحولة','دورة الصخور']) {
+    assert.ok(biologyChapterLessonCounts[6].lessons.includes(title),
+      'Biology Earth-sciences chapter must include: ' + title);
+  }
   assert.ok(curriculumCoverageAudit.biologyLessons.includes('الحمض النووي DNA والمعلومات الوراثية'),
     'Biology DNA chapter must retain its lesson');
 

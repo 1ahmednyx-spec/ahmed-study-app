@@ -972,6 +972,7 @@ try {
     contentType: 'application/json',
     body: JSON.stringify({text: JSON.stringify(mockAiLesson)})
   }));
+  await page.locator('[data-tab="arabic2027"]').click();
   const arabicAiButton = page.locator('#arabic2027 [data-sfz-ai-subject]').first();
   await arabicAiButton.click();
   const arabicAiPanel = page.locator('#arabic2027 [data-sfz-ai-panel]').first();

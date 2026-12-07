@@ -10,6 +10,7 @@ on:
       - fix/service-worker-static-cache
       - fix/mobile-welcome-screen
       - feature/english-unit1-learning-page
+      - feature/english-offline-grammar-guides
   pull_request:
     branches:
       - main

@@ -1070,3 +1070,22 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .study-progress-next button{flex:0 0 auto;white-space:nowrap}
 .study-progress-next.is-complete{border-inline-start:3px solid var(--ok)}
 @media(max-width:560px){.study-progress-dashboard{padding:9px}.study-progress-next{align-items:flex-start;flex-direction:column}.study-progress-next button{width:100%}.study-progress-dashboard-counts b{font-size:18px}}
+
+
+/* Track-aware core and supplementary subject collections */
+.track-subject-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px}
+.track-subject-overview h3{margin:5px 0;font-size:16px}
+.track-subject-overview p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+.track-subject-count{flex:0 0 auto;padding:8px 11px;border-radius:10px;background:var(--bg);color:var(--brand);font-size:11px;text-align:center}
+.track-subject-group>h3{margin:16px 0 7px;font-size:15px}
+.track-additional-note{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+.track-coming-soon{flex:0 0 auto;align-self:center;padding:7px 9px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:10px;font-weight:800;text-align:center}
+.track-general-subjects{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.track-general-subjects b{font-size:12px}
+.track-general-subjects p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.8}
+.all-subjects-card[hidden]{display:none!important}
+@media(max-width:620px){
+  .track-subject-overview{align-items:flex-start;flex-direction:column;padding:12px}
+  .track-subject-count{max-width:100%;text-align:right}
+  .track-coming-soon{font-size:9px;padding:6px}
+}

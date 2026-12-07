@@ -89,7 +89,7 @@
       const attempted = state.selfTestHistory.length;
       root.innerHTML =
         '<div class="self-test-hero"><span class="welcome-kicker">PRACTICE · CHECK · IMPROVE</span>' +
-          '<h2>اختبر نفسك</h2><p>اختر المادة ثم واحدًا من 20 اختبارًا متنوعًا. يحتوي كل اختبار على 10 أسئلة موزعة بين المستوى الأساسي والمتوسط والمتقدم، وتظهر النتيجة والتصحيح بعد التسليم.</p>' +
+          '<h2>اختبر نفسك</h2><p>اختر المادة ثم واحدًا من 20 اختبارًا تدريبيًا. يحتوي كل اختبار على 10 أسئلة اختيار من متعدد موزعة بين المستوى الأساسي والمتوسط والمتقدم، وتظهر النتيجة والتصحيح بعد التسليم.</p><p class="exam-format-note">هذه تدريبات موضوعية للمراجعة، وليست محاكاة كاملة للمواصفة الوزارية التي تتضمن أسئلة مقالية أيضًا.</p>' +
           '<div class="self-test-points"><span>6 مواد</span><span>120 اختبارًا</span><span>تصحيح بعد التسليم</span></div></div>' +
         '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
         '<div class="self-test-subject-grid">' + SUBJECTS.map(subject => {

@@ -13,6 +13,7 @@ on:
       - feature/english-offline-grammar-guides
       - feature/physics-offline-study-guides
       - feature/chemistry-study-from-zero-integration
+      - feature/offline-final-summaries
   pull_request:
     branches:
       - main

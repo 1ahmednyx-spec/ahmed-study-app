@@ -435,6 +435,12 @@ try {
     await openSubject(subject);
     assert.ok(await page.locator('#' + subject + ' .subject-lesson').count() >= 5, subject + ' must render its lesson list');
     assert.ok(await page.locator('#' + subject + ' [data-subject-progress]').textContent().then(value => value.includes('0%')), subject + ' must show initial progress');
+    const progressDashboard = page.locator('#' + subject + ' [data-study-progress-dashboard]');
+    assert.equal(await progressDashboard.count(), 1, subject + ' must show one study progress dashboard');
+    assert.equal(await progressDashboard.locator('[data-subject-next]').count(), 1, subject + ' must recommend the next incomplete lesson');
+    await progressDashboard.locator('[data-subject-next]').click();
+    assert.equal(await page.locator('#' + subject + ' [data-subject-units] details.subject-lesson[open]').count(), 1, subject + ' next lesson action must open its lesson');
+    await page.locator('#' + subject + ' [data-subject-units] details.subject-lesson[open]').first().locator(':scope > summary').click();
   }
   // Independent Physics 2027 reference: lesson count, search, feedback, progress persistence, and chapter grading.
   await openSubject('physics2027');
@@ -474,6 +480,9 @@ try {
   await firstSubjectLesson.locator('[data-subject-feedback]').waitFor({ state: 'visible' });
   await page.locator('#biology2027 .subject-lesson').first().locator('[data-subject-done]').check();
   assert.ok((await page.locator('#biology2027 [data-subject-progress]').textContent()).includes('1 من'));
+  assert.equal(await page.locator('#biology2027 [data-subject-next]').getAttribute('data-subject-next'), '0-1', 'Completing the first Biology lesson must recommend the next incomplete lesson');
+  await page.locator('#biology2027 [data-subject-next]').click();
+  assert.equal(await page.locator('#biology2027 [data-subject-lesson="0-1"]').getAttribute('open'), '', 'Next lesson action must open the next Biology lesson');
 
   // Separate English learning path must provide lessons, examples, quizzes, and saved progress without replacing the 2027 summary course.
   await page.locator('[data-tab="englishPath"]').click();
@@ -929,6 +938,9 @@ try {
 
   await openSubject('english2027');
   await page.locator('#ecProgressText').getByText('0 من 12 وحدة').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#ecStudyDashboard [data-ec-next-unit]').count(), 1, 'English must recommend the next incomplete unit');
+  await page.locator('#ecStudyDashboard [data-ec-next-unit]').click();
+  assert.equal(await page.locator('#ecUnitList [data-ec-unit="1"]').getAttribute('open'), '', 'English next-unit action must open Unit 1');
   await page.locator('#ecUnit1Grammar [data-eu1-db-status][data-status="connected"]').waitFor({state:'visible'});
   assert.equal(await page.locator('#ecUnit1Grammar .eu1-topic-list .eu1-topic').count(), 10, 'Unit 1 topics must load from the published database');
   await page.locator('#eu1-topic-db-1 summary').getByText('عنوان قاعدة البيانات 1').waitFor({state:'visible'});

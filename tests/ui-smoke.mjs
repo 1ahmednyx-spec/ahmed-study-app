@@ -72,6 +72,7 @@ try {
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
   const mathMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/math-memo.js');
+  const biologyMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/biology-memo.js');
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
@@ -123,6 +124,13 @@ try {
   assert.equal(englishCourseResponse.status(), 200, 'English course module must be served');
   assert.equal(englishLearningPathResponse.status(), 200, 'Separate English learning path module must be served');
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');
+  const subjectCoursesSource = await subjectCoursesResponse.text();
+  assert.match(subjectCoursesSource, /\['4-2', '5-0'\]/,
+    'Biology progress migration must preserve the former third molecular-biology lesson');
+  assert.match(subjectCoursesSource, /\['4-3', '5-1'\]/,
+    'Biology progress migration must preserve the former fourth molecular-biology lesson');
+  assert.match(subjectCoursesSource, /\['4-4', '6-0'\]/,
+    'Biology progress migration must preserve the former fifth molecular-biology lesson');
   assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');
@@ -270,6 +278,16 @@ try {
   assert.equal(englishCoachResponse.status(), 200, 'English coach module must be served');
   assert.equal(preferencesResponse.status(), 200, 'Preferences module must be served');
   assert.equal(mathMemoResponse.status(), 200, 'Mathematics memo must be served');
+  assert.equal(biologyMemoResponse.status(), 200, 'Biology memo must be served');
+  const biologyMemoSource = await biologyMemoResponse.text();
+  assert.match(biologyMemoSource, /الأوكينيت المتحرك ثم الكيس البيضي/,
+    'Biology memo must place meiosis after oocyst formation in the Plasmodium life cycle');
+  assert.match(biologyMemoSource, /ضربة القوة التي تنفذها رؤوس الميوسين/,
+    'Biology memo must explain the myosin power stroke rather than saying ATP directly pulls actin');
+  assert.match(biologyMemoSource, /بعض الإنزيمات تنتج أطرافًا لاصقة وأخرى تنتج أطرافًا مستوية/,
+    'Biology memo must distinguish sticky and blunt restriction-enzyme ends');
+  assert.doesNotMatch(biologyMemoSource, /الأحماض الأمينية غير البروتينية[^<]{0,100}السيفالوسبورين/,
+    'Biology memo must not classify cephalosporins as non-protein amino acids');
   const mathMemoSource = await mathMemoResponse.text();
   assert.ok(mathMemoSource.includes('د²ص/دس²') && mathMemoSource.includes('مقعرًا لأعلى') && mathMemoSource.includes('مقعرًا لأسفل'), 'Mathematics memo must present the correct second-derivative concavity rules');
   assert.ok(mathMemoSource.includes('(أ + ب ω) ÷ (أ ω² + ب) = ω،'), 'Cube-root identity must simplify to omega, not omega squared');
@@ -372,6 +390,35 @@ try {
     });
   });
   assert.equal(academicQuestionAudit.length, 6, 'Academic question audit must include all six core subjects');
+  const curriculumCoverageAudit = await page.evaluate(() => {
+    const catalog = window.StudySubjectCourses.getCourseCatalog();
+    const biology = catalog.find(course => course.id === 'biology2027');
+    const math = catalog.find(course => course.id === 'math2027');
+    const applied = math.units.find(unit => unit.name === 'استكمال موضوعات الرياضيات التطبيقية من فهرس الكتاب');
+    return {
+      biologyUnits: biology.units.map(unit => unit.name),
+      biologyLessons: biology.units.flatMap(unit => unit.lessons.map(lesson => lesson.title)),
+      appliedTopics: applied ? applied.lessons.map(lesson => lesson.title) : []
+    };
+  });
+  assert.equal(curriculumCoverageAudit.biologyUnits.length, 7,
+    'Biology course must expose the seven textbook chapters as separate units');
+  for (const chapter of ['الفصل الخامس: الحمض النووي DNA',
+    'الفصل السادس: الأحماض النووية وتخليق البروتين',
+    'الفصل السابع: الأحياء وعلوم الأرض']) {
+    assert.ok(curriculumCoverageAudit.biologyUnits.includes(chapter),
+      'Biology course must include the separate official chapter: ' + chapter);
+  }
+  for (const topic of ['محصلة القوى المتوازية المستوية', 'الازدواج المحصل',
+    'حركة الأجسام متغيرة الكتلة أو العجلة', 'حركة الأجسام المتصلة', 'الشغل', 'الطاقة', 'القدرة']) {
+    assert.ok(curriculumCoverageAudit.appliedTopics.includes(topic),
+      'Applied mathematics must cover the official topic: ' + topic);
+  }
+  assert.equal(curriculumCoverageAudit.appliedTopics.length, 7,
+    'Applied mathematics syllabus supplement must retain seven separately assessable lessons');
+  assert.ok(curriculumCoverageAudit.biologyLessons.includes('الحمض النووي DNA والمعلومات الوراثية'),
+    'Biology DNA chapter must retain its lesson');
+
   for (const subject of academicQuestionAudit) {
     assert.ok(subject.courseCount >= 15, subject.id + ' must retain its lesson-level question bank');
     assert.equal(subject.advancedCount, 15, subject.id + ' must provide fifteen curriculum-tagged additional questions');

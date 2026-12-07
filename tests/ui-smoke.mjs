@@ -945,6 +945,13 @@ try {
   assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');
   assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
+  assert.equal(await englishMap.locator('.sfz-english-offline-guide').count(), 12, 'All English units must include offline grammar explanations');
+  const firstOfflineGuide = englishMap.locator('.sfz-english-offline-guide').first();
+  await firstOfflineGuide.locator(':scope > summary').click();
+  assert.equal(await firstOfflineGuide.locator('.sfz-english-guide-question').count(), 3, 'Each offline English guide must include three practice questions');
+  await firstOfflineGuide.locator('input[type="radio"][value="0"]').first().check();
+  await firstOfflineGuide.locator('[data-sfz-en-check]').first().click();
+  assert.match(await firstOfflineGuide.locator('.sfz-english-guide-feedback').first().textContent(), /إجابة صحيحة/, 'Offline English practice must explain correct answers');
 
   const mockAiLesson = {
     introduction: 'هذه مقدمة توضيحية للدرس.',

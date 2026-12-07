@@ -12,6 +12,7 @@ on:
       - feature/english-unit1-learning-page
       - feature/english-offline-grammar-guides
       - feature/physics-offline-study-guides
+      - feature/chemistry-study-from-zero-integration
   pull_request:
     branches:
       - main

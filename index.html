@@ -35,6 +35,7 @@
     <div class="sidebar-label">مساحة الطالب</div>
     <nav class="tabs" role="tablist" aria-label="أقسام المنصة">
       <button type="button" role="tab" aria-selected="true" data-tab="home"><span aria-hidden="true">🏠</span> الرئيسية</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="studyFromZero"><span aria-hidden="true">🎓</span> ذاكر المنهج من الصفر</button>
       <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
       <button type="button" role="tab" aria-selected="false" data-tab="performanceCenter"><span aria-hidden="true">📊</span> تحليل الأداء</button>
       <button type="button" role="tab" aria-selected="false" data-tab="sched"><span aria-hidden="true">🗓️</span> جدول المذاكرة</button>
@@ -71,6 +72,7 @@
       <div class="dashboard-grid">
         <div class="hero" aria-live="polite"><small>الموعد القادم</small><div class="t" id="nextT">لا توجد مواعيد قادمة</div><div class="c" id="nextC"></div><button type="button" class="hero-action" data-go-tab="sched">إدارة جدول المذاكرة <span>←</span></button></div>
         <div class="dashboard-panel"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>وصول سريع</h2></div></div><div class="quick-links">
+          <button type="button" data-go-tab="studyFromZero"><span aria-hidden="true">🎓</span><b>ذاكر المنهج من الصفر</b><small>شرح تأسيسي وملخصات واختبارات المواد الست</small></button>
           <button type="button" data-go-tab="notes"><span aria-hidden="true">📝</span><b>ملخصاتي</b><small>احفظ وراجع ملخصات الدروس</small></button>
           <button type="button" data-go-tab="prac"><span aria-hidden="true">🎯</span><b>التدريب والخطة</b><small>سجّل حل الأسئلة ونظّم أسبوعك</small></button>
           <button type="button" data-go-tab="selfTest"><span aria-hidden="true">✅</span><b>اختبر نفسك</b><small>20 اختبارًا لكل مادة مع نتيجة بعد التسليم</small></button>
@@ -95,6 +97,26 @@
     </section>
 
     <div class="content-sections">
+<section id="studyFromZero" hidden class="study-from-zero-hub">
+  <div class="course-hero sfz-hub-hero">
+    <span class="course-tag">STUDY FROM ZERO · 2026 / 2027</span>
+    <h2>ذاكر المنهج من الصفر</h2>
+    <p>ابدأ من المفهوم الأساسي، وافهم الشرح، ثم راجع الملخص وحل التدريبات. اختر المادة للوصول إلى خريطة دروسها ومحتواها الموجود بالفعل داخل المنصة.</p>
+  </div>
+  <div class="sfz-hub-intro panel">
+    <b>كل مادة في مكانها — بدون تكرار للمحتوى</b>
+    <p>هذا القسم هو المدخل الرئيسي للمذاكرة. عند اختيار مادة ستنتقل إلى خريطتها، ومنها تفتح الدرس الموسّع نفسه مع الشرح والأمثلة والأسئلة وحفظ التقدم.</p>
+  </div>
+  <div class="sfz-hub-grid">
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">📖</span><div><h3>اللغة العربية</h3><p>خريطة القراءة والأدب والبلاغة والنحو والقصة، مع شرح ثابت وتدريبات.</p></div><button type="button" class="p" data-go-tab="arabic2027">ابدأ العربي</button></article>
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">🇬🇧</span><div><h3>اللغة الإنجليزية</h3><p>12 وحدة، مع شرح قواعد ثابت وأمثلة وأسئلة تدريبية تعمل دون إنترنت.</p></div><button type="button" class="p" data-go-tab="english2027">ابدأ الإنجليزي</button></article>
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">📐</span><div><h3>الرياضيات</h3><p>خريطة الدروس والشرح والأمثلة والتطبيقات في موضوعات الرياضيات المتاحة.</p></div><button type="button" class="p" data-go-tab="math2027">ابدأ الرياضيات</button></article>
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">🧪</span><div><h3>الكيمياء</h3><p>17 درسًا؛ لكل درس ثلاثة أجزاء شرح ومثالان محلولان وثلاثة أسئلة مفسرة.</p></div><button type="button" class="p" data-go-tab="chemistry2027">ابدأ الكيمياء</button></article>
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">⚛️</span><div><h3>الفيزياء</h3><p>17 موضوعًا في 8 فصول، مع شرح من الصفر وخطوات الحل والأخطاء الشائعة.</p></div><button type="button" class="p" data-go-tab="physics2027">ابدأ الفيزياء</button></article>
+    <article class="sfz-hub-card"><span class="sfz-hub-icon">🧬</span><div><h3>الأحياء</h3><p>خريطة الفصول والدروس مع شروحات ثابتة وأمثلة وتدريبات تفاعلية.</p></div><button type="button" class="p" data-go-tab="biology2027">ابدأ الأحياء</button></article>
+  </div>
+  <p class="sfz-hub-note">ملحوظة: المحتوى المساعد لا يستبدل كتاب الوزارة؛ راجع الكتاب وأي تحديث رسمي عند المذاكرة.</p>
+</section>
 <section id="sched">
   <div class="panel">
     <form id="evForm">

@@ -336,7 +336,7 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 22, 'All 22 existing platform tabs must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 23, 'All 23 platform tabs, including the new Study From Zero hub, must remain available');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
@@ -947,6 +947,33 @@ try {
     assert.equal(await subjectMap.count(), 1, subject + ' must show its Study From Zero map');
     assert.ok(await subjectMap.locator('[data-sfz-open-subject]').count() > 0, subject + ' map must have working lesson links');
   }
+  await page.locator('[data-tab="studyFromZero"]').click();
+  const studyFromZeroHub = page.locator('#studyFromZero');
+  assert.equal(await studyFromZeroHub.isVisible(), true, 'Study From Zero must be a visible top-level section');
+  assert.equal(await studyFromZeroHub.locator('.sfz-hub-card').count(), 6, 'Study From Zero hub must expose all six subjects');
+  const chemistryHubButton = studyFromZeroHub.locator('[data-go-tab="chemistry2027"]');
+  assert.equal(await chemistryHubButton.count(), 1, 'The hub must provide direct access to Chemistry');
+  await chemistryHubButton.click();
+  assert.equal(await page.locator('#chemistry2027').isVisible(), true, 'Selecting Chemistry from the hub must open the Chemistry page');
+  const chemistryStudyMap = page.locator('#chemistry2027 [data-sfz-course-map]');
+  assert.equal(await chemistryStudyMap.count(), 1, 'Chemistry must display its Study From Zero map');
+  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 17, 'The Chemistry Study From Zero map must link all 17 existing lessons');
+  const chemistryOfflineCatalogCount = await page.evaluate(() => {
+    const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
+    return course ? course.units.flatMap(unit => unit.lessons).filter(lesson =>
+      lesson.offlineGuideId && lesson.offlinePartsCount === 3 &&
+      lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount === 3
+    ).length : 0;
+  });
+  assert.equal(chemistryOfflineCatalogCount, 17, 'Study From Zero must reuse all 17 existing expanded Chemistry lessons');
+  assert.ok(await chemistryStudyMap.getByText('3 أجزاء شرح · 2 أمثلة محلولة · 3 أسئلة مفسرة').count() >= 1, 'Chemistry lesson links must show the existing detailed content counts');
+  await chemistryStudyMap.locator('details.sfz-course-unit').first().locator(':scope > summary').click();
+  await chemistryStudyMap.locator('[data-sfz-open-subject]').first().click();
+  const linkedChemistryLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
+  assert.equal(await linkedChemistryLesson.evaluate(element => element.open), true, 'A Chemistry Study From Zero link must open the matching existing lesson');
+  assert.equal(await linkedChemistryLesson.locator('[data-static-lesson="chemistry-d-block-transition"] .sfz-static-part').count(), 3, 'The linked Chemistry lesson must reuse its three existing teaching sections');
+  assert.equal(await linkedChemistryLesson.locator('[data-static-lesson="chemistry-d-block-transition"] .sfz-static-example').count(), 2, 'The linked Chemistry lesson must reuse its two existing worked examples');
+  assert.equal(await linkedChemistryLesson.locator('[data-static-lesson="chemistry-d-block-transition"] .sfz-static-question').count(), 3, 'The linked Chemistry lesson must reuse its three existing practice questions');
   const firstArabicLink = page.locator('#arabic2027 [data-sfz-open-subject]').first();
   await page.locator('[data-tab="arabic2027"]').click();
   await page.locator('#arabic2027 [data-sfz-course-map] details.sfz-course-unit').first().locator(':scope > summary').click();

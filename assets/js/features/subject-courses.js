@@ -389,6 +389,10 @@
         unitIndex,
         lessons: unit.lessons.map((lesson, lessonIndex) => {
           const [title, explanation, takeaway, question, ...rest] = lesson;
+          const offlineLesson = STATIC_DEEP_LESSONS[id + '-' + unitIndex + '-' + lessonIndex] || null;
+          const offlineExamplesCount = offlineLesson ? offlineLesson.parts.reduce((sum, part) => {
+            return sum + (part.content.match(/class=["']sfz-static-example["']/g) || []).length;
+          }, 0) : 0;
           return {
             lessonIndex,
             key: unitIndex + '-' + lessonIndex,
@@ -398,7 +402,11 @@
             question,
             options: rest.slice(0, 4),
             answer: Number(rest[4]),
-            feedback: rest[5] || takeaway || explanation
+            feedback: rest[5] || takeaway || explanation,
+            offlineGuideId: offlineLesson ? offlineLesson.id : null,
+            offlinePartsCount: offlineLesson ? offlineLesson.parts.length : 0,
+            offlineExamplesCount,
+            offlineQuestionsCount: offlineLesson ? offlineLesson.questions.length : 0
           };
         })
       }))

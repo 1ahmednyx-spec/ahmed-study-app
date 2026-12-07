@@ -36,6 +36,7 @@
     <nav class="tabs" role="tablist" aria-label="أقسام المنصة">
       <button type="button" role="tab" aria-selected="true" data-tab="home"><span aria-hidden="true">🏠</span> الرئيسية</button>
       <button type="button" role="tab" aria-selected="false" data-tab="studyFromZero"><span aria-hidden="true">🎓</span> ذاكر المنهج من الصفر</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="allSubjects2027"><span aria-hidden="true">📚</span> جميع المواد 2027</button>
       <button type="button" role="tab" aria-selected="false" data-tab="selfTest"><span aria-hidden="true">✅</span> اختبر نفسك</button>
       <button type="button" role="tab" aria-selected="false" data-tab="performanceCenter"><span aria-hidden="true">📊</span> تحليل الأداء</button>
       <button type="button" role="tab" aria-selected="false" data-tab="sched"><span aria-hidden="true">🗓️</span> جدول المذاكرة</button>
@@ -44,13 +45,7 @@
       <button type="button" role="tab" aria-selected="false" data-tab="library"><span aria-hidden="true">📚</span> مكتبة الوزارة</button>
 <button type="button" role="tab" aria-selected="false" data-tab="ahmedGabElakher"><span aria-hidden="true">🏆</span> أحمد جاب من الآخر</button>
       <button type="button" role="tab" aria-selected="false" data-tab="teacherPlatforms"><span aria-hidden="true">👨‍🏫</span> منصات المدرسين</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="english2027"><span aria-hidden="true">🇬🇧</span> إنجليزي 2027</button>
       <button type="button" role="tab" aria-selected="false" data-tab="englishPath"><span aria-hidden="true">🌍</span> تعلم الإنجليزية</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="biology2027"><span aria-hidden="true">🧬</span> أحياء 2027</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="math2027"><span aria-hidden="true">📐</span> رياضيات 2027</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="physics2027"><span aria-hidden="true">⚛️</span> فيزياء 2027</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="chemistry2027"><span aria-hidden="true">🧪</span> كيمياء 2027</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="arabic2027"><span aria-hidden="true">📖</span> عربي 2027</button>
       <button type="button" role="tab" aria-selected="false" data-tab="chat"><span aria-hidden="true">💬</span> خبير الإنجليزي</button>
       <button type="button" role="tab" aria-selected="false" data-tab="examCenter"><span aria-hidden="true">✍️</span> مركز الاختبارات</button>
             <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
@@ -72,6 +67,7 @@
       <div class="dashboard-grid">
         <div class="hero" aria-live="polite"><small>الموعد القادم</small><div class="t" id="nextT">لا توجد مواعيد قادمة</div><div class="c" id="nextC"></div><button type="button" class="hero-action" data-go-tab="sched">إدارة جدول المذاكرة <span>←</span></button></div>
         <div class="dashboard-panel"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>وصول سريع</h2></div></div><div class="quick-links">
+          <button type="button" data-go-tab="allSubjects2027"><span aria-hidden="true">📚</span><b>جميع المواد 2027</b><small>كل المواد الست في قسم واحد مع الدروس والمراجعات</small></button>
           <button type="button" data-go-tab="studyFromZero"><span aria-hidden="true">🎓</span><b>ذاكر المنهج من الصفر</b><small>شرح تأسيسي وملخصات واختبارات المواد الست</small></button>
           <button type="button" data-go-tab="notes"><span aria-hidden="true">📝</span><b>ملخصاتي</b><small>احفظ وراجع ملخصات الدروس</small></button>
           <button type="button" data-go-tab="prac"><span aria-hidden="true">🎯</span><b>التدريب والخطة</b><small>سجّل حل الأسئلة ونظّم أسبوعك</small></button>
@@ -79,13 +75,7 @@
           <button type="button" data-go-tab="reviewCenter"><span aria-hidden="true">🔄</span><b>المراجعة الذكية</b><small>راجع كلماتك وأخطاءك والدروس المكتملة</small></button>
           <button type="button" data-go-tab="library"><span aria-hidden="true">📚</span><b>مكتبة الوزارة</b><small>كتب الصف الثالث الثانوي حسب المادة</small></button>
           <button type="button" data-go-tab="teacherPlatforms"><span aria-hidden="true">👨‍🏫</span><b>منصات المدرسين</b><small>روابط المدرسين والمنصات التعليمية في مكان واحد</small></button>
-          <button type="button" data-go-tab="english2027"><span aria-hidden="true">🇬🇧</span><b>إنجليزي 2027</b><small>تابع وحدات ومراجعة الإنجليزية</small></button>
           <button type="button" data-go-tab="englishPath"><span aria-hidden="true">🌍</span><b>تعلم الإنجليزية</b><small>مسار مستقل من الأساسيات إلى المتوسط</small></button>
-          <button type="button" data-go-tab="biology2027"><span aria-hidden="true">🧬</span><b>أحياء 2027</b><small>افتح مساحة الأحياء للكتاب والوحدات والتدريبات</small></button>
-          <button type="button" data-go-tab="math2027"><span aria-hidden="true">📐</span><b>رياضيات 2027</b><small>افتح مساحة الرياضيات للكتاب والوحدات والتدريبات</small></button>
-          <button type="button" data-go-tab="physics2027"><span aria-hidden="true">⚛️</span><b>فيزياء 2027</b><small>افتح مرجع الفيزياء والموضوعات والتدريبات</small></button>
-          <button type="button" data-go-tab="chemistry2027"><span aria-hidden="true">🧪</span><b>كيمياء 2027</b><small>افتح مساحة الكيمياء للكتاب والوحدات والتدريبات</small></button>
-          <button type="button" data-go-tab="arabic2027"><span aria-hidden="true">📖</span><b>عربي 2027</b><small>افتح مساحة اللغة العربية للكتاب والوحدات والتدريبات</small></button>
           <button type="button" data-go-tab="eng"><span aria-hidden="true">🔤</span><b>قاموس الكلمات</b><small>راجع مفرداتك ببطاقات تفاعلية</small></button>
           <button type="button" data-go-tab="chat"><span aria-hidden="true">💬</span><b>خبير الإنجليزي</b><small>تدرّب على المحادثة والتصحيح</small></button>
           <button type="button" data-go-tab="ahmedGabElakher"><span aria-hidden="true">🏆</span><b>أحمد جاب من الآخر</b><small>مذكرات المواد الست في مكان واحد</small></button>
@@ -117,6 +107,124 @@
   </div>
   <p class="sfz-hub-note">ملحوظة: المحتوى المساعد لا يستبدل كتاب الوزارة؛ راجع الكتاب وأي تحديث رسمي عند المذاكرة.</p>
 </section>
+<section id="allSubjects2027" hidden class="all-subjects-2027">
+  <div id="allSubjectsHub">
+    <div class="course-hero all-subjects-hero">
+      <span class="course-tag">AHMED STUDY PLATFORM · 2026 / 2027</span>
+      <h2>جميع المواد 2027</h2>
+      <p>كل مواد الصف الثالث الثانوي في قسم واحد. اختر المادة لعرض وحداتها ودروسها وشرحها واختباراتها.</p>
+    </div>
+    <div class="panel all-subjects-intro">
+      <b>ست مواد — مكان واحد</b>
+      <p>اختر بطاقة المادة لفتح محتواها. يمكنك الرجوع في أي وقت إلى هذه الصفحة واختيار مادة أخرى.</p>
+    </div>
+    <div class="all-subjects-grid">
+      <article class="all-subjects-card"><span>📖</span><div><h3>اللغة العربية</h3><p>24 درسًا في القراءة والأدب والبلاغة والنحو والقصة.</p></div><button type="button" class="p" data-go-tab="arabic2027">افتح المادة</button></article>
+      <article class="all-subjects-card"><span>🇬🇧</span><div><h3>اللغة الإنجليزية</h3><p>12 وحدة دراسية مع القواعد والتدريبات.</p></div><button type="button" class="p" data-go-tab="english2027">افتح المادة</button></article>
+      <article class="all-subjects-card"><span>📐</span><div><h3>الرياضيات</h3><p>21 درسًا في موضوعات الرياضيات البحتة والتطبيقية.</p></div><button type="button" class="p" data-go-tab="math2027">افتح المادة</button></article>
+      <article class="all-subjects-card"><span>🧪</span><div><h3>الكيمياء</h3><p>17 درسًا في أبواب الكيمياء الخمسة.</p></div><button type="button" class="p" data-go-tab="chemistry2027">افتح المادة</button></article>
+      <article class="all-subjects-card"><span>⚛️</span><div><h3>الفيزياء</h3><p>17 موضوعًا في 8 فصول مع الشرح والملخصات.</p></div><button type="button" class="p" data-go-tab="physics2027">افتح المادة</button></article>
+      <article class="all-subjects-card"><span>🧬</span><div><h3>الأحياء</h3><p>16 درسًا في موضوعات منهج الأحياء.</p></div><button type="button" class="p" data-go-tab="biology2027">افتح المادة</button></article>
+    </div>
+  </div>
+  <div id="allSubjectsContent">
+    <section id="arabic2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+<div data-subject-course><div class="course-hero"><h2>منهج اللغة العربية — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="اللغة العربية">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+    <section id="english2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+
+  <div class="course-hero">
+    <h2>منهج اللغة الإنجليزية — تالتة ثانوي 2027</h2>
+    <p>خريطة مذاكرة للترمين: 12 وحدة، مع متابعة القواعد والكلمات والرواية والمهارات والتدريب.</p>
+    <div class="course-links">
+      <button class="s" type="button" data-ec-open-ministry-book>افتح كتاب الوزارة من مكتبة المنصة</button>
+      <a href="https://zakermasr.com/الصف-الثالث-الثانوي/اللغة-الانجليزية/" target="_blank" rel="noopener">فهرس مساعد غير رسمي</a>
+    </div>
+    <p class="course-muted">المصدر الأساسي هو كتاب الوزارة. يفتح الزر كتاب اللغة الإنجليزية المسجل بالفعل في مكتبة الوزارة داخل المنصة.</p>
+  </div>
+  <div class="panel">
+    <div class="row"><div><b>تقدمك في الوحدات</b><div class="hint" id="ecProgressText">0 من 12 وحدة</div></div><div style="text-align:left"><b id="ecProgressPct">0%</b></div></div>
+    <div class="course-meter"><span id="ecProgressBar"></span></div>
+    <label for="ecSearch">ابحث في المنهج</label><input id="ecSearch" placeholder="اسم وحدة أو قاعدة أو فصل من الرواية…">
+    <label for="ecTerm">عرض المحتوى</label><select id="ecTerm"><option value="all">الترمين</option><option value="1">الترم الأول</option><option value="2">الترم الثاني</option></select>
+  </div>
+  <div class="course-nav" aria-label="أقسام منهج الإنجليزي">
+    <button class="active" data-course-jump="ecUnits">الوحدات</button><button data-course-jump="ecGrammar">القواعد</button><button data-course-jump="ecUnit1Grammar">Unit 1 — Grammar</button><button data-course-jump="ecVocab">الكلمات</button><button data-course-jump="ecReader">الرواية</button><button data-course-jump="ecSkills">المهارات</button><button data-course-jump="ecExam">التدريب</button>
+  </div>
+
+  <div id="ecUnits" class="course-section">
+    <h2>الوحدات والدروس</h2>
+    <p class="hint">علّم كل وحدة بعد مذاكرتها. أسماء الوحدات الـ12 موزعة على 6 وحدات لكل ترم. عناوين الوحدات ومحاور القواعد خريطة للمراجعة؛ أما عناوين الدروس التفصيلية والنصوص والكلمات فتُراجع من كتاب الوزارة.</p>
+    <div id="ecUnitList"></div>
+  </div>
+
+  <div id="ecGrammar" class="course-section">
+    <h2>شرح قواعد المنهج</h2><div id="ecGrammarList" class="course-grid"></div>
+  </div>
+
+  <div id="ecUnit1Grammar" class="course-section">
+    <div class="eu1-hero"><span class="course-tag">GRADE 12 · 2026–2027</span><h2>Unit 1 — Grammar</h2><p>مذكرة تعليمية تفاعلية لقواعد الوحدة الأولى: شرح بالعربية، أمثلة مترجمة، تدريبات، وتصحيح فوري.</p><label class="eu1-progress-label"><input type="checkbox" data-eu1-done> <span>أتممت مذاكرة هذه المذكرة</span></label><p class="course-muted" data-eu1-status></p></div>
+    <div class="panel eu1-toc"><h3>محتويات المذكرة</h3><div class="eu1-toc-grid"><a href="#eu1-topic-1">1. Present Perfect Simple</a><a href="#eu1-topic-2">2. Time Expressions</a><a href="#eu1-topic-3">3. Since vs. For</a><a href="#eu1-topic-4">4. Been to / Gone to / Been in</a><a href="#eu1-topic-5">5. Present Perfect Passive</a><a href="#eu1-topic-6">6. Present Perfect Continuous</a><a href="#eu1-topic-7">7. Simple vs. Continuous</a><a href="#eu1-topic-8">8. Stative Verbs</a><a href="#eu1-topic-9">9. Present Perfect vs. Past Simple</a><a href="#eu1-topic-10">10. Past Continuous</a><a href="#eu1-exercises">11. Practice Exercises</a><a href="#eu1-answer-key">12. Model Answer Key</a></div></div>
+    <div data-english-unit1></div>
+  </div>
+
+  <div id="ecVocab" class="course-section">
+    <h2>قاموس كلماتك للمنهج</h2>
+    <div class="panel">
+      <form id="ecWordForm">
+        <div class="row"><div><label for="ecWord">الكلمة أو التعبير</label><input id="ecWord" required dir="ltr" placeholder="e.g. care"></div><div><label for="ecMeaning">المعنى بالعربي</label><input id="ecMeaning" required placeholder="الرعاية"></div></div>
+        <label for="ecWordUnit">الوحدة</label><select id="ecWordUnit"></select>
+        <button class="p" type="submit">أضف للكلمات</button>
+      </form>
+    </div>
+    <div class="panel"><div class="row"><div><b>بطاقة المراجعة</b><div class="hint" id="ecFlashCount">ابدأ بإضافة كلماتك</div></div><button class="s" id="ecFlashNext" type="button">بطاقة تالية</button></div><div class="card" id="ecFlash" tabindex="0" role="button">أضف كلمات من الكتاب لتبدأ المراجعة</div><div class="course-actions"><button class="s" id="ecFlashShow" type="button">أظهر المعنى</button><button class="p" id="ecFlashKnown" type="button">عرفتها</button></div></div>
+    <div class="panel"><b>الكلمات المحفوظة</b><div id="ecWordList" class="hint">لا توجد كلمات بعد.</div></div>
+  </div>
+
+  <div id="ecReader" class="course-section">
+    <h2>الرواية — The Count of Monte Cristo</h2>
+    <p class="hint">فصول الرواية مقسمة في هذه الأداة إلى جزأين للمراجعة. استخدم ترتيب الفصول في كتاب الوزارة عند المذاكرة، وسجّل ملاحظاتك هنا.</p>
+    <div id="ecReaderList"></div>
+  </div>
+
+  <div id="ecSkills" class="course-section">
+    <h2>مهارات اللغة</h2>
+    <div class="course-grid">
+      <div class="course-box"><h3>Reading — القطعة</h3><p>اقرأ السؤال أولًا، حدّد الفكرة الرئيسية، استخرج التفاصيل، وانتبه للضمائر والكلمات التي تربط السبب بالنتيجة.</p><span class="course-tag">Main idea</span><span class="course-tag">Details</span><span class="course-tag">Inference</span></div>
+      <div class="course-box"><h3>Writing — الكتابة</h3><p>تدرّب على تنظيم الفقرة: مقدمة واضحة، أفكار مرتبة، روابط مناسبة، وخاتمة. راجع الأزمنة وعلامات الترقيم والإملاء.</p><span class="course-tag">Blog post</span><span class="course-tag">Paragraph</span><span class="course-tag">Review</span></div>
+      <div class="course-box"><h3>Translation — الترجمة</h3><p>افهم المعنى قبل الترجمة، حافظ على الزمن، وتجنب الترجمة الحرفية للتعبيرات الاصطلاحية. راجع ترتيب الكلمات وأدوات الربط.</p><span class="course-tag">Arabic → English</span><span class="course-tag">English → Arabic</span></div>
+      <div class="course-box"><h3>Vocabulary in context</h3><p>احفظ الكلمة داخل جملة، وتعلّم المرادف والعكس والمشتقات، ولا تعتمد على معنى واحد إذا تغيّر السياق.</p><span class="course-tag">Synonyms</span><span class="course-tag">Antonyms</span><span class="course-tag">Word forms</span></div>
+    </div>
+    <div class="panel"><h3>تدريب كتابة أو ترجمة</h3><label for="ecWritingType">نوع التدريب</label><select id="ecWritingType"><option>ترجمة من العربية إلى الإنجليزية</option><option>ترجمة من الإنجليزية إلى العربية</option><option>Writing paragraph</option><option>Blog post</option><option>تلخيص فصل من الرواية</option></select><label for="ecWritingPrompt">السؤال أو المطلوب</label><textarea id="ecWritingPrompt" placeholder="اكتب المطلوب هنا…"></textarea><label for="ecWritingAnswer">إجابتك</label><textarea id="ecWritingAnswer" placeholder="اكتب إجابتك وراجعها…"></textarea><button class="p" id="ecWritingSave" type="button">احفظ إجابتي</button><span class="hint" id="ecWritingStatus"></span><div id="ecWritingSaved"></div></div>
+  </div>
+
+  <div id="ecExam" class="course-section">
+    <h2>تدريب وامتحان إنجليزي</h2>
+    <p class="hint">تدريب ذاتي على القواعد والمفردات. لا نثبت عدد الأسئلة أو الدرجات أو زمن الامتحان هنا قبل توفر مواصفة رسمية مؤكدة خاصة بامتحان ثالثة ثانوي 2027.</p>
+    <div class="panel"><div class="row"><div><b>اختبار سريع</b><div class="hint">اختيار من متعدد — قواعد المنهج</div></div><button class="p" id="ecQuizStart" type="button">ابدأ الاختبار</button></div><div id="ecQuizBox"></div></div>
+    <div class="panel"><h3>قائمة مراجعة قبل الامتحان</h3><div id="ecExamChecklist"></div></div>
+  </div>
+  <p class="hint">ملاحظة: المحتوى المضاف هنا خريطة منظمة للمنهج وأدوات متابعة شخصية. الكتاب الرسمي هو المرجع الأساسي للكلمات والنصوص والتدريبات الكاملة، وقد تتغير أي تفاصيل بصدور تحديث من الوزارة.</p>
+</section>
+    <section id="math2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+<div data-subject-course><div class="course-hero"><h2>منهج الرياضيات — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الرياضيات">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+    <section id="chemistry2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+<div data-subject-course><div class="course-hero"><h2>منهج الكيمياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الكيمياء">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+    <section id="physics2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+
+<div id="studyFromZeroRoot"></div>
+<div data-subject-course><div class="course-hero"><h2>منهج الفيزياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><p class="course-muted">مرجع تعليمي مستقل مبني على ملف الفيزياء المرجعي المرفق، مع شرح وأمثلة وتدريبات.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div><div id="physicsReferenceRoot"></div>
+</section>
+    <section id="biology2027" hidden>
+  <button type="button" class="ahmed-back-button all-subjects-back" data-go-tab="allSubjects2027">← رجوع إلى جميع المواد 2027</button>
+<div data-subject-course><div class="course-hero"><h2>منهج الأحياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الأحياء">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+  </div>
+</section>
+
 <section id="sched">
   <div class="panel">
     <form id="evForm">
@@ -281,80 +389,7 @@
   <p class="hint">تنبيه: هذا القسم يوجّه إلى المصدر الرسمي. لا تُعرض ملفات PDF داخل الموقع ولا نوفر تحميلًا مباشرًا إلا بعد التحقق من رابط الكتاب الرسمي وإتاحة تنزيله.</p>
 </section>
 
-<section id="english2027" hidden>
-  <div class="course-hero">
-    <h2>منهج اللغة الإنجليزية — تالتة ثانوي 2027</h2>
-    <p>خريطة مذاكرة للترمين: 12 وحدة، مع متابعة القواعد والكلمات والرواية والمهارات والتدريب.</p>
-    <div class="course-links">
-      <button class="s" type="button" data-ec-open-ministry-book>افتح كتاب الوزارة من مكتبة المنصة</button>
-      <a href="https://zakermasr.com/الصف-الثالث-الثانوي/اللغة-الانجليزية/" target="_blank" rel="noopener">فهرس مساعد غير رسمي</a>
-    </div>
-    <p class="course-muted">المصدر الأساسي هو كتاب الوزارة. يفتح الزر كتاب اللغة الإنجليزية المسجل بالفعل في مكتبة الوزارة داخل المنصة.</p>
-  </div>
-  <div class="panel">
-    <div class="row"><div><b>تقدمك في الوحدات</b><div class="hint" id="ecProgressText">0 من 12 وحدة</div></div><div style="text-align:left"><b id="ecProgressPct">0%</b></div></div>
-    <div class="course-meter"><span id="ecProgressBar"></span></div>
-    <label for="ecSearch">ابحث في المنهج</label><input id="ecSearch" placeholder="اسم وحدة أو قاعدة أو فصل من الرواية…">
-    <label for="ecTerm">عرض المحتوى</label><select id="ecTerm"><option value="all">الترمين</option><option value="1">الترم الأول</option><option value="2">الترم الثاني</option></select>
-  </div>
-  <div class="course-nav" aria-label="أقسام منهج الإنجليزي">
-    <button class="active" data-course-jump="ecUnits">الوحدات</button><button data-course-jump="ecGrammar">القواعد</button><button data-course-jump="ecUnit1Grammar">Unit 1 — Grammar</button><button data-course-jump="ecVocab">الكلمات</button><button data-course-jump="ecReader">الرواية</button><button data-course-jump="ecSkills">المهارات</button><button data-course-jump="ecExam">التدريب</button>
-  </div>
 
-  <div id="ecUnits" class="course-section">
-    <h2>الوحدات والدروس</h2>
-    <p class="hint">علّم كل وحدة بعد مذاكرتها. أسماء الوحدات الـ12 موزعة على 6 وحدات لكل ترم. عناوين الوحدات ومحاور القواعد خريطة للمراجعة؛ أما عناوين الدروس التفصيلية والنصوص والكلمات فتُراجع من كتاب الوزارة.</p>
-    <div id="ecUnitList"></div>
-  </div>
-
-  <div id="ecGrammar" class="course-section">
-    <h2>شرح قواعد المنهج</h2><div id="ecGrammarList" class="course-grid"></div>
-  </div>
-
-  <div id="ecUnit1Grammar" class="course-section">
-    <div class="eu1-hero"><span class="course-tag">GRADE 12 · 2026–2027</span><h2>Unit 1 — Grammar</h2><p>مذكرة تعليمية تفاعلية لقواعد الوحدة الأولى: شرح بالعربية، أمثلة مترجمة، تدريبات، وتصحيح فوري.</p><label class="eu1-progress-label"><input type="checkbox" data-eu1-done> <span>أتممت مذاكرة هذه المذكرة</span></label><p class="course-muted" data-eu1-status></p></div>
-    <div class="panel eu1-toc"><h3>محتويات المذكرة</h3><div class="eu1-toc-grid"><a href="#eu1-topic-1">1. Present Perfect Simple</a><a href="#eu1-topic-2">2. Time Expressions</a><a href="#eu1-topic-3">3. Since vs. For</a><a href="#eu1-topic-4">4. Been to / Gone to / Been in</a><a href="#eu1-topic-5">5. Present Perfect Passive</a><a href="#eu1-topic-6">6. Present Perfect Continuous</a><a href="#eu1-topic-7">7. Simple vs. Continuous</a><a href="#eu1-topic-8">8. Stative Verbs</a><a href="#eu1-topic-9">9. Present Perfect vs. Past Simple</a><a href="#eu1-topic-10">10. Past Continuous</a><a href="#eu1-exercises">11. Practice Exercises</a><a href="#eu1-answer-key">12. Model Answer Key</a></div></div>
-    <div data-english-unit1></div>
-  </div>
-
-  <div id="ecVocab" class="course-section">
-    <h2>قاموس كلماتك للمنهج</h2>
-    <div class="panel">
-      <form id="ecWordForm">
-        <div class="row"><div><label for="ecWord">الكلمة أو التعبير</label><input id="ecWord" required dir="ltr" placeholder="e.g. care"></div><div><label for="ecMeaning">المعنى بالعربي</label><input id="ecMeaning" required placeholder="الرعاية"></div></div>
-        <label for="ecWordUnit">الوحدة</label><select id="ecWordUnit"></select>
-        <button class="p" type="submit">أضف للكلمات</button>
-      </form>
-    </div>
-    <div class="panel"><div class="row"><div><b>بطاقة المراجعة</b><div class="hint" id="ecFlashCount">ابدأ بإضافة كلماتك</div></div><button class="s" id="ecFlashNext" type="button">بطاقة تالية</button></div><div class="card" id="ecFlash" tabindex="0" role="button">أضف كلمات من الكتاب لتبدأ المراجعة</div><div class="course-actions"><button class="s" id="ecFlashShow" type="button">أظهر المعنى</button><button class="p" id="ecFlashKnown" type="button">عرفتها</button></div></div>
-    <div class="panel"><b>الكلمات المحفوظة</b><div id="ecWordList" class="hint">لا توجد كلمات بعد.</div></div>
-  </div>
-
-  <div id="ecReader" class="course-section">
-    <h2>الرواية — The Count of Monte Cristo</h2>
-    <p class="hint">فصول الرواية مقسمة في هذه الأداة إلى جزأين للمراجعة. استخدم ترتيب الفصول في كتاب الوزارة عند المذاكرة، وسجّل ملاحظاتك هنا.</p>
-    <div id="ecReaderList"></div>
-  </div>
-
-  <div id="ecSkills" class="course-section">
-    <h2>مهارات اللغة</h2>
-    <div class="course-grid">
-      <div class="course-box"><h3>Reading — القطعة</h3><p>اقرأ السؤال أولًا، حدّد الفكرة الرئيسية، استخرج التفاصيل، وانتبه للضمائر والكلمات التي تربط السبب بالنتيجة.</p><span class="course-tag">Main idea</span><span class="course-tag">Details</span><span class="course-tag">Inference</span></div>
-      <div class="course-box"><h3>Writing — الكتابة</h3><p>تدرّب على تنظيم الفقرة: مقدمة واضحة، أفكار مرتبة، روابط مناسبة، وخاتمة. راجع الأزمنة وعلامات الترقيم والإملاء.</p><span class="course-tag">Blog post</span><span class="course-tag">Paragraph</span><span class="course-tag">Review</span></div>
-      <div class="course-box"><h3>Translation — الترجمة</h3><p>افهم المعنى قبل الترجمة، حافظ على الزمن، وتجنب الترجمة الحرفية للتعبيرات الاصطلاحية. راجع ترتيب الكلمات وأدوات الربط.</p><span class="course-tag">Arabic → English</span><span class="course-tag">English → Arabic</span></div>
-      <div class="course-box"><h3>Vocabulary in context</h3><p>احفظ الكلمة داخل جملة، وتعلّم المرادف والعكس والمشتقات، ولا تعتمد على معنى واحد إذا تغيّر السياق.</p><span class="course-tag">Synonyms</span><span class="course-tag">Antonyms</span><span class="course-tag">Word forms</span></div>
-    </div>
-    <div class="panel"><h3>تدريب كتابة أو ترجمة</h3><label for="ecWritingType">نوع التدريب</label><select id="ecWritingType"><option>ترجمة من العربية إلى الإنجليزية</option><option>ترجمة من الإنجليزية إلى العربية</option><option>Writing paragraph</option><option>Blog post</option><option>تلخيص فصل من الرواية</option></select><label for="ecWritingPrompt">السؤال أو المطلوب</label><textarea id="ecWritingPrompt" placeholder="اكتب المطلوب هنا…"></textarea><label for="ecWritingAnswer">إجابتك</label><textarea id="ecWritingAnswer" placeholder="اكتب إجابتك وراجعها…"></textarea><button class="p" id="ecWritingSave" type="button">احفظ إجابتي</button><span class="hint" id="ecWritingStatus"></span><div id="ecWritingSaved"></div></div>
-  </div>
-
-  <div id="ecExam" class="course-section">
-    <h2>تدريب وامتحان إنجليزي</h2>
-    <p class="hint">تدريب ذاتي على القواعد والمفردات. لا نثبت عدد الأسئلة أو الدرجات أو زمن الامتحان هنا قبل توفر مواصفة رسمية مؤكدة خاصة بامتحان ثالثة ثانوي 2027.</p>
-    <div class="panel"><div class="row"><div><b>اختبار سريع</b><div class="hint">اختيار من متعدد — قواعد المنهج</div></div><button class="p" id="ecQuizStart" type="button">ابدأ الاختبار</button></div><div id="ecQuizBox"></div></div>
-    <div class="panel"><h3>قائمة مراجعة قبل الامتحان</h3><div id="ecExamChecklist"></div></div>
-  </div>
-  <p class="hint">ملاحظة: المحتوى المضاف هنا خريطة منظمة للمنهج وأدوات متابعة شخصية. الكتاب الرسمي هو المرجع الأساسي للكلمات والنصوص والتدريبات الكاملة، وقد تتغير أي تفاصيل بصدور تحديث من الوزارة.</p>
-</section>
 
 <section id="englishPath" hidden>
   <div class="english-path-hero"><span class="eyebrow">ENGLISH LEARNING PATH</span><h2>تعلم الإنجليزية خطوة بخطوة</h2><p>مسار تعليمي مستقل عن ملخصات منهج إنجليزي 2027. ابدأ بالأساسيات، وافهم القاعدة، ثم طبّق بنفسك في القراءة والكتابة والمحادثة.</p><div class="path-levels"><span>Beginner A1</span><span>Elementary A2</span><span>Intermediate B1</span></div></div>
@@ -362,9 +397,9 @@
   <div id="englishPathLessons"></div><p class="hint">هذا مسار تأسيسي وتطويري مستقل، وليس بديلًا عن كتاب الوزارة أو ملخصات إنجليزي 2027. أضفنا الشرح والأمثلة والتدريبات للممارسة الذاتية.</p>
 </section>
 
-<section id="arabic2027" hidden><div data-subject-course><div class="course-hero"><h2>منهج اللغة العربية — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="اللغة العربية">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
 
-<section id="chemistry2027" hidden><div data-subject-course><div class="course-hero"><h2>منهج الكيمياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الكيمياء">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+
+
 
 <section id="physicsMemo" hidden>
   <div class="panel physics-ideas-memo">
@@ -614,14 +649,11 @@
 </details></div>
 </section>
 
-<section id="physics2027" hidden>
-<div id="studyFromZeroRoot"></div>
-<div data-subject-course><div class="course-hero"><h2>منهج الفيزياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><p class="course-muted">مرجع تعليمي مستقل مبني على ملف الفيزياء المرجعي المرفق، مع شرح وأمثلة وتدريبات.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div><div id="physicsReferenceRoot"></div>
-</section>
 
-<section id="math2027" hidden><div data-subject-course><div class="course-hero"><h2>منهج الرياضيات — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الرياضيات">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
 
-<section id="biology2027" hidden><div data-subject-course><div class="course-hero"><h2>منهج الأحياء — الصف الثالث الثانوي 2027</h2><p>شرح مبسّط للدروس، أمثلة، وتدريب سريع مع حفظ التقدم على جهازك.</p><div class="course-links"><button type="button" class="s" data-open-ministry-subject="الأحياء">افتح كتاب الوزارة من مكتبة المنصة</button></div><p class="course-muted">خريطة دراسية مساعدة وفق موضوعات كتب 2026/2027. ارجع إلى كتاب الوزارة عند اختلاف ترتيب أو تفصيل أي جزئية.</p></div><div class="panel"><div class="row"><div><b>تقدمك في المادة</b><div class="hint" data-subject-count>جارٍ تحميل الدروس…</div></div><div data-subject-progress class="subject-progress"><b>0 درس</b><span>0%</span></div></div><div class="course-meter"><span data-subject-progress-bar></span></div><label>ابحث في الدروس</label><input type="search" data-subject-search placeholder="ابحث باسم الوحدة أو الدرس أو المفهوم…"></div><div data-subject-units></div></div></section>
+
+
+
 <section id="ahmedGabElakher" hidden>
   <div class="course-hero">
     <span class="course-tag">AHMED STUDY PLATFORM · 2027</span>

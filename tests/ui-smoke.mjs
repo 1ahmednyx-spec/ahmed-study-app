@@ -401,6 +401,8 @@ try {
       appliedTopics: applied ? applied.lessons.map(lesson => lesson.title) : []
     };
   });
+  assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
+    'Biology course must expose all 31 individual lessons and supplementary chapter topics');
   assert.equal(curriculumCoverageAudit.biologyUnits.length, 7,
     'Biology course must expose the seven textbook chapters as separate units');
   for (const chapter of ['الفصل الخامس: الحمض النووي DNA',
@@ -1019,7 +1021,7 @@ try {
       'chemistry-dynamic-equilibrium','chemistry-equilibrium-constant-lechatelier','chemistry-redox','chemistry-galvanic-cells',
       'chemistry-electrolysis','chemistry-organic-intro','chemistry-organic-naming-isomerism','chemistry-organic-reactions','chemistry-functional-groups'
     ]},
-    {tab:'biology2027', count:16, keys:[
+    {tab:'biology2027', count:16, positions:[0,1,2,3,4,5,6,7,11,12,13,14,15,20,21,24], keys:[
       'biology-support-plant-animal','biology-movement-organisms','biology-hormonal-coordination','biology-pituitary-gland',
       'biology-thyroid-parathyroid','biology-adrenal-pancreas-gonads','biology-asexual-sexual-reproduction','biology-human-reproduction',
       'biology-nonspecific-immunity','biology-specific-immunity','biology-active-passive-immunity','biology-dna-genetic-information',
@@ -1037,7 +1039,9 @@ try {
   for (const subject of permanentSubjectChecks) {
     await openSubject(subject.tab);
     for (let lessonIndex = 0; lessonIndex < subject.count; lessonIndex++) {
-      const lessonCard = page.locator('#' + subject.tab + ' [data-subject-units] details.subject-lesson').nth(lessonIndex);
+      const subjectLessons = page.locator('#' + subject.tab + ' [data-subject-units] details.subject-lesson');
+      const actualLessonIndex = subject.positions ? subject.positions[lessonIndex] : lessonIndex;
+      const lessonCard = subjectLessons.nth(actualLessonIndex);
       if (!(await lessonCard.evaluate(el => el.open))) {
         await lessonCard.locator(':scope > summary').click();
       }

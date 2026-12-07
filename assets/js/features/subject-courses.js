@@ -224,6 +224,10 @@
     const course = COURSES[id], root = document.querySelector('#' + id + ' [data-subject-course]');
     if (!course || !root) return;
     const query = (root.querySelector('[data-subject-search]')?.value || '').trim().toLowerCase();
+    const openLessonKeys = new Set(Array.from(root.querySelectorAll('[data-subject-units] details.subject-lesson[open]')).map(detail => {
+      const marker = detail.querySelector('[data-subject-done]');
+      return marker ? marker.dataset.subjectDone : '';
+    }).filter(Boolean));
     const done = state.subjectLessonDone[id] || {};
     const lessons = course.units.flatMap((unit, ui) => unit.lessons.map((lesson, li) => ({unit, lesson, ui, li, key: ui + '-' + li})));
     const filtered = lessons.filter(x => !query || (x.unit.name + ' ' + x.lesson.slice(0,4).join(' ')).toLowerCase().includes(query));
@@ -243,6 +247,10 @@
         return '<details class="course-unit subject-lesson"><summary><input type="checkbox" class="course-done" data-subject-done="' + key + '" ' + (done[key] ? 'checked' : '') + ' aria-label="إتمام الدرس"><span><b>' + esc(title) + '</b><br><span class="course-muted">' + (done[key] ? 'تمت المذاكرة' : 'شرح وتطبيق') + '</span></span></summary><div class="course-unit-body"><h4>الشرح المبسّط</h4><p>' + esc(explanation) + '</p><div class="course-feedback"><b>الخلاصة:</b> ' + esc(takeaway) + '</div>' + renderStaticDeepLesson(id, ui, li) + '<section class="sfz-ai-expand"><button class="s" type="button" data-sfz-ai-subject="' + id + '" data-sfz-ai-unit="' + ui + '" data-sfz-ai-lesson="' + li + '">اشرح الدرس بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="' + id + '-' + key + '" aria-live="polite"></div></section>' + (global.StudyLessonVideos ? global.StudyLessonVideos.renderSlot(id, ui, li) : '') + '<h4>اختبر فهمك</h4><p>' + esc(question) + '</p><div class="subject-options">' + options.map((option, oi) => '<label><input type="radio" name="' + id + '-' + key + '" value="' + oi + '"><span>' + esc(option) + '</span></label>').join('') + '</div><button class="s" type="button" data-subject-check="' + key + '" data-answer="' + answer + '" data-explain="' + encodeURIComponent(feedback) + '">صحّح إجابتي</button><div class="hint" data-subject-feedback="' + key + '" aria-live="polite"></div></div></details>';
       }).join('') + '</section>';
     }).join('') || '<div class="empty">لا توجد دروس مطابقة للبحث.</div>';
+    root.querySelectorAll('[data-subject-units] details.subject-lesson').forEach(detail => {
+      const marker = detail.querySelector('[data-subject-done]');
+      if (marker && openLessonKeys.has(marker.dataset.subjectDone)) detail.open = true;
+    });
     root.querySelector('[data-subject-count]').textContent = lessons.length + ' درسًا متاحًا في هذه الخريطة التعليمية.';
     const deepHolder = root.querySelector('[data-static-lesson]');
     if (deepHolder) {

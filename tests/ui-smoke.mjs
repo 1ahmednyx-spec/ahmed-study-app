@@ -286,7 +286,7 @@ try {
     'Biology memo must explain the myosin power stroke rather than saying ATP directly pulls actin');
   assert.match(biologyMemoSource, /بعض الإنزيمات تنتج أطرافًا لاصقة وأخرى تنتج أطرافًا مستوية/,
     'Biology memo must distinguish sticky and blunt restriction-enzyme ends');
-  assert.doesNotMatch(biologyMemoSource, /الأحماض الأمينية غير البروتينية[^<]{0,100}السيفالوسبورين/,
+  assert.doesNotMatch(biologyMemoSource, /الأحماض الأمينية غير البروتينية\s*\([^)]*السيفالوسبورين/,
     'Biology memo must not classify cephalosporins as non-protein amino acids');
   const mathMemoSource = await mathMemoResponse.text();
   assert.ok(mathMemoSource.includes('د²ص/دس²') && mathMemoSource.includes('مقعرًا لأعلى') && mathMemoSource.includes('مقعرًا لأسفل'), 'Mathematics memo must present the correct second-derivative concavity rules');

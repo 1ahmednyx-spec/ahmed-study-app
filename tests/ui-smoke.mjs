@@ -943,6 +943,7 @@ try {
   await page.locator('#arabic2027 [data-sfz-course-map] details.sfz-course-unit').first().locator(':scope > summary').click();
   await firstArabicLink.click();
   assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
+  await page.locator('[data-tab="english2027"]').click();
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');
   assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
   assert.equal(await englishMap.locator('.sfz-english-offline-guide').count(), 12, 'All English units must include offline grammar explanations');

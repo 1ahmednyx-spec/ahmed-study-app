@@ -59,7 +59,7 @@
   <main class="main-content">
     <div class="page-heading">
       <div><p class="eyebrow">AHMED STUDY PLATFORM <span>•</span> 2026 / 2027</p><h1>مساحة الدراسة</h1><p class="page-subtitle">كل أدواتك التعليمية ومتابعة مذاكرتك في مكان واحد.</p></div>
-      <div class="track-control"><label for="trk">الشعبة الدراسية</label><select id="trk"><option value="sci">علمي علوم</option><option value="math">علمي رياضة</option><option value="lit">أدبي</option></select></div>
+      <div class="track-control"><label for="trk">شعبتك الدراسية</label><select id="trk"><option value="sci">علمي علوم</option><option value="math">علمي رياضة</option><option value="lit">أدبي</option></select></div>
     </div>
 
     <section id="home">
@@ -67,7 +67,7 @@
       <div class="dashboard-grid">
         <div class="hero" aria-live="polite"><small>الموعد القادم</small><div class="t" id="nextT">لا توجد مواعيد قادمة</div><div class="c" id="nextC"></div><button type="button" class="hero-action" data-go-tab="sched">إدارة جدول المذاكرة <span>←</span></button></div>
         <div class="dashboard-panel"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>وصول سريع</h2></div></div><div class="quick-links">
-          <button type="button" data-go-tab="allSubjects2027"><span aria-hidden="true">📚</span><b>جميع المواد 2027</b><small>كل المواد الست في قسم واحد مع الدروس والمراجعات</small></button>
+          <button type="button" data-go-tab="allSubjects2027"><span aria-hidden="true">📚</span><b>جميع المواد 2027</b><small>المواد الأساسية حسب شعبتك، وباقي المواد متاحة أيضًا</small></button>
           <button type="button" data-go-tab="studyFromZero"><span aria-hidden="true">🎓</span><b>ذاكر المنهج من الصفر</b><small>شرح تأسيسي وملخصات واختبارات المواد الست</small></button>
           <button type="button" data-go-tab="notes"><span aria-hidden="true">📝</span><b>ملخصاتي</b><small>احفظ وراجع ملخصات الدروس</small></button>
           <button type="button" data-go-tab="prac"><span aria-hidden="true">🎯</span><b>التدريب والخطة</b><small>سجّل حل الأسئلة ونظّم أسبوعك</small></button>
@@ -118,13 +118,32 @@
       <b>ست مواد — مكان واحد</b>
       <p>اختر بطاقة المادة لفتح محتواها. يمكنك الرجوع في أي وقت إلى هذه الصفحة واختيار مادة أخرى.</p>
     </div>
-    <div class="all-subjects-grid">
-      <article class="all-subjects-card"><span>📖</span><div><h3>اللغة العربية</h3><p>24 درسًا في القراءة والأدب والبلاغة والنحو والقصة.</p></div><button type="button" class="p" data-go-tab="arabic2027">افتح المادة</button></article>
-      <article class="all-subjects-card"><span>🇬🇧</span><div><h3>اللغة الإنجليزية</h3><p>12 وحدة دراسية مع القواعد والتدريبات.</p></div><button type="button" class="p" data-go-tab="english2027">افتح المادة</button></article>
-      <article class="all-subjects-card"><span>📐</span><div><h3>الرياضيات</h3><p>21 درسًا في موضوعات الرياضيات البحتة والتطبيقية.</p></div><button type="button" class="p" data-go-tab="math2027">افتح المادة</button></article>
-      <article class="all-subjects-card"><span>🧪</span><div><h3>الكيمياء</h3><p>17 درسًا في أبواب الكيمياء الخمسة.</p></div><button type="button" class="p" data-go-tab="chemistry2027">افتح المادة</button></article>
-      <article class="all-subjects-card"><span>⚛️</span><div><h3>الفيزياء</h3><p>17 موضوعًا في 8 فصول مع الشرح والملخصات.</p></div><button type="button" class="p" data-go-tab="physics2027">افتح المادة</button></article>
-      <article class="all-subjects-card"><span>🧬</span><div><h3>الأحياء</h3><p>16 درسًا في موضوعات منهج الأحياء.</p></div><button type="button" class="p" data-go-tab="biology2027">افتح المادة</button></article>
+    <div class="track-subject-overview panel" aria-live="polite">
+      <div><span class="course-tag">YOUR STUDY TRACK</span><h3 id="trackSubjectTitle">المواد الأساسية لشعبتك</h3><p id="trackSubjectDescription">يتم ترتيب المواد تلقائيًا حسب الشعبة التي اخترتها.</p></div>
+      <strong id="trackSubjectCount" class="track-subject-count"></strong>
+    </div>
+    <section class="track-subject-group" aria-labelledby="trackCoreHeading">
+      <h3 id="trackCoreHeading">المواد الأساسية لشعبتك</h3>
+      <div id="trackCoreSubjects" class="all-subjects-grid">
+        <article class="all-subjects-card" data-track-subject="arabic" data-content-available="true"><span>📖</span><div><h3>اللغة العربية</h3><p>24 درسًا في القراءة والأدب والبلاغة والنحو والقصة.</p></div><button type="button" class="p" data-go-tab="arabic2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="english" data-content-available="true"><span>🇬🇧</span><div><h3>اللغة الإنجليزية</h3><p>12 وحدة دراسية مع القواعد والتدريبات.</p></div><button type="button" class="p" data-go-tab="english2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="math" data-content-available="true"><span>📐</span><div><h3>الرياضيات</h3><p>21 درسًا في موضوعات الرياضيات البحتة والتطبيقية.</p></div><button type="button" class="p" data-go-tab="math2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="chemistry" data-content-available="true"><span>🧪</span><div><h3>الكيمياء</h3><p>17 درسًا في أبواب الكيمياء الخمسة.</p></div><button type="button" class="p" data-go-tab="chemistry2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="physics" data-content-available="true"><span>⚛️</span><div><h3>الفيزياء</h3><p>17 موضوعًا في 8 فصول مع الشرح والملخصات.</p></div><button type="button" class="p" data-go-tab="physics2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="biology" data-content-available="true"><span>🧬</span><div><h3>الأحياء</h3><p>16 درسًا في موضوعات منهج الأحياء.</p></div><button type="button" class="p" data-go-tab="biology2027">افتح المادة</button></article>
+        <article class="all-subjects-card" data-track-subject="history" data-content-available="false"><span>🏛️</span><div><h3>التاريخ</h3><p>مادة تخصصية في الشعبة الأدبية.</p></div><span class="track-coming-soon">المحتوى قيد الإضافة</span></article>
+        <article class="all-subjects-card" data-track-subject="geography" data-content-available="false"><span>🌍</span><div><h3>الجغرافيا</h3><p>مادة تخصصية في الشعبة الأدبية.</p></div><span class="track-coming-soon">المحتوى قيد الإضافة</span></article>
+        <article class="all-subjects-card" data-track-subject="statistics" data-content-available="false"><span>📊</span><div><h3>الإحصاء</h3><p>مادة تخصصية في الشعبة الأدبية.</p></div><span class="track-coming-soon">المحتوى قيد الإضافة</span></article>
+      </div>
+    </section>
+    <section id="trackAdditionalSection" class="track-subject-group" hidden aria-labelledby="trackAdditionalHeading">
+      <h3 id="trackAdditionalHeading">مواد أخرى متاحة على المنصة</h3>
+      <p class="track-additional-note">هذه المواد تظل متاحة للمراجعة والتعلم الإضافي، حتى لو لم تكن ضمن المواد التخصصية لشعبتك.</p>
+      <div id="trackAdditionalSubjects" class="all-subjects-grid"></div>
+    </section>
+    <div class="track-general-subjects">
+      <b>مواد عامة مشتركة خارج المجموع</b>
+      <p>اللغة الأجنبية الثانية، التربية الدينية، والتربية الوطنية. راجع تعليمات مدرستك ووزارة التربية والتعليم لأي تحديث رسمي.</p>
     </div>
   </div>
   <div id="allSubjectsContent">

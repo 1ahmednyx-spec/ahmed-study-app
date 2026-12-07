@@ -85,10 +85,58 @@ const {render:renderPrac}=window.StudyPractice.init({
   setPlanText:text=>{plText=text}
 });
 
+const TRACK_SUBJECTS = {
+  sci: {
+    title: 'علمي علوم',
+    description: 'موادك التخصصية الأساسية: العربي واللغة الأجنبية الأولى والأحياء والكيمياء والفيزياء.',
+    core: ['arabic', 'english', 'biology', 'chemistry', 'physics'],
+    additional: ['math']
+  },
+  math: {
+    title: 'علمي رياضة',
+    description: 'موادك التخصصية الأساسية: العربي واللغة الأجنبية الأولى والرياضيات والكيمياء والفيزياء.',
+    core: ['arabic', 'english', 'math', 'chemistry', 'physics'],
+    additional: ['biology']
+  },
+  lit: {
+    title: 'أدبي',
+    description: 'موادك التخصصية الأساسية: العربي واللغة الأجنبية الأولى والتاريخ والجغرافيا والإحصاء.',
+    core: ['arabic', 'english', 'history', 'geography', 'statistics'],
+    additional: ['math', 'chemistry', 'physics', 'biology']
+  }
+};
+function renderTrackSubjects(){
+  const config=TRACK_SUBJECTS[S.track]||TRACK_SUBJECTS.sci;
+  const coreRoot=$('#trackCoreSubjects');
+  const additionalRoot=$('#trackAdditionalSubjects');
+  if(!coreRoot||!additionalRoot)return;
+  const additionalSection=$('#trackAdditionalSection');
+  const cards=Array.from(document.querySelectorAll('.all-subjects-card[data-track-subject]'));
+  cards.forEach(card=>{
+    const key=card.dataset.trackSubject;
+    if(config.core.includes(key)){
+      card.hidden=false;
+      coreRoot.appendChild(card);
+    }else if(config.additional.includes(key)){
+      card.hidden=false;
+      additionalRoot.appendChild(card);
+    }else{
+      card.hidden=true;
+    }
+  });
+  const available=config.core.filter(key=>cards.some(card=>card.dataset.trackSubject===key&&card.dataset.contentAvailable==='true')).length;
+  $('#trackSubjectTitle').textContent='المواد الأساسية — شعبة '+config.title;
+  $('#trackSubjectDescription').textContent=config.description;
+  $('#trackSubjectCount').textContent=available+' من '+config.core.length+' مواد أساسية لها محتوى داخل المنصة';
+  $('#trackCoreHeading').textContent='المواد الأساسية لشعبة '+config.title;
+  $('#trackAdditionalHeading').textContent='مواد أخرى متاحة على المنصة';
+  additionalSection.hidden=config.additional.length===0;
+}
+
 function fillSubj(){
   const o=SUBJ[S.track].concat('مادة أخرى').map(s=>`<option>${esc(s)}</option>`).join('');
   ['#nS','#pS','#mS','#rS','#xS'].forEach(id=>{const el=$(id),v=el.value;el.innerHTML=o;if(v)el.value=v});
-  $('#trk').value=S.track}
+  $('#trk').value=S.track;renderTrackSubjects()}
 $('#trk').onchange=e=>{S.track=e.target.value;save();fillSubj()};
 
 window.StudyEnglishCoach.init({getAI:()=>AI,errMsg,escapeHtml:esc,showAlert});

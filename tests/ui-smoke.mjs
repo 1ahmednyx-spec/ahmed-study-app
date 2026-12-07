@@ -346,7 +346,25 @@ try {
   await page.locator('[data-tab="allSubjects2027"]').click();
   const allSubjectsHub = page.locator('#allSubjectsHub');
   assert.equal(await allSubjectsHub.isVisible(), true, 'All Subjects 2027 must open as one main section');
-  assert.equal(await allSubjectsHub.locator('.all-subjects-card').count(), 6, 'The combined section must show exactly six subject cards');
+  assert.equal(await allSubjectsHub.locator('#trackCoreSubjects .all-subjects-card:visible').count(), 5, 'The Science track must show its five core subjects first');
+  assert.equal(await allSubjectsHub.locator('#trackAdditionalSubjects .all-subjects-card:visible').count(), 1, 'The Science track must keep Mathematics available as an additional subject');
+  assert.equal(await page.locator('#allSubjects2027 > #allSubjectsContent > section[id]').count(), 6, 'All six original subject pages must be grouped inside the combined section');
+  await page.locator('#trk').selectOption('math');
+  const mathTrackSubjects = await page.locator('#trackCoreSubjects .all-subjects-card:visible').evaluateAll(cards => cards.map(card => card.dataset.trackSubject).sort());
+  assert.deepEqual(mathTrackSubjects, ['arabic','chemistry','english','math','physics'].sort(), 'Mathematics track must show the correct five core subjects');
+  assert.equal(await page.locator('#trackAdditionalSubjects [data-track-subject="biology"]:visible').count(), 1, 'Biology must remain available as an additional subject for Mathematics track');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).track), 'math', 'The selected track must persist in existing local study storage');
+  await page.locator('#trk').selectOption('lit');
+  const literarySubjects = await page.locator('#trackCoreSubjects .all-subjects-card:visible').evaluateAll(cards => cards.map(card => card.dataset.trackSubject).sort());
+  assert.deepEqual(literarySubjects, ['arabic','english','geography','history','statistics'].sort(), 'Literary track must show its five correct core subject cards');
+  for (const subject of ['history','geography','statistics']) {
+    const card = page.locator('#trackCoreSubjects [data-track-subject="' + subject + '"]');
+    assert.equal(await card.locator('.track-coming-soon').count(), 1, subject + ' must be clearly marked as not yet available');
+    assert.equal(await card.locator('[data-go-tab]').count(), 0, subject + ' must not expose a non-working navigation button');
+  }
+  assert.equal(await page.locator('#trackAdditionalSubjects .all-subjects-card:visible').count(), 4, 'Existing science and mathematics materials must remain available as extras for Literary track');
+  await page.locator('#trk').selectOption('sci');
+  assert.equal(await page.locator('#trackCoreSubjects .all-subjects-card:visible').count(), 5, 'Switching back to Science must restore its core subject list');
   assert.equal(await page.locator('#allSubjects2027 > #allSubjectsContent > section[id]').count(), 6, 'All six original subject pages must be grouped inside the combined section');
   await allSubjectsHub.locator('[data-go-tab="chemistry2027"]').click();
   assert.equal(await page.locator('#allSubjects2027').isVisible(), true, 'The combined section must remain visible while a subject is open');

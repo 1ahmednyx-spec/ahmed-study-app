@@ -48,8 +48,8 @@
       if(!n.length){st.textContent='مفيش ملخصات محفوظة للمادة دي';return}
       try{downloadFile('revision-sheet.md',`# ورقة مراجعة: ${s}\n\n`+n.map(x=>`## ${x.title}\n${x.sum}`).join('\n\n'),'text/markdown;charset=utf-8');st.textContent='تم تجهيز ورقة المراجعة'}catch(e){st.textContent='مقدرتش أحفظ الملف'}};
     const BACKUP_FORMAT='ahmed-study-platform-backup',BACKUP_VERSION=2;
-    const ARRAY_KEYS=['ev','notes','words','prac','mist','courseWords','courseWriting','examHistory'];
-    const OBJECT_KEYS=['focus','courseDone','courseExamChecks','subjectLessonDone','englishPathDone','smartReview','studyPlan','smartStudySettings','smartStudyPlan'];
+    const ARRAY_KEYS=['ev','notes','words','prac','mist','courseWords','courseWriting','examHistory','selfTestHistory','questionErrors','remedialHistory'];
+    const OBJECT_KEYS=['focus','courseDone','courseExamChecks','subjectLessonDone','physicsLessonDone','studyFromZeroProgress','studyFromZeroAiCache','englishPathDone','smartReview','studyPlan','smartStudySettings','smartStudyPlan'];
     const WEEKLY_KEY='study-v1-weekly-backups',SAFETY_KEY='study-v1-before-restore';
     let pendingRestore=null;
     const clone=value=>JSON.parse(JSON.stringify(value));
@@ -62,7 +62,19 @@
       }catch(error){/* Browser storage may be full; downloadable backups remain available. */}
     }
     function showUndoAvailability(){$('#bkUndo').hidden=!localStorage.getItem(SAFETY_KEY)}
-    function backupSummary(data){return [['مواعيد',data.ev?.length],['ملخصات',data.notes?.length],['كلمات',data.words?.length],['تدريبات',data.prac?.length],['أخطاء',data.mist?.length],['اختبارات',data.examHistory?.length]].filter(x=>Number.isFinite(x[1])).map(x=>x[0]+': '+x[1]).join(' • ')}
+    function countProgressEntries(value){
+      if(!isRecord(value))return 0;
+      return Object.values(value).reduce((total,item)=>total+(isRecord(item)?Object.keys(item).length:Array.isArray(item)?item.length:1),0);
+    }
+    function backupSummary(data){
+      const progress=countProgressEntries(data.courseDone)+countProgressEntries(data.subjectLessonDone)+countProgressEntries(data.physicsLessonDone)+countProgressEntries(data.studyFromZeroProgress)+countProgressEntries(data.englishPathDone);
+      return [
+        ['مواعيد',data.ev?.length],['ملخصات',data.notes?.length],['كلمات',data.words?.length],
+        ['تدريبات',data.prac?.length],['كراسة الأخطاء',data.mist?.length],['تقدم الدروس',progress],
+        ['اختبارات مؤقتة',data.examHistory?.length],['اختبارات ذاتية',data.selfTestHistory?.length],
+        ['أسئلة للمراجعة',data.questionErrors?.length],['مراجعات علاجية',data.remedialHistory?.length]
+      ].filter(x=>Number.isFinite(x[1])).map(x=>x[0]+': '+x[1]).join(' • ');
+    }
     function normalizeBackup(parsed){
       let data;
       if(isRecord(parsed)&&parsed.format==='ahmed-study-platform-backup'){if(parsed.version!==2||!isRecord(parsed.data))throw Error('unsupported');data=parsed.data}
@@ -72,12 +84,24 @@
       for(const key of OBJECT_KEYS)if(key in data&&!isRecord(data[key]))throw Error('invalid');
       if('track' in data&&!['sci','math','lit'].includes(data.track))throw Error('invalid');
       if('goal' in data&&(!Number.isFinite(Number(data.goal))||Number(data.goal)<1))throw Error('invalid');
-      for(const key of ['theme','app','me','color'])if(key in data&&typeof data[key]!=='string')throw Error('invalid');
+      if('activeExam' in data&&data.activeExam!==null&&!isRecord(data.activeExam))throw Error('invalid');
+      if('theme' in data&&!['light','dark'].includes(data.theme))throw Error('invalid');
+      for(const key of ['app','me','color'])if(key in data&&typeof data[key]!=='string')throw Error('invalid');
+      if('app' in data&&data.app.length>100)throw Error('invalid');
+      if('me' in data&&data.me.length>100)throw Error('invalid');
       if('color' in data&&!/^#[0-9a-f]{6}$/i.test(data.color))throw Error('invalid');
       const safe={};Object.keys(data).forEach(key=>{if(!['__proto__','prototype','constructor'].includes(key))safe[key]=data[key]});return safe;
     }
     function completeState(data){
-      return Object.assign({ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},englishPathDone:{},examHistory:[],activeExam:null,smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},smartStudyPlan:{days:[],startDate:'',generatedAt:'',settingsSnapshot:null}},clone(data));
+      const defaults={
+        ev:[],notes:[],words:[],track:'sci',prac:[],goal:100,mist:[],focus:{},
+        courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},
+        physicsLessonDone:{},studyFromZeroProgress:{},studyFromZeroAiCache:{},englishPathDone:{},
+        examHistory:[],activeExam:null,selfTestHistory:[],questionErrors:[],remedialHistory:[],
+        smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},
+        smartStudyPlan:{days:[],startDate:'',generatedAt:'',settingsSnapshot:null}
+      };
+      return Object.assign(defaults,clone(data));
     }
     function refreshAfterRestore(){
       save();renderSched();renderNotes();renderWords();renderPrac();renderMist();pmShow();fillSubjects();

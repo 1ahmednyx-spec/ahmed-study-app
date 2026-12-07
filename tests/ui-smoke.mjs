@@ -448,7 +448,7 @@ try {
   
   await page.locator('[data-tab="biology2027"]').click();
   const firstSubjectLesson = page.locator('#biology2027 .subject-lesson').first();
-  await firstSubjectLesson.locator('summary').click();
+  await firstSubjectLesson.locator(':scope > summary').click();
   await firstSubjectLesson.locator('input[type="radio"]').first().check();
   await firstSubjectLesson.locator('[data-subject-check]').click();
   await firstSubjectLesson.locator('[data-subject-feedback]').waitFor({ state: 'visible' });

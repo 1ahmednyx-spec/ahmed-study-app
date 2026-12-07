@@ -41,18 +41,18 @@
     ];
     const EC_READER=['The Arrival at Marseilles','A Treacherous Plot','Betrayal and Arrest',"The Prison of Château d'If",'A Ray of Hope','The Secret of the Treasure','Escape to Freedom','The Island of Monte Cristo','A New Identity','Justice and Revenge','The Fall of the Guilty','A New Dawn'];
     const EC_QUIZ=[
-     {q:'She ____ in this hospital since 2020.',o:['works','has worked','is working','worked'],a:1,e:'since مع فترة بدأت في الماضي وما زالت مرتبطة بالحاضر؛ Present Perfect.'},
-     {q:'He said, “I am busy.” → He said that he ____ busy.',o:['is','has been','was','will be'],a:2,e:'في reported speech قد يرجع المضارع إلى الماضي: am → was.'},
+     {q:'She ____ in this hospital since 2020.',o:['has worked','works','is working','worked'],a:0,e:'since مع فترة بدأت في الماضي وما زالت مرتبطة بالحاضر؛ Present Perfect.'},
+     {q:'He said, “I am busy.” → He said that he ____ busy.',o:['is','was','has been','will be'],a:1,e:'في reported speech قد يرجع المضارع إلى الماضي: am → was.'},
      {q:'“Open your books.” The teacher told us ____ our books.',o:['open','opening','to open','opened'],a:2,e:'الأمر المنقول: told + object + to + infinitive.'},
-     {q:'You ____ be exhausted. You have worked all day.',o:['must','can’t','shouldn’t','needn’t'],a:0,e:'must للتأكد أو الاستنتاج القوي.'},
-     {q:'I had my laptop ____ yesterday.',o:['repair','repaired','repairing','to repair'],a:1,e:'صيغة causative: have + object + past participle.'},
-     {q:'She asked me where I ____.',o:['live','did live','lived','do live'],a:2,e:'في reported questions نستخدم ترتيب الجملة الخبرية.'},
+     {q:'You ____ be exhausted. You have worked all day.',o:['needn’t','can’t','shouldn’t','must'],a:3,e:'must للتأكد أو الاستنتاج القوي.'},
+     {q:'I had my laptop ____ yesterday.',o:['repaired','repair','repairing','to repair'],a:0,e:'صيغة causative: have + object + past participle.'},
+     {q:'She asked me where I ____.',o:['live','lived','did live','do live'],a:1,e:'في reported questions نستخدم ترتيب الجملة الخبرية.'},
      {q:'By the time we arrived, the film ____.',o:['starts','has started','had started','was starting'],a:2,e:'الحدث الأسبق في الماضي: Past Perfect.'},
-     {q:'The emails ____ every morning.',o:['send','are sent','sent','are sending'],a:1,e:'المضارع البسيط المبني للمجهول: am/is/are + past participle.'},
-     {q:'I enjoy ____ English stories.',o:['read','to read','reading','reads'],a:2,e:'enjoy يأتي بعده gerund (V-ing).'},
+     {q:'The emails ____ every morning.',o:['send','are sending','sent','are sent'],a:3,e:'المضارع البسيط المبني للمجهول: am/is/are + past participle.'},
+     {q:'I enjoy ____ English stories.',o:['reading','to read','read','reads'],a:0,e:'enjoy يأتي بعده gerund (V-ing).'},
      {q:'The student ____ won the prize is my friend.',o:['which','who','where','whose'],a:1,e:'who للعاقل في relative clauses.'},
      {q:'This is ____ interesting book I have read.',o:['more','most','the most','the more'],a:2,e:'صيغة التفضيل: the most + adjective.'},
-     {q:'They have finished the task, ____?',o:['haven’t they','don’t they','didn’t they','have they'],a:0,e:'الجملة مثبتة، فيأتي tag منفي وبنفس الفعل المساعد.'}
+     {q:'They have finished the task, ____?',o:['have they','don’t they','didn’t they','haven’t they'],a:3,e:'الجملة مثبتة، فيأتي tag منفي وبنفس الفعل المساعد.'}
     ];
 
     EC_QUIZ.push(

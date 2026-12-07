@@ -1186,7 +1186,7 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
 
   const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
-  assert.equal(mathLessonTotal, 21, 'The Math catalog must contain all 21 lessons');
+  assert.equal(mathLessonTotal, 28, 'The Math catalog must contain all 28 lessons after Applied Mathematics coverage was completed');
   for (let lessonIndex = 0; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonRecap = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex).locator('[data-static-lesson] .sfz-static-final-summary');
     assert.equal(await lessonRecap.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must show one final recap');

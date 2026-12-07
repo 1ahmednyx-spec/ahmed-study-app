@@ -77,8 +77,10 @@
     }
     function normalizeBackup(parsed){
       let data;
-      if(isRecord(parsed)&&parsed.format==='ahmed-study-platform-backup'){if(parsed.version!==2||!isRecord(parsed.data))throw Error('unsupported');data=parsed.data}
-      else if(isRecord(parsed))data=parsed;else throw Error('invalid');
+      if(isRecord(parsed)&&'format' in parsed){
+        if(parsed.format!==BACKUP_FORMAT||parsed.version!==BACKUP_VERSION||!isRecord(parsed.data))throw Error('unsupported');
+        data=parsed.data;
+      }else if(isRecord(parsed))data=parsed;else throw Error('invalid');
       if(Object.keys(data).some(key=>['__proto__','prototype','constructor'].includes(key)))throw Error('unsafe');
       for(const key of ARRAY_KEYS)if(key in data&&!Array.isArray(data[key]))throw Error('invalid');
       for(const key of OBJECT_KEYS)if(key in data&&!isRecord(data[key]))throw Error('invalid');
@@ -109,6 +111,8 @@
       if(typeof global.dashboardRender==='function')global.dashboardRender();
       if(typeof global.smartReviewRender==='function')global.smartReviewRender();
       if(typeof global.examCenterRender==='function')global.examCenterRender();
+      if(typeof global.selfTestRender==='function')global.selfTestRender();
+      if(typeof global.performanceCenterRender==='function')global.performanceCenterRender();
       if(typeof global.smartStudyPlanRender==='function')global.smartStudyPlanRender();
     }
     $('#bkGo').onclick=()=>{

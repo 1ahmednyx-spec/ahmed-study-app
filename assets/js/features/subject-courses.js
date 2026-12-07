@@ -233,6 +233,16 @@
   function render(id) {
     const course = COURSES[id], root = document.querySelector('#' + id + ' [data-subject-course]');
     if (!course || !root) return;
+    let progressDetails = root.querySelector('[data-study-progress-dashboard]');
+    if (!progressDetails) {
+      progressDetails = document.createElement('div');
+      progressDetails.className = 'study-progress-dashboard';
+      progressDetails.dataset.studyProgressDashboard = '';
+      progressDetails.setAttribute('aria-live', 'polite');
+      const meter = root.querySelector('.course-meter');
+      if (meter) meter.insertAdjacentElement('afterend', progressDetails);
+      else root.insertAdjacentElement('afterbegin', progressDetails);
+    }
     const query = (root.querySelector('[data-subject-search]')?.value || '').trim().toLowerCase();
     const openLessonKeys = new Set(Array.from(root.querySelectorAll('[data-subject-units] details.subject-lesson[open]')).map(detail => {
       const marker = detail.querySelector('[data-subject-done]');
@@ -243,6 +253,14 @@
     const filtered = lessons.filter(x => !query || (x.unit.name + ' ' + x.lesson.slice(0,4).join(' ')).toLowerCase().includes(query));
     const completed = lessons.filter(x => done[x.key]).length;
     const pct = lessons.length ? Math.round(completed / lessons.length * 100) : 0;
+    const nextLesson = lessons.find(x => !done[x.key]);
+    progressDetails.innerHTML = '<div class="study-progress-dashboard-counts">' +
+      '<div><b>' + completed + '</b><span>دروس مكتملة</span></div>' +
+      '<div><b>' + (lessons.length - completed) + '</b><span>دروس متبقية</span></div>' +
+      '</div>' +
+      (nextLesson ? '<div class="study-progress-next"><div><small>الخطوة التالية</small><b>' + esc(nextLesson.lesson[0]) + '</b><span>' + esc(nextLesson.unit.name) + '</span></div>' +
+        '<button class="s" type="button" data-subject-next="' + nextLesson.key + '" data-subject-id="' + id + '">ابدأ الدرس التالي</button></div>' :
+        '<div class="study-progress-next is-complete"><div><small>الخطوة التالية</small><b>أحسنت! أنهيت كل دروس المادة.</b><span>يمكنك الآن مراجعة الملخصات أو حل اختبار شامل.</span></div></div>');
     if (!root.querySelector('[data-subject-video-admin]')) root.insertAdjacentHTML('afterbegin', '<div data-subject-video-admin></div>');
     const adminBar = root.querySelector('[data-subject-video-admin]');
     if (adminBar && global.StudyLessonVideos) adminBar.innerHTML = global.StudyLessonVideos.adminBar();
@@ -254,7 +272,7 @@
       return '<section class="subject-unit"><h3>' + esc(unit.name) + '</h3>' + items.map(({lesson, key, li}) => {
         const [title, explanation, takeaway, question, ...rest] = lesson;
         const options = rest.slice(0,4), answer = rest[4], feedback = rest[5];
-        return '<details class="course-unit subject-lesson"><summary><input type="checkbox" class="course-done" data-subject-done="' + key + '" ' + (done[key] ? 'checked' : '') + ' aria-label="إتمام الدرس"><span><b>' + esc(title) + '</b><br><span class="course-muted">' + (done[key] ? 'تمت المذاكرة' : 'شرح وتطبيق') + '</span></span></summary><div class="course-unit-body"><h4>الشرح المبسّط</h4><p>' + esc(explanation) + '</p><div class="course-feedback"><b>الخلاصة:</b> ' + esc(takeaway) + '</div>' + renderStaticDeepLesson(id, ui, li) + '<section class="sfz-ai-expand"><button class="s" type="button" data-sfz-ai-subject="' + id + '" data-sfz-ai-unit="' + ui + '" data-sfz-ai-lesson="' + li + '">اشرح الدرس بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="' + id + '-' + key + '" aria-live="polite"></div></section>' + (global.StudyLessonVideos ? global.StudyLessonVideos.renderSlot(id, ui, li) : '') + '<h4>اختبر فهمك</h4><p>' + esc(question) + '</p><div class="subject-options">' + options.map((option, oi) => '<label><input type="radio" name="' + id + '-' + key + '" value="' + oi + '"><span>' + esc(option) + '</span></label>').join('') + '</div><button class="s" type="button" data-subject-check="' + key + '" data-answer="' + answer + '" data-explain="' + encodeURIComponent(feedback) + '">صحّح إجابتي</button><div class="hint" data-subject-feedback="' + key + '" aria-live="polite"></div></div></details>';
+        return '<details class="course-unit subject-lesson" data-subject-lesson="' + key + '"><summary><input type="checkbox" class="course-done" data-subject-done="' + key + '" ' + (done[key] ? 'checked' : '') + ' aria-label="إتمام الدرس"><span><b>' + esc(title) + '</b><br><span class="course-muted">' + (done[key] ? 'تمت المذاكرة' : 'شرح وتطبيق') + '</span></span></summary><div class="course-unit-body"><h4>الشرح المبسّط</h4><p>' + esc(explanation) + '</p><div class="course-feedback"><b>الخلاصة:</b> ' + esc(takeaway) + '</div>' + renderStaticDeepLesson(id, ui, li) + '<section class="sfz-ai-expand"><button class="s" type="button" data-sfz-ai-subject="' + id + '" data-sfz-ai-unit="' + ui + '" data-sfz-ai-lesson="' + li + '">اشرح الدرس بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="' + id + '-' + key + '" aria-live="polite"></div></section>' + (global.StudyLessonVideos ? global.StudyLessonVideos.renderSlot(id, ui, li) : '') + '<h4>اختبر فهمك</h4><p>' + esc(question) + '</p><div class="subject-options">' + options.map((option, oi) => '<label><input type="radio" name="' + id + '-' + key + '" value="' + oi + '"><span>' + esc(option) + '</span></label>').join('') + '</div><button class="s" type="button" data-subject-check="' + key + '" data-answer="' + answer + '" data-explain="' + encodeURIComponent(feedback) + '">صحّح إجابتي</button><div class="hint" data-subject-feedback="' + key + '" aria-live="polite"></div></div></details>';
       }).join('') + '</section>';
     }).join('') || '<div class="empty">لا توجد دروس مطابقة للبحث.</div>';
     root.querySelectorAll('[data-subject-units] details.subject-lesson').forEach(detail => {
@@ -303,6 +321,24 @@
       state.subjectLessonDone[id] = state.subjectLessonDone[id] || {};
       state.subjectLessonDone[id][input.dataset.subjectDone] = input.checked;
       save(); render(id);
+    });
+    document.addEventListener('click', event => {
+      const nextButton = event.target.closest('[data-subject-next]');
+      if (!nextButton) return;
+      const id = nextButton.dataset.subjectId;
+      const key = nextButton.dataset.subjectNext;
+      if (!COURSES[id]) return;
+      const courseRoot = document.querySelector('#' + id + ' [data-subject-course]');
+      if (!courseRoot) return;
+      const search = courseRoot.querySelector('[data-subject-search]');
+      if (search) search.value = '';
+      render(id);
+      const target = Array.from(courseRoot.querySelectorAll('[data-subject-units] details[data-subject-lesson]'))
+        .find(detail => detail.dataset.subjectLesson === key);
+      if (target) {
+        target.open = true;
+        target.scrollIntoView({behavior:'smooth', block:'center'});
+      }
     });
     document.addEventListener('click', event => {
       const deepButton = event.target.closest('[data-static-deep-check]');

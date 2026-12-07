@@ -858,15 +858,34 @@ try {
 
   // English 2027 course tools should render, save vocabulary locally, and start a quiz.
   const permanentSubjectChecks = [
-    {tab:'chemistry2027', count:4, keys:['chemistry-d-block-transition','chemistry-first-row-electron-config','chemistry-transition-properties','chemistry-transition-uses']},
-    {tab:'biology2027', count:2, keys:['biology-support-plant-animal','biology-movement-organisms']},
-    {tab:'arabic2027', count:5, keys:['arabic-reading-change','arabic-reading-biruni','arabic-reading-jerusalem','arabic-reading-knowledge-islam','arabic-reading-human-values']}
+    {tab:'chemistry2027', count:17, keys:[
+      'chemistry-d-block-transition','chemistry-first-row-electron-config','chemistry-transition-properties','chemistry-transition-uses',
+      'chemistry-qualitative-analysis','chemistry-quantitative-analysis','chemistry-titration-calculations','chemistry-reaction-rate',
+      'chemistry-dynamic-equilibrium','chemistry-equilibrium-constant-lechatelier','chemistry-redox','chemistry-galvanic-cells',
+      'chemistry-electrolysis','chemistry-organic-intro','chemistry-organic-naming-isomerism','chemistry-organic-reactions','chemistry-functional-groups'
+    ]},
+    {tab:'biology2027', count:16, keys:[
+      'biology-support-plant-animal','biology-movement-organisms','biology-hormonal-coordination','biology-pituitary-gland',
+      'biology-thyroid-parathyroid','biology-adrenal-pancreas-gonads','biology-asexual-sexual-reproduction','biology-human-reproduction',
+      'biology-nonspecific-immunity','biology-specific-immunity','biology-active-passive-immunity','biology-dna-genetic-information',
+      'biology-dna-replication','biology-rna-types','biology-transcription-translation','biology-life-earth-sciences'
+    ]},
+    {tab:'arabic2027', count:24, keys:[
+      'arabic-reading-change','arabic-reading-biruni','arabic-reading-jerusalem','arabic-reading-knowledge-islam','arabic-reading-human-values',
+      'arabic-literature-revival','arabic-literature-nostalgia','arabic-literature-apollo','arabic-literature-almasa',
+      'arabic-literature-diwan','arabic-literature-elegy','arabic-literature-apollo-patriot','arabic-literature-diaspora',
+      'arabic-literature-realism','arabic-literature-solidarity','arabic-literature-short-story','arabic-rhetorical-experience',
+      'arabic-rhetorical-unity','arabic-grammar-spelling','arabic-grammar-morphology','arabic-grammar-abrogatives',
+      'arabic-grammar-noun-parsing','arabic-days-autobiography','arabic-days-assigned-chapters'
+    ]}
   ];
   for (const subject of permanentSubjectChecks) {
     await page.locator('[data-tab="' + subject.tab + '"]').click();
     for (let lessonIndex = 0; lessonIndex < subject.count; lessonIndex++) {
       const lessonCard = page.locator('#' + subject.tab + ' [data-subject-units] details.subject-lesson').nth(lessonIndex);
-      await lessonCard.locator(':scope > summary').click();
+      if (!(await lessonCard.evaluate(el => el.open))) {
+        await lessonCard.locator(':scope > summary').click();
+      }
       const staticLesson = lessonCard.locator('[data-static-lesson="' + subject.keys[lessonIndex] + '"]');
       assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
       assert.equal(await staticLesson.locator('.sfz-static-part').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three teaching sections');

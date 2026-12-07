@@ -366,9 +366,11 @@ try {
   const progressStats = await page.evaluate(() => ({biology:window.StudySubjectCourses.getProgressStats({subjectLessonDone:{biology2027:{'0-0':true}}}).find(item=>item.id==='biology2027'),english:window.StudyEnglishPath.getProgressStats({englishPathDone:{0:true}})}));
   assert.equal(progressStats.biology.completed, 1, 'Subject dashboard stats must count completed lessons from saved state');
   assert.equal(progressStats.english.completed, 1, 'English dashboard stats must count completed lessons from saved state');
-  for (const subject of ['arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027']) {
-    assert.equal(await page.locator(`.tabs [role="tab"][data-tab="${subject}"]`).count(), 1, `${subject} must have one navigation tab`);
-    assert.equal(await page.locator(`#${subject}`).count(), 1, `${subject} must have one content section`);
+  assert.equal(await page.locator('.tabs [role="tab"][data-tab="allSubjects2027"]').count(), 1, 'The six subjects must share one primary navigation tab');
+  for (const subject of ['arabic2027', 'english2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027']) {
+    const subjectPage = page.locator('#allSubjects2027 #' + subject);
+    assert.equal(await subjectPage.count(), 1, subject + ' must keep one original content section inside the combined section');
+    assert.equal(await subjectPage.locator('.all-subjects-back').count(), 1, subject + ' must provide a return action to the subject chooser');
   }
 
   // Past exam archive renders verified Ministry resources and filters them accurately.

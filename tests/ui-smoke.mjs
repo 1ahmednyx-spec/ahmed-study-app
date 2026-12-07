@@ -22,6 +22,12 @@ async function reenterAfterReload() {
   await page.locator('#enterPlatform').click();
   await page.locator('#welcomeScreen').waitFor({ state: 'hidden' });
 }
+
+async function openSubject(subjectId) {
+  await page.locator('[data-tab="allSubjects2027"]').click();
+  const subjectButton = page.locator('#allSubjectsHub [data-go-tab="' + subjectId + '"]');
+  await subjectButton.click();
+}
 page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
@@ -336,7 +342,19 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 23, 'All 23 platform tabs, including the new Study From Zero hub, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 18, 'All 18 primary tabs, including the combined 2027 subjects section, must remain available');
+  await page.locator('[data-tab="allSubjects2027"]').click();
+  const allSubjectsHub = page.locator('#allSubjectsHub');
+  assert.equal(await allSubjectsHub.isVisible(), true, 'All Subjects 2027 must open as one main section');
+  assert.equal(await allSubjectsHub.locator('.all-subjects-card').count(), 6, 'The combined section must show exactly six subject cards');
+  assert.equal(await page.locator('#allSubjects2027 > #allSubjectsContent > section[id]').count(), 6, 'All six original subject pages must be grouped inside the combined section');
+  await allSubjectsHub.locator('[data-go-tab="chemistry2027"]').click();
+  assert.equal(await page.locator('#allSubjects2027').isVisible(), true, 'The combined section must remain visible while a subject is open');
+  assert.equal(await allSubjectsHub.isVisible(), false, 'The subject chooser must hide while an individual subject is open');
+  assert.equal(await page.locator('#chemistry2027').isVisible(), true, 'A selected subject must be shown inside the combined section');
+  await page.locator('#chemistry2027 .all-subjects-back').click();
+  assert.equal(await allSubjectsHub.isVisible(), true, 'The subject back action must return to the six-subject chooser');
+  assert.equal(await page.locator('#chemistry2027').isVisible(), false, 'The subject page must hide when returning to the chooser');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
@@ -417,7 +435,7 @@ try {
     assert.ok(await page.locator('#' + subject + ' [data-subject-progress]').textContent().then(value => value.includes('0%')), subject + ' must show initial progress');
   }
   // Independent Physics 2027 reference: lesson count, search, feedback, progress persistence, and chapter grading.
-  await page.locator('[data-tab="physics2027"]').click();
+  await openSubject('physics2027');
   await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
   assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 17, 'All 17 Physics topics must offer expanded AI explanations');
@@ -446,7 +464,7 @@ try {
   await physicsChapterTest.locator('[data-physics-unit-submit="0"]').click();
   assert.match(await physicsChapterTest.locator('[data-physics-unit-result]').innerText(), /النتيجة: 5 \/ 5/, 'Physics chapter test must calculate the full score');
   
-  await page.locator('[data-tab="biology2027"]').click();
+  await openSubject('biology2027');
   const firstSubjectLesson = page.locator('#biology2027 .subject-lesson').first();
   await firstSubjectLesson.locator(':scope > summary').click();
   await firstSubjectLesson.locator('input[name="biology2027-0-0"]').first().check();
@@ -895,7 +913,7 @@ try {
       assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize all three teaching sections');
     }
   }
-  await page.locator('[data-tab="chemistry2027"]').click();
+  await openSubject('chemistry2027');
   const chemistryFirstCard = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
   if (!(await chemistryFirstCard.evaluate(el => el.open))) {
     await chemistryFirstCard.locator(':scope > summary').click();
@@ -907,7 +925,7 @@ try {
   const chemistryProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1') || '{}').studyFromZeroProgress['chemistry-d-block-transition']);
   assert.equal(chemistryProgress.practice[0], true, 'Chemistry static lesson progress must persist locally');
 
-  await page.locator('[data-tab="english2027"]').click();
+  await openSubject('english2027');
   await page.locator('#ecProgressText').getByText('0 من 12 وحدة').waitFor({ state: 'visible' });
   await page.locator('#ecUnit1Grammar [data-eu1-db-status][data-status="connected"]').waitFor({state:'visible'});
   assert.equal(await page.locator('#ecUnit1Grammar .eu1-topic-list .eu1-topic').count(), 10, 'Unit 1 topics must load from the published database');
@@ -926,8 +944,8 @@ try {
   await internalEnglishLibrary.first().click();
   await page.locator('#ministrySubjectDetail h2').getByText('اللغة الأجنبية الأولى').waitFor({ state: 'visible' });
   await page.locator('#ministrySubjectDetail').getByText('كتاب اللغة الإنجليزية — الفصل الدراسي الأول').waitFor({ state: 'visible' });
-  await page.locator('[data-tab="english2027"]').click();
-  await page.locator('[data-tab="physics2027"]').click();
+  await openSubject('english2027');
+  await openSubject('physics2027');
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   const studyFromZero = page.locator('#studyFromZeroRoot');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
@@ -978,11 +996,11 @@ try {
   assert.equal(await linkedChemistryLesson.locator('[data-static-lesson="chemistry-d-block-transition"] .sfz-static-example').count(), 2, 'The linked Chemistry lesson must reuse its two existing worked examples');
   assert.equal(await linkedChemistryLesson.locator('[data-static-lesson="chemistry-d-block-transition"] .sfz-static-question').count(), 3, 'The linked Chemistry lesson must reuse its three existing practice questions');
   const firstArabicLink = page.locator('#arabic2027 [data-sfz-open-subject]').first();
-  await page.locator('[data-tab="arabic2027"]').click();
+  await openSubject('arabic2027');
   await page.locator('#arabic2027 [data-sfz-course-map] details.sfz-course-unit').first().locator(':scope > summary').click();
   await firstArabicLink.click();
   assert.equal(await page.locator('#arabic2027 [data-subject-units] details.subject-lesson').first().evaluate(el => el.open), true, 'Arabic map must open the corresponding existing lesson');
-  await page.locator('[data-tab="english2027"]').click();
+  await openSubject('english2027');
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');
   assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
   assert.equal(await englishMap.locator('.sfz-english-offline-guide').count(), 12, 'All English units must include offline grammar explanations');
@@ -1013,7 +1031,7 @@ try {
     contentType: 'application/json',
     body: JSON.stringify({text: JSON.stringify(mockAiLesson)})
   }));
-  await page.locator('[data-tab="arabic2027"]').click();
+  await openSubject('arabic2027');
   const arabicAiButton = page.locator('#arabic2027 [data-sfz-ai-subject]').first();
   await arabicAiButton.click();
   const arabicAiPanel = page.locator('#arabic2027 [data-sfz-ai-panel]').first();
@@ -1026,7 +1044,7 @@ try {
   assert.ok(aiSaved.includes('arabic2027-0-0'), 'Expanded AI lesson content must be saved in local progress');
   await page.unroute('**/api/chat');
 
-  await page.locator('[data-tab="math2027"]').click();
+  await openSubject('math2027');
   const mathFirstLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').first();
   await mathFirstLesson.locator(':scope > summary').click();
   const staticMathLesson = mathFirstLesson.locator('[data-static-lesson="math-binomial-positive"]');
@@ -1181,7 +1199,7 @@ try {
   assert.equal(mathProgress.sections.foundation, true, 'Static lesson section completion must be saved locally');
   assert.equal(mathProgress.practice[0], true, 'Correct static practice answers must be saved locally');
 
-  await page.locator('[data-tab="english2027"]').click();
+  await openSubject('english2027');
   await englishMap.locator('[data-sfz-open-english-unit="1"]').click();
   assert.equal(await page.locator('#ecUnitList > details.course-unit').first().evaluate(el => el.open), true, 'English map must open the matching existing unit');
   await page.route('**/api/chat', async route => route.fulfill({
@@ -1192,7 +1210,7 @@ try {
   await englishMap.locator('[data-sfz-ai-english="1"]').click();
   await englishMap.locator('[data-sfz-ai-panel="english-unit-1"] .sfz-ai-generated').waitFor({state:'visible'});
   await page.unroute('**/api/chat');
-  await page.locator('[data-tab="physics2027"]').click();
+  await openSubject('physics2027');
   const firstPhysicsAiLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
   await firstPhysicsAiLesson.locator(':scope > summary').click();
   await firstPhysicsAiLesson.evaluate(element => { element.open = true; });
@@ -1242,7 +1260,7 @@ try {
     await page.locator('#ministrySubjectDetail h2').getByText(item.name).waitFor({state:'visible'});
     await page.locator('#ministrySubjectDetail').getByText(item.title).waitFor({state:'visible'});
     if (item.tab === 'arabic2027') {
-      await page.locator('[data-tab="arabic2027"]').click();
+      await openSubject('arabic2027');
       const arabicReview = page.locator('#arabicReferenceReview');
       await arabicReview.locator('.course-hero h2').getByText('مراجعة اللغة العربية — منهج مصر 2027').waitFor({state:'visible'});
       assert.equal(await arabicReview.locator('details.course-unit').count(), 5, 'Arabic reference review must contain its five sections');
@@ -1253,7 +1271,7 @@ try {
       await arabicReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
     if (item.tab === 'biology2027') {
-      await page.locator('[data-tab="biology2027"]').click();
+      await openSubject('biology2027');
       const biologyReview = page.locator('#biologyReferenceReview');
       await biologyReview.locator('.course-hero h2').getByText('مراجعة الأحياء — منهج مصر 2027').waitFor({state:'visible'});
       assert.equal(await biologyReview.locator('details.course-unit').count(), 5, 'Biology reference review must contain its five sections');
@@ -1264,7 +1282,7 @@ try {
       await biologyReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
     if (item.tab === 'chemistry2027') {
-      await page.locator('[data-tab="chemistry2027"]').click();
+      await openSubject('chemistry2027');
       const chemistryReview = page.locator('#chemistryReferenceReview');
       assert.equal(await chemistryReview.locator('details.course-unit').count(), 5, 'Chemistry reference review must contain all five chapters');
       await chemistryReview.locator('[data-review-done="0"]').check();
@@ -1278,7 +1296,7 @@ try {
       assert.equal(await page.locator('#trk').inputValue(), 'math', 'Mathematics course must switch the library to the Math track');
     }
     if (item.tab === 'math2027') {
-      await page.locator('[data-tab="math2027"]').click();
+      await openSubject('math2027');
       const mathReview = page.locator('#mathReferenceReview');
       await mathReview.locator('.course-hero h2').getByText('مراجعة الرياضيات — منهج مصر 2027').waitFor({state:'visible'});
       assert.equal(await mathReview.locator('details.course-unit').count(), 3, 'Mathematics reference review must contain its three sections');
@@ -1289,7 +1307,7 @@ try {
       await mathReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
     }
   }
-  await page.locator('[data-tab="english2027"]').click();
+  await openSubject('english2027');
   const englishReview = page.locator('#englishReferenceReview');
   assert.equal(await englishReview.locator('details.course-unit').count(), 3, 'English reference review must contain its three review areas');
   await englishReview.locator('input[name="eng-q0"][value="1"]').check();

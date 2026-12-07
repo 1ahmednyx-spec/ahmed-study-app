@@ -1006,3 +1006,19 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .physics-foundation-guide li{margin:5px 0;font-size:13px;line-height:1.85}
 .sfz-curriculum-mode{display:block;margin:7px 0;color:var(--muted);font-size:11px;line-height:1.7}
 @media(max-width:560px){.physics-foundation-guide{padding:12px;margin:12px 0}.physics-foundation-guide h3{font-size:16px}.physics-foundation-guide li{font-size:12px}}
+
+/* Visible Study From Zero hub */
+.sfz-hub-hero{margin-bottom:12px}
+.sfz-hub-hero h2{margin:5px 0 8px}
+.sfz-hub-hero p{max-width:760px;line-height:1.9}
+.sfz-hub-intro{margin:12px 0}
+.sfz-hub-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.85}
+.sfz-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.sfz-hub-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 4px 14px rgba(15,35,50,.05)}
+.sfz-hub-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--bg);font-size:23px}
+.sfz-hub-card>div{flex:1;min-width:0}
+.sfz-hub-card h3{margin:0 0 5px;font-size:15px}
+.sfz-hub-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.sfz-hub-card button{flex:0 0 auto;align-self:center;white-space:nowrap}
+.sfz-hub-note{color:var(--muted);font-size:11px;line-height:1.8}
+@media(max-width:620px){.sfz-hub-grid{grid-template-columns:1fr}.sfz-hub-card{padding:12px}.sfz-hub-card button{font-size:11px;padding:8px 10px}}

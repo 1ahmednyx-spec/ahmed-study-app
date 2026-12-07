@@ -900,7 +900,7 @@ try {
     ]}
   ];
   for (const subject of permanentSubjectChecks) {
-    await page.locator('[data-tab="' + subject.tab + '"]').click();
+    await openSubject(subject.tab);
     for (let lessonIndex = 0; lessonIndex < subject.count; lessonIndex++) {
       const lessonCard = page.locator('#' + subject.tab + ' [data-subject-units] details.subject-lesson').nth(lessonIndex);
       if (!(await lessonCard.evaluate(el => el.open))) {

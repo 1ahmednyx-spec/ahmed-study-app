@@ -68,6 +68,14 @@
             <h3>إمتى أستخدم القانون؟</h3><p>${esc(lesson.use)}</p>
             <h3>مثال محلول خطوة بخطوة</h3><p><b>السؤال:</b> ${esc(lesson.example)}</p><ol>${lesson.steps.map(step=>'<li>'+esc(step)+'</li>').join('')}</ol>
             <h3>أفكار مهمة في المسائل</h3><ul>${lesson.ideas.map(idea=>'<li>'+esc(idea)+'</li>').join('')}</ul>
+            <section class="sfz-ai-expand"><button type="button" class="s" data-sfz-ai-physics="${lesson.index}">اشرح الموضوع بالكامل من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="physics-${lesson.index}" aria-live="polite"></div></section>
+            <details class="physics-summary-details"><summary>الملخص النهائي للدرس — مراجعة سريعة</summary><div class="course-unit-body physics-summary-body">
+              <p><b>الفكرة الأساسية:</b> ${esc(lesson.idea)}</p>
+              <p><b>مفتاح اختيار القانون:</b> ${esc(lesson.use)}</p>
+              <p><b>العلاقات التي يجب مراجعتها:</b></p><ul class="physics-laws">${lesson.laws.map(law=>'<li><code>'+esc(law)+'</code></li>').join('')}</ul>
+              <div class="course-feedback"><b>قاعدة الحل:</b> حدّد المطلوب والمعطيات أولًا، ووحّد الوحدات، ثم اختر العلاقة من معنى الكميات، وأعد ترتيبها قبل التعويض، واكتب وحدة الناتج.</div>
+              <p><b>تذكير قبل الامتحان:</b> ${esc(lesson.ideas[lesson.ideas.length-1] || lesson.use)}</p>
+            </div></details>
             <div class="course-question"><b>اختبر فهمك</b><p>${esc(lesson.quiz.q)}</p>
               <div class="physics-options">${lesson.quiz.o.map((option,i)=>'<label><input type="radio" name="physics-q-'+lesson.index+'" value="'+i+'"><span>'+esc(option)+'</span></label>').join('')}</div>
               <button class="p" type="button" data-physics-check="${lesson.index}">صحّح إجابتي</button><p class="hint" data-physics-feedback="${lesson.index}" aria-live="polite"></p>
@@ -138,5 +146,45 @@
     } catch (_) {}
     render();
   }
-  window.StudyPhysicsReference = Object.freeze({ init });
+  function getLessons() {
+    return lessons.map((lesson, index) => ({
+      index,
+      unit: lesson.unit,
+      chapter: lesson.chapter,
+      title: lesson.title,
+      idea: lesson.idea,
+      laws: lesson.laws.slice(),
+      symbols: lesson.symbols,
+      use: lesson.use,
+      example: lesson.example,
+      steps: lesson.steps.slice(),
+      ideas: lesson.ideas.slice(),
+      quiz: {
+        q: lesson.quiz.q,
+        o: lesson.quiz.o.slice(),
+        a: lesson.quiz.a,
+        why: lesson.quiz.why
+      }
+    }));
+  }
+  function getChapterTests() {
+    const groups = [];
+    lessons.forEach((lesson, index) => {
+      let group = groups.find(item => item.chapter === lesson.chapter);
+      if (!group) {
+        group = { chapter: lesson.chapter, firstIndex: index, questions: [] };
+        groups.push(group);
+      }
+      group.questions.push({
+        index,
+        title: lesson.title,
+        question: lesson.quiz.q,
+        options: lesson.quiz.o.slice(),
+        answer: lesson.quiz.a,
+        explanation: lesson.quiz.why
+      });
+    });
+    return groups;
+  }
+  window.StudyPhysicsReference = Object.freeze({ init, getLessons, getChapterTests });
 })();

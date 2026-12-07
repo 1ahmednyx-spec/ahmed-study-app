@@ -1,5 +1,6 @@
 (function(global){
   let englishExamBank=[];
+  let englishUnitCatalog=[];
   function init({state,save,escapeHtml:esc,showAlert}) {
     const $=s=>document.querySelector(s);
     const S=state;
@@ -17,6 +18,10 @@
      {n:11,t:2,name:'Literature',ar:'الأدب',grammar:'Comparative / Superlative Adjectives',lessons:['Vocabulary and reading','Comparatives','Superlatives','Writing practice']},
      {n:12,t:2,name:'University Life',ar:'الحياة الجامعية',grammar:'Tag Questions',lessons:['Vocabulary and reading','Positive and negative tags','Special cases','Writing practice']}
     ];
+    englishUnitCatalog = EC_UNITS.map(unit => ({
+      n: unit.n, t: unit.t, name: unit.name, ar: unit.ar,
+      grammar: unit.grammar, lessons: unit.lessons.slice()
+    }));
     const EC_GRAMMAR=[
      ['Present Perfect Simple','have / has + past participle','نتيجة حالية أو خبرة أو فعل له صلة بالحاضر.','She has finished her work.'],
      ['Present Perfect Continuous','have / has + been + V-ing','التركيز على مدة الفعل أو استمراره حتى الآن.','They have been studying for two hours.'],
@@ -107,5 +112,11 @@
   function getExamQuestions(){
     return englishExamBank.map((q,index)=>({id:'english2027-'+index,subjectId:'english2027',subject:'الإنجليزية 2027',unit:'منهج اللغة الإنجليزية 2026/2027',lesson:'تدريب القواعد',question:q.q,options:q.o.slice(),answer:Number(q.a),explanation:q.e}));
   }
-  global.StudyEnglishCourse={init,getExamQuestions};
+  function getUnitCatalog() {
+    return englishUnitCatalog.map(unit => ({
+      n: unit.n, t: unit.t, name: unit.name, ar: unit.ar,
+      grammar: unit.grammar, lessons: unit.lessons.slice()
+    }));
+  }
+  global.StudyEnglishCourse={init,getExamQuestions,getUnitCatalog};
 })(window);

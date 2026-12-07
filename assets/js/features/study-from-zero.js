@@ -549,13 +549,16 @@
       const completed = Object.values(progress).filter(Boolean).length;
       const percent = total ? Math.round(completed / total * 100) : 0;
       map.innerHTML =
-        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · 2027</span><h3>' + esc(course.title) + ' — خريطة المذاكرة</h3><p>اختر الوحدة ثم افتح الدرس. الشرح والخلاصة والتدريب موجودة داخل الدرس نفسه.</p></div><span class="sfz-course-icon">' + esc(course.icon || '📘') + '</span></div>' +
+        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · 2027</span><h3>ذاكر المنهج من الصفر — ' + esc(course.title) + '</h3><p>اختر الوحدة ثم افتح الدرس الموسّع الموجود بالفعل في موسوعة المادة، دون إنشاء نسخة مكررة.</p></div><span class="sfz-course-icon">' + esc(course.icon || '📘') + '</span></div>' +
         '<div class="sfz-progress-head"><span>' + completed + ' من ' + total + ' درس مكتمل</span><b>' + percent + '%</b></div><div class="sfz-progress-track"><span style="width:' + percent + '%"></span></div>' +
         '<div class="sfz-course-map-units">' + course.units.map(function (unit) {
           return '<details class="sfz-course-unit"><summary><b>' + esc(unit.name) + '</b><span>' + unit.lessons.length + ' درس</span></summary><div class="sfz-course-unit-links">' +
             unit.lessons.map(function (lesson) {
               const isDone = !!progress[lesson.key];
-              return '<button type="button" class="sfz-course-lesson-link" data-sfz-open-subject="' + esc(course.id) + '" data-sfz-subject-index="' + (unit.lessons.length ? unit.lessons[0].lessonIndex : 0) + '" data-sfz-unit-index="' + unit.unitIndex + '" data-sfz-lesson-index="' + lesson.lessonIndex + '"><span><b>' + esc(lesson.title) + '</b><small>' + (isDone ? '✓ تمت المذاكرة' : 'شرح مبسط · خلاصة · تدريب') + '</small></span><span aria-hidden="true">←</span></button>';
+              const guideDetails = lesson.offlineGuideId
+                ? lesson.offlinePartsCount + ' أجزاء شرح · ' + lesson.offlineExamplesCount + ' أمثلة محلولة · ' + lesson.offlineQuestionsCount + ' أسئلة مفسرة'
+                : 'شرح مبسط · خلاصة · تدريب';
+              return '<button type="button" class="sfz-course-lesson-link" data-sfz-open-subject="' + esc(course.id) + '" data-sfz-subject-index="' + lesson.lessonIndex + '" data-sfz-unit-index="' + unit.unitIndex + '" data-sfz-lesson-index="' + lesson.lessonIndex + '"><span><b>' + esc(lesson.title) + '</b><small>' + (isDone ? '✓ تمت المذاكرة · ' : '') + esc(guideDetails) + '</small></span><span aria-hidden="true">←</span></button>';
             }).join('') + '</div></details>';
         }).join('') + '</div>';
     });
@@ -573,7 +576,7 @@
       const done = state.courseDone || {};
       const completed = englishUnits.filter(function (unit) { return !!done[unit.n]; }).length;
       englishMap.innerHTML =
-        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · ENGLISH 2027</span><h3>خريطة وحدات اللغة الإنجليزية</h3><p>12 وحدة مرتبة على الترمين، مع محور القواعد ومحاور الدروس لكل وحدة.</p></div><span class="sfz-course-icon">🇬🇧</span></div>' +
+        '<div class="sfz-course-map-head"><div><span class="sfz-eyebrow">STUDY FROM ZERO · ENGLISH 2027</span><h3>ذاكر المنهج من الصفر — خريطة وحدات اللغة الإنجليزية</h3><p>12 وحدة مرتبة على الترمين، مع شروحات قواعد ثابتة وأمثلة وأسئلة تعمل دون إنترنت.</p></div><span class="sfz-course-icon">🇬🇧</span></div>' +
         '<div class="sfz-progress-head"><span>' + completed + ' من ' + englishUnits.length + ' وحدة مكتملة</span><b>' + Math.round(completed / englishUnits.length * 100) + '%</b></div><div class="sfz-progress-track"><span style="width:' + Math.round(completed / englishUnits.length * 100) + '%"></span></div>' +
         '<div class="sfz-english-unit-grid">' + englishUnits.map(function (unit) {
           return '<article class="sfz-english-unit"><div><span>Unit ' + unit.n + ' · Term ' + unit.t + '</span>' + (done[unit.n] ? '<b>✓ مكتملة</b>' : '') + '</div><h4>' + esc(unit.name) + '</h4><p>' + esc(unit.ar) + '</p><p><b>Grammar:</b> ' + esc(unit.grammar) + '</p><small>' + unit.lessons.length + ' محاور دراسية</small><button type="button" class="s" data-sfz-open-english-unit="' + unit.n + '">افتح الوحدة</button>' + renderEnglishOfflineGuide(unit) + '<section class="sfz-ai-expand"><button type="button" class="s" data-sfz-ai-english="' + unit.n + '">اشرح القاعدة من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="english-unit-' + unit.n + '" aria-live="polite"></div></section></article>';

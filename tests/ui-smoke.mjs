@@ -405,9 +405,9 @@ try {
   });
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
-  assert.equal(curriculumCoverageAudit.arabicLessons.length, 29,
+  assert.equal(curriculumCoverageAudit.arabicLessons.length, 30,
     'Arabic course must expose 29 lessons after literature and grammar coverage is completed');
-  for (const title of ['الرواية','المسرحية','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
+  for (const title of ['الرواية','المسرحية','المقال','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
     assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
       'Arabic course must include: ' + title);
   }
@@ -580,10 +580,18 @@ try {
   // Independent Physics 2027 reference: lesson count, search, feedback, progress persistence, and chapter grading.
   await openSubject('physics2027');
   await page.locator('#physicsReferenceRoot .course-hero h2').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Physics reference must render all 17 lessons');
-  assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 17, 'All 17 Physics topics must offer expanded AI explanations');
-  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 17, 'Every Physics lesson must provide a quick final summary');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 27, 'Physics reference must render all 27 lessons');
+  assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 27, 'All 27 Physics topics must offer expanded AI explanations');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 27, 'Every Physics lesson must provide a quick final summary');
   assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().length), 8, 'Physics reference data must expose all eight chapter assessments');
+  const physicsTopicAudit = await page.evaluate(() => window.StudyPhysicsReference.getLessons().map(lesson => lesson.title));
+  for (const title of ['المحرك الكهربي','الأميتر الحراري','الدائرة المهتزة LC','دائرة الرنين',
+    'إشعاع الجسم الأسود وفرض بلانك','الانبعاث الحراري للإلكترونات','ظاهرة كومتون',
+    'المجهر الإلكتروني','الأشعة السينية','الإلكترونيات الرقمية والبوابات المنطقية']) {
+    assert.ok(physicsTopicAudit.includes(title), 'Physics reference must expose the standalone topic: ' + title);
+  }
+  assert.equal(physicsTopicAudit.length, 27, 'Physics reference must expose all 27 lessons');
+
 
   await page.locator('#physicsSearch').fill('فاراداي');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
@@ -1035,7 +1043,7 @@ try {
       'biology-nonspecific-immunity','biology-specific-immunity','biology-active-passive-immunity','biology-dna-genetic-information',
       'biology-dna-replication','biology-rna-types','biology-transcription-translation','biology-life-earth-sciences'
     ]},
-    {tab:'arabic2027', count:24, positions:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,20,21,22,23,27,28], keys:[
+    {tab:'arabic2027', count:24, positions:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,19,20,21,22,23,24,28,29], keys:[
       'arabic-reading-change','arabic-reading-biruni','arabic-reading-jerusalem','arabic-reading-knowledge-islam','arabic-reading-human-values',
       'arabic-literature-revival','arabic-literature-nostalgia','arabic-literature-apollo','arabic-literature-almasa',
       'arabic-literature-diwan','arabic-literature-elegy','arabic-literature-apollo-patriot','arabic-literature-diaspora',
@@ -1061,6 +1069,24 @@ try {
       assert.equal(await staticLesson.locator('.sfz-static-final-summary').count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must show a final recap');
       assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize all three teaching sections');
     }
+  }
+  await openSubject('arabic2027');
+  const arabicAddedGuides = [
+    {index:16,id:'arabic-novel'},
+    {index:17,id:'arabic-drama'},
+    {index:18,id:'arabic-article'},
+    {index:25,id:'arabic-verb-parsing'},
+    {index:26,id:'arabic-particles'},
+    {index:27,id:'arabic-diptotes'}
+  ];
+  for (const item of arabicAddedGuides) {
+    const card = page.locator('#arabic2027 [data-subject-units] details.subject-lesson').nth(item.index);
+    if (!(await card.evaluate(el => el.open))) await card.locator(':scope > summary').click();
+    const guide = card.locator('[data-static-lesson="' + item.id + '"]');
+    assert.equal(await guide.count(), 1, 'New Arabic lesson ' + item.id + ' must render its offline guide');
+    assert.equal(await guide.locator('.sfz-static-part').count(), 3, 'New Arabic lesson ' + item.id + ' must include three teaching sections');
+    assert.equal(await guide.locator('.sfz-static-example').count(), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
+    assert.equal(await guide.locator('.sfz-static-question').count(), 3, 'New Arabic lesson ' + item.id + ' must include three explained practice questions');
   }
   await openSubject('chemistry2027');
   const chemistryFirstCard = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
@@ -1100,18 +1126,18 @@ try {
   await openSubject('physics2027');
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   const studyFromZero = page.locator('#studyFromZeroRoot');
-  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
-  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 17, 'All Physics topics must retain their existing final summaries');
-  assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getLessons().filter(lesson => lesson.foundation && lesson.foundation.length > 80 && lesson.conceptSteps.length >= 3 && lesson.solveSteps.length >= 3 && lesson.traps.length >= 2).length), 17, 'All 17 Physics topics must include complete offline teaching guidance');
-  assert.equal(await page.locator('#physicsReferenceRoot .physics-foundation-guide').count(), 17, 'Each Physics reference lesson must render its foundation guide');
-  assert.equal(await studyFromZero.locator('.sfz-curriculum-mode').count(), 17, 'Study From Zero must label every Physics topic as a complete offline lesson');
+  assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 27, 'Independent Physics reference must remain available in the Physics tab');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 27, 'All Physics topics must retain their final summaries');
+  assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getLessons().filter(lesson => lesson.foundation && lesson.foundation.length > 80 && lesson.conceptSteps.length >= 3 && lesson.solveSteps.length >= 3 && lesson.traps.length >= 2).length), 27, 'All 27 Physics topics must include complete offline teaching guidance');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-foundation-guide').count(), 27, 'Each Physics reference lesson must render its foundation guide');
+  assert.equal(await studyFromZero.locator('.sfz-curriculum-mode').count(), 27, 'Study From Zero must label every Physics topic as a complete offline lesson');
   const physicsFoundationLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
   await physicsFoundationLesson.locator(':scope > summary').click();
   assert.equal(await physicsFoundationLesson.locator('.physics-foundation-guide .physics-foundation-intro').count(), 1, 'The first Physics lesson must show its from-zero explanation');
   assert.equal(await physicsFoundationLesson.locator('.physics-foundation-guide h4').count(), 3, 'Each Physics foundation guide must explain concepts, solving method, and common mistakes');
   assert.ok(await physicsFoundationLesson.locator('.physics-foundation-guide ol').first().locator('li').count() >= 3, 'Physics teaching content must be presented as guided steps');
 
-  assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 17, 'Study From Zero must index all 17 existing Physics topics');
+  assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 27, 'Study From Zero must index all 27 Physics topics');
   assert.equal(await studyFromZero.locator('.sfz-chapter-test').count(), 8, 'Study From Zero must surface the eight existing chapter tests');
   assert.equal(await page.evaluate(() => window.StudySubjectCourses.getCourseCatalog().length), 5, 'Study From Zero must expose catalogs for the five existing subject-course modules');
   assert.equal(await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog().length), 12, 'Study From Zero must expose all twelve English 2027 units');

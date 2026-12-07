@@ -1424,6 +1424,13 @@ try {
   await page.locator('#bkSt').getByText('مش نسخة صالحة').waitFor({ state: 'visible' });
   const stateAfterMalformedBackup = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
   assert.deepEqual(stateAfterMalformedBackup, stateBeforeMalformedBackup, 'Malformed recent progress fields must be rejected without changing saved data');
+  await page.locator('#bkIn').setInputFiles({
+    name: 'unsupported-backup-format.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ format: 'unknown-backup-format', version: 2, data: { notes: [] } }))
+  });
+  await page.locator('#bkSt').getByText('مش نسخة صالحة').waitFor({ state: 'visible' });
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1'))), stateBeforeMalformedBackup, 'Unknown backup formats must not be treated as legacy study data');
 
   // Versioned backup export must include all current data groups and metadata.
   const [backupDownload] = await Promise.all([

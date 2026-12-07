@@ -71,6 +71,7 @@ try {
   const ministryLibraryResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ministry-library.js');
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
+  const mathMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/math-memo.js');
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
@@ -268,6 +269,11 @@ try {
   assert.equal(ministryLibraryResponse.status(), 200, 'Ministry library module must be served');
   assert.equal(englishCoachResponse.status(), 200, 'English coach module must be served');
   assert.equal(preferencesResponse.status(), 200, 'Preferences module must be served');
+  assert.equal(mathMemoResponse.status(), 200, 'Mathematics memo must be served');
+  const mathMemoSource = await mathMemoResponse.text();
+  assert.ok(mathMemoSource.includes('د²ص/دس²') && mathMemoSource.includes('مقعرًا لأعلى') && mathMemoSource.includes('مقعرًا لأسفل'), 'Mathematics memo must present the correct second-derivative concavity rules');
+  assert.ok(mathMemoSource.includes('(أ + ب ω) ÷ (أ ω² + ب) = ω،'), 'Cube-root identity must simplify to omega, not omega squared');
+  assert.ok(mathMemoSource.includes('لا يساوي المقام صفرًا') || mathMemoSource.includes('ألا يساوي المقام صفرًا'), 'Complex quotient identity must state its nonzero-denominator condition');
   const scriptOrder = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
   assert.ok(scriptOrder.indexOf('./assets/js/core/storage.js') < scriptOrder.indexOf('./assets/js/core/navigation.js'), 'Storage must load before navigation');
   assert.ok(scriptOrder.indexOf('./assets/js/core/navigation.js') < scriptOrder.indexOf('./assets/js/features/schedule.js'), 'Navigation must load before feature modules');
@@ -343,6 +349,37 @@ try {
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
   assert.equal(await page.locator('.tabs [role="tab"]').count(), 18, 'All 18 primary tabs, including the combined 2027 subjects section, must remain available');
+  const academicQuestionAudit = await page.evaluate(() => {
+    const subjects = [
+      ['arabic2027', () => window.StudySubjectCourses.getExamQuestions('arabic2027')],
+      ['english2027', () => window.StudyEnglishCourse.getExamQuestions()],
+      ['chemistry2027', () => window.StudySubjectCourses.getExamQuestions('chemistry2027')],
+      ['physics2027', () => window.StudySubjectCourses.getExamQuestions('physics2027')],
+      ['biology2027', () => window.StudySubjectCourses.getExamQuestions('biology2027')],
+      ['math2027', () => window.StudySubjectCourses.getExamQuestions('math2027')]
+    ];
+    return subjects.map(([id, getCourse]) => {
+      const course = getCourse() || [];
+      const advanced = window.StudyAdvancedQuestionBank.getExamQuestions(id) || [];
+      const all = course.concat(advanced);
+      const malformed = all.filter(question =>
+        typeof question.question !== 'string' || !question.question.trim() ||
+        !Array.isArray(question.options) || question.options.length !== 4 ||
+        !Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length ||
+        typeof question.explanation !== 'string' || !question.explanation.trim()
+      );
+      return {id, courseCount:course.length, advancedCount:advanced.length, total:all.length, malformed:malformed.length};
+    });
+  });
+  assert.equal(academicQuestionAudit.length, 6, 'Academic question audit must include all six core subjects');
+  for (const subject of academicQuestionAudit) {
+    assert.ok(subject.courseCount >= 15, subject.id + ' must retain its lesson-level question bank');
+    assert.equal(subject.advancedCount, 15, subject.id + ' must provide fifteen curriculum-tagged additional questions');
+    assert.equal(subject.total >= 30, true, subject.id + ' must provide a sufficiently broad combined practice pool');
+    assert.equal(subject.malformed, 0, subject.id + ' must have four options, a valid answer key, and a non-empty explanation for every question');
+  }
+
+
   await page.locator('[data-tab="allSubjects2027"]').click();
   const allSubjectsHub = page.locator('#allSubjectsHub');
   assert.equal(await allSubjectsHub.isVisible(), true, 'All Subjects 2027 must open as one main section');
@@ -567,6 +604,7 @@ try {
   assert.equal(completedExamState.examHistory[0].flagged, 1, 'The submitted attempt must record review flags');
   // Self-test: six subjects, twenty numbered test variants each, untimed submission, results, and saved history.
   await page.locator('[data-tab="selfTest"]').click();
+  assert.ok((await page.locator('#selfTestRoot .exam-format-note').textContent()).includes('ليست محاكاة كاملة'), 'Self-test must disclose that its MCQ drills are not a full official-format simulation');
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
   const bankAudit = await page.evaluate(() => {
     const ids = ['arabic2027','chemistry2027','physics2027','biology2027','math2027'];

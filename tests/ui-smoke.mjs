@@ -1052,6 +1052,11 @@ try {
 
   const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
   assert.equal(mathLessonTotal, 21, 'The Math catalog must contain all 21 lessons');
+  for (let lessonIndex = 0; lessonIndex < mathLessonTotal; lessonIndex++) {
+    const lessonRecap = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex).locator('[data-static-lesson] .sfz-static-final-summary');
+    assert.equal(await lessonRecap.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must show one final recap');
+    assert.equal(await lessonRecap.locator('li').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' recap must contain three points');
+  }
   for (let lessonIndex = 3; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonCard = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex);
     const deepLesson = lessonCard.locator('[data-static-lesson]');

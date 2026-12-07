@@ -336,7 +336,7 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 22, 'All 22 existing platform tabs must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 23, 'All 23 platform tabs, including the new Study From Zero hub, must remain available');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');

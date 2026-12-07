@@ -71,6 +71,7 @@ try {
   const ministryLibraryResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ministry-library.js');
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
+  const chemistryReferenceReviewResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/chemistry-english-review.js');
   const mathMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/math-memo.js');
   const biologyMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/biology-memo.js');
   const serviceWorkerResponse = await page.request.get('http://127.0.0.1:4173/sw.js');
@@ -278,6 +279,12 @@ try {
   assert.equal(englishCoachResponse.status(), 200, 'English coach module must be served');
   assert.equal(preferencesResponse.status(), 200, 'Preferences module must be served');
   assert.equal(mathMemoResponse.status(), 200, 'Mathematics memo must be served');
+  assert.equal(chemistryReferenceReviewResponse.status(), 200, 'Chemistry reference review must be served');
+  const chemistryReferenceReviewSource = await chemistryReferenceReviewResponse.text();
+  assert.match(chemistryReferenceReviewSource, /Cu²⁺ توزيعه \[Ar\] 3d⁹/,
+    'Chemistry review must classify copper as transition because Cu2+ has an incomplete d subshell');
+  assert.doesNotMatch(chemistryReferenceReviewSource, /Zn وCu وHg تُذكر كعناصر غير انتقالية/,
+    'Chemistry review must not misclassify copper alongside zinc and mercury');
   assert.equal(biologyMemoResponse.status(), 200, 'Biology memo must be served');
   const biologyMemoSource = await biologyMemoResponse.text();
   assert.match(biologyMemoSource, /الأوكينيت المتحرك ثم الكيس البيضي/,
@@ -292,6 +299,16 @@ try {
   assert.ok(mathMemoSource.includes('د²ص/دس²') && mathMemoSource.includes('مقعرًا لأعلى') && mathMemoSource.includes('مقعرًا لأسفل'), 'Mathematics memo must present the correct second-derivative concavity rules');
   assert.ok(mathMemoSource.includes('(أ + ب ω) ÷ (أ ω² + ب) = ω،'), 'Cube-root identity must simplify to omega, not omega squared');
   assert.ok(mathMemoSource.includes('لا يساوي المقام صفرًا') || mathMemoSource.includes('ألا يساوي المقام صفرًا'), 'Complex quotient identity must state its nonzero-denominator condition');
+  assert.match(mathMemoSource, /النسبة بين حدين متتاليين/,
+    'Math memo must explain the ratio of consecutive binomial terms');
+  assert.match(mathMemoSource, /التكامل بالتعويض/,
+    'Math memo must include substitution integration');
+  assert.match(mathMemoSource, /التكامل بالتجزئة/,
+    'Math memo must include integration by parts');
+  assert.match(mathMemoSource, /حدود النظام وسرعة الكتلة الداخلة أو الخارجة/,
+    'Math memo must explain the mass-flow caveat for variable-mass systems');
+  assert.doesNotMatch(mathMemoSource, /التباديل والتوافيق|المحددات والمصفوفات/,
+    'Math memo must not present unrelated combinatorics or matrices as current textbook chapters');
   const scriptOrder = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
   assert.ok(scriptOrder.indexOf('./assets/js/core/storage.js') < scriptOrder.indexOf('./assets/js/core/navigation.js'), 'Storage must load before navigation');
   assert.ok(scriptOrder.indexOf('./assets/js/core/navigation.js') < scriptOrder.indexOf('./assets/js/features/schedule.js'), 'Navigation must load before feature modules');
@@ -399,10 +416,20 @@ try {
     return {
       biologyUnits: biology.units.map(unit => unit.name),
       biologyLessons: biology.units.flatMap(unit => unit.lessons.map(lesson => lesson.title)),
+      mathLessons: math.units.flatMap(unit => unit.lessons.map(lesson => lesson.title)),
       appliedTopics: applied ? applied.lessons.map(lesson => lesson.title) : [],
       arabicLessons: arabic.units.flatMap(unit => unit.lessons.map(lesson => lesson.title))
     };
   });
+  assert.equal(curriculumCoverageAudit.mathLessons.length, 41,
+    'Mathematics course must expose all 41 lessons after Pure Math and Mechanics topics are separated');
+  for (const title of ['النسبة بين حدين متتاليين في مفكوك ذات الحدين','الجذور التكعيبية للواحد',
+    'معادلة المستوى في الفراغ','تزايد وتناقص الدوال','القيم العظمى والصغرى','دراسة المنحنيات',
+    'تطبيقات القيم القصوى','تكامل الدوال الأسية واللوغاريتمية','طرق التكامل','التكامل المحدد',
+    'تطبيقات التكامل المحدد','تفاضل وتكامل الدوال المتجهة','اتزان مجموعة من القوى المستوية']) {
+    assert.ok(curriculumCoverageAudit.mathLessons.includes(title),
+      'Mathematics course must expose the independent textbook topic: ' + title);
+  }
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
   assert.equal(curriculumCoverageAudit.arabicLessons.length, 30,
@@ -1247,7 +1274,7 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
 
   const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
-  assert.equal(mathLessonTotal, 28, 'The Math catalog must contain all 28 lessons after Applied Mathematics coverage was completed');
+  assert.equal(mathLessonTotal, 41, 'The Math catalog must contain all 41 lessons after Pure Math and Mechanics coverage was completed');
   for (let lessonIndex = 0; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonRecap = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex).locator('[data-static-lesson] .sfz-static-final-summary');
     assert.equal(await lessonRecap.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must show one final recap');

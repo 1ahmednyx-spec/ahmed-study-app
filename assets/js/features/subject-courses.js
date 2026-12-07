@@ -195,6 +195,8 @@
     const lesson = STATIC_DEEP_LESSONS[id + '-' + unitIndex + '-' + lessonIndex];
     if (!lesson) return '';
     const progress = getStaticDeepProgress(lesson.id);
+    const courseLesson = COURSES[id] && COURSES[id].units[unitIndex] && COURSES[id].units[unitIndex].lessons[lessonIndex];
+    const keyTakeaway = courseLesson && courseLesson[2] ? courseLesson[2] : '';
     return '<section class="sfz-static-lesson" data-static-lesson="' + esc(lesson.id) + '">' +
       '<div class="sfz-static-lesson-head"><div><span class="sfz-static-eyebrow">محتوى ثابت داخل المنصة · لا يحتاج إلى إنترنت</span><h4>شرح تفصيلي: ' + esc(lesson.title) + '</h4></div><span>نسخة تعليمية أولى</span></div>' +
       '<p class="sfz-static-intro">هذا الشرح متاح دائمًا دون توليد آلي. ادرس الأقسام بالترتيب، ثم حل التدريبات وارجع إلى كتاب الوزارة عند المراجعة.</p>' +
@@ -205,6 +207,14 @@
           '<label class="sfz-static-done"><input type="checkbox" data-static-deep-complete="' + esc(lesson.id) + '" data-static-deep-part="' + esc(part.key) + '" ' + (progress.sections[part.key] ? 'checked' : '') + '> أنهيت هذا الجزء وفهمته</label>' +
           '</div></details>';
       }).join('') +
+      '<section class="sfz-static-final-summary" aria-label="الملخص النهائي للدرس">' +
+        '<div class="sfz-static-summary-heading"><span>FINAL REVIEW</span><h4>الملخص النهائي للدرس</h4></div>' +
+        (keyTakeaway ? '<p class="sfz-static-summary-takeaway"><b>الفكرة الأهم:</b> ' + esc(keyTakeaway) + '</p>' : '') +
+        '<ol>' + lesson.parts.map(function (part) {
+          return '<li><b>' + esc(part.title.replace(/^\d+\)\s*/, '')) + '</b><p>' + esc(part.summary || 'راجع هذا الجزء من الشرح والأمثلة المرتبطة به.') + '</p></li>';
+        }).join('') + '</ol>' +
+        '<p class="sfz-static-summary-note">استخدم النقاط دي كمراجعة سريعة بعد ما تنهي الشرح والأمثلة، ثم اختبر فهمك.</p>' +
+      '</section>' +
       '<div class="sfz-static-practice"><h4>اختبر فهمك — تدريب بإجابة مفسرة</h4><p>اختر إجابتك ثم اضغط «تحقق». يُحسب السؤال ضمن تقدمك عند الإجابة الصحيحة.</p>' +
       lesson.questions.map(function (question, index) {
         return '<article class="sfz-static-question" data-static-deep-question="' + index + '"><b>' + (index + 1) + '. ' + esc(question.q) + '</b><div class="sfz-static-options">' +

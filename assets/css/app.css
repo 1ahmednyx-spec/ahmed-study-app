@@ -1022,3 +1022,19 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-hub-card button{flex:0 0 auto;align-self:center;white-space:nowrap}
 .sfz-hub-note{color:var(--muted);font-size:11px;line-height:1.8}
 @media(max-width:620px){.sfz-hub-grid{grid-template-columns:1fr}.sfz-hub-card{padding:12px}.sfz-hub-card button{font-size:11px;padding:8px 10px}}
+
+/* Final recaps for offline subject lessons */
+.sfz-static-final-summary{margin:14px 0;padding:14px;border:1px solid rgba(22,131,223,.28);border-inline-start:4px solid #1683df;border-radius:12px;background:var(--surface);line-height:1.85}
+.sfz-static-summary-heading{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.sfz-static-summary-heading>span{font-size:9px;font-weight:800;letter-spacing:.08em;color:#1683df}
+.sfz-static-summary-heading h4{margin:0;font-size:15px}
+.sfz-static-summary-takeaway{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--bg);font-size:12px}
+.sfz-static-final-summary ol{margin:8px 0;padding-inline-start:22px}
+.sfz-static-final-summary li{padding:3px 0;font-size:12px}
+.sfz-static-final-summary li p{margin:2px 0;color:var(--muted);font-size:11px;line-height:1.75}
+.sfz-static-summary-note{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.sfz-english-guide-summary{margin:12px 0;padding:12px;border:1px solid rgba(22,131,223,.28);border-radius:11px;background:var(--surface)}
+.sfz-english-guide-summary h5{margin:0 0 7px;color:#1683df;font-size:13px}
+.sfz-english-guide-summary p{margin:5px 0;font-size:12px;line-height:1.8}
+.sfz-english-guide-summary bdi{display:inline-block;padding:2px 6px;border-radius:6px;background:var(--bg);font-weight:700}
+@media(max-width:560px){.sfz-static-final-summary{padding:11px}.sfz-static-summary-heading h4{font-size:14px}.sfz-static-final-summary li{font-size:11px}}

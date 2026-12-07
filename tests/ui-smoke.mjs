@@ -625,7 +625,8 @@ try {
   await page.locator('#physicsSearch').fill('');
   const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
   await firstPhysicsLesson.locator(':scope > summary').click();
-  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="1"]').check();
+  const firstPhysicsCorrectAnswer = await page.evaluate(() => window.StudyPhysicsReference.getLessons()[0].quiz.a);
+  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="' + firstPhysicsCorrectAnswer + '"]').check();
   await firstPhysicsLesson.locator('[data-physics-check="0"]').click();
   assert.match(await firstPhysicsLesson.locator('[data-physics-feedback="0"]').innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');
   await firstPhysicsLesson.locator('[data-physics-done="0"]').check();
@@ -635,7 +636,8 @@ try {
   const physicsChapterTest = page.locator('#physics-unit-test-0');
   await physicsChapterTest.waitFor({ state: 'visible' });
   assert.equal(await physicsChapterTest.locator('.physics-unit-question').count(), 5, 'First Physics chapter test must contain its five lesson questions');
-  const physicsChapterAnswers = [1, 2, 3, 1, 1];
+  const physicsChapterAnswers = await page.evaluate(() => window.StudyPhysicsReference.getChapterTests()[0].questions.map(question => question.answer));
+  assert.equal(physicsChapterAnswers.length, 5, 'First Physics chapter test must expose five answer keys');
   for (let question = 0; question < physicsChapterAnswers.length; question++) {
     await physicsChapterTest.locator('input[name="physics-unit-0-' + question + '"][value="' + physicsChapterAnswers[question] + '"]').check();
   }

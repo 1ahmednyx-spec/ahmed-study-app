@@ -1089,3 +1089,8 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
   .track-subject-count{max-width:100%;text-align:right}
   .track-coming-soon{font-size:9px;padding:6px}
 }
+
+
+/* Clear data-safety warning inside backup restore preview */
+.backup-warning{margin:10px 0;padding:10px 12px;border:1px solid rgba(217,119,6,.35);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12px;line-height:1.8}
+.backup-preview .backup-summary{margin:8px 0}

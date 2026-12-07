@@ -875,6 +875,10 @@ try {
     }
   }
   await page.locator('[data-tab="chemistry2027"]').click();
+  const chemistryFirstCard = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
+  if (!(await chemistryFirstCard.evaluate(el => el.open))) {
+    await chemistryFirstCard.locator(':scope > summary').click();
+  }
   const chemistryFirstStatic = page.locator('#chemistry2027 [data-static-lesson="chemistry-d-block-transition"]');
   await chemistryFirstStatic.locator('input[name="static-deep-chemistry-d-block-transition-0"][value="0"]').check();
   await chemistryFirstStatic.locator('[data-static-deep-check="chemistry-d-block-transition"][data-static-deep-index="0"]').click();

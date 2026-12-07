@@ -58,7 +58,7 @@
     EC_QUIZ.push(
       {"q":"They said, “We are ready.” They said that they ____ ready.","o":["are","were","have been","will be"],"a":1,"e":"في الكلام المنقول يرجع المضارع البسيط غالبًا إلى الماضي البسيط: are → were."},
       {"q":"“Don’t touch the switch,” he said to me. He warned me ____ the switch.","o":["not touch","to not touching","not to touch","not touched"],"a":2,"e":"النهي في reported commands: warned/told + object + not to + infinitive."},
-      {"q":"The lights are off and nobody answers. They ____ be at home.","o":["must","can’t","needn’t","ought"],"a":1,"e":"can’t للتعبير عن استنتاج قوي بأن الأمر غير محتمل."},
+      {"q":"Their car is gone and the neighbors saw them leave. They ____ be at home.","o":["must","can’t","needn’t","ought"],"a":1,"e":"can’t للتعبير عن استنتاج قوي بالنفي تدعمه قرائن واضحة: السيارة غير موجودة والجيران رأوهم يغادرون."},
       {"q":"You ____ have told me earlier; now it is too late.","o":["should","must","can","may"],"a":0,"e":"should have + past participle للتعبير عن اللوم أو الندم على شيء لم يحدث."},
       {"q":"Which is a compound adjective?","o":["very beautiful","well-known","more carefully","the most"],"a":1,"e":"well-known صفة مركبة مكونة من كلمتين مرتبطتين بشرطة."},
       {"q":"This is a ____ road, so drive carefully.","o":["highly-quality","high-quality","quality-high","highly quality"],"a":1,"e":"high-quality صفة مركبة صحيحة تصف الاسم road."},

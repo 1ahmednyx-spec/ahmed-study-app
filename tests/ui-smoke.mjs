@@ -1495,6 +1495,7 @@ try {
   assert.equal(restoredDataGroups.questionErrors[0].id, 'restored-question-error');
   assert.equal(restoredDataGroups.remedialHistory[0].id, 'restored-remedial');
   assert.ok(await page.locator('#bkPreview .backup-warning').textContent().then(value => value.includes('سيستبدل')));
+  await page.locator('[data-tab="tools"]').click();
   await page.locator('#bkUndo').click();
   await page.locator('#bkSt').getByText('تم التراجع عن آخر استعادة').waitFor({ state: 'visible' });
   const stateAfterUndo = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));

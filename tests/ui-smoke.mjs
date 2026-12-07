@@ -406,7 +406,7 @@ try {
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
   assert.equal(curriculumCoverageAudit.arabicLessons.length, 30,
-    'Arabic course must expose 29 lessons after literature and grammar coverage is completed');
+    'Arabic course must expose all 30 lessons after literature and grammar coverage is completed');
   for (const title of ['الرواية','المسرحية','المقال','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
     assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
       'Arabic course must include: ' + title);

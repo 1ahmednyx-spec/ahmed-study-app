@@ -432,7 +432,7 @@ try {
 
   // Every added 2027 subject page must contain real lesson explanations and practice.
   for (const subject of ['arabic2027', 'chemistry2027', 'physics2027', 'math2027', 'biology2027']) {
-    await page.locator('[data-tab="' + subject + '"]').click();
+    await openSubject(subject);
     assert.ok(await page.locator('#' + subject + ' .subject-lesson').count() >= 5, subject + ' must render its lesson list');
     assert.ok(await page.locator('#' + subject + ' [data-subject-progress]').textContent().then(value => value.includes('0%')), subject + ' must show initial progress');
   }

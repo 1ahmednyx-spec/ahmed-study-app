@@ -1255,7 +1255,7 @@ try {
     {tab:'math2027', name:'الرياضيات', title:'كتاب الرياضيات البحتة — الفصل الدراسي الأول'}
   ];
   for (const item of subjectLibraryChecks) {
-    await page.locator('[data-tab="' + item.tab + '"]').click();
+    await openSubject(item.tab);
     const openBook = page.locator('#' + item.tab + ' [data-open-ministry-subject]');
     assert.ok(await openBook.count() === 1, item.name + ' course must link to the internal Ministry library');
     await openBook.click();

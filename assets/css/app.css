@@ -1054,3 +1054,19 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .all-subjects-card button{flex:0 0 auto;align-self:center;white-space:nowrap}
 .all-subjects-back{margin:0 0 14px}
 @media(max-width:620px){.all-subjects-grid{grid-template-columns:1fr}.all-subjects-card{padding:12px}.all-subjects-card button{font-size:11px;padding:8px 10px}}
+
+
+/* Per-subject study progress dashboard */
+.study-progress-dashboard{display:grid;gap:10px;margin:12px 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.study-progress-dashboard-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.study-progress-dashboard-counts>div{display:flex;align-items:baseline;gap:7px;padding:8px 10px;border-radius:9px;background:var(--surface)}
+.study-progress-dashboard-counts b{font-size:20px;color:var(--brand);font-variant-numeric:tabular-nums}
+.study-progress-dashboard-counts span{color:var(--muted);font-size:11px;font-weight:700}
+.study-progress-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border-radius:9px;background:var(--surface)}
+.study-progress-next>div{display:grid;gap:3px;min-width:0}
+.study-progress-next small{color:var(--brand);font-size:10px;font-weight:900}
+.study-progress-next b{font-size:13px;line-height:1.65}
+.study-progress-next span{color:var(--muted);font-size:11px;line-height:1.65}
+.study-progress-next button{flex:0 0 auto;white-space:nowrap}
+.study-progress-next.is-complete{border-inline-start:3px solid var(--ok)}
+@media(max-width:560px){.study-progress-dashboard{padding:9px}.study-progress-next{align-items:flex-start;flex-direction:column}.study-progress-next button{width:100%}.study-progress-dashboard-counts b{font-size:18px}}

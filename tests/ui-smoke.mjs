@@ -891,6 +891,8 @@ try {
       assert.equal(await staticLesson.locator('.sfz-static-part').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three teaching sections');
       assert.equal(await staticLesson.locator('.sfz-static-example').count(), 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
       assert.equal(await staticLesson.locator('.sfz-static-question').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+      assert.equal(await staticLesson.locator('.sfz-static-final-summary').count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must show a final recap');
+      assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize all three teaching sections');
     }
   }
   await page.locator('[data-tab="chemistry2027"]').click();
@@ -929,6 +931,7 @@ try {
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   const studyFromZero = page.locator('#studyFromZeroRoot');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 17, 'All Physics topics must retain their existing final summaries');
   assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getLessons().filter(lesson => lesson.foundation && lesson.foundation.length > 80 && lesson.conceptSteps.length >= 3 && lesson.solveSteps.length >= 3 && lesson.traps.length >= 2).length), 17, 'All 17 Physics topics must include complete offline teaching guidance');
   assert.equal(await page.locator('#physicsReferenceRoot .physics-foundation-guide').count(), 17, 'Each Physics reference lesson must render its foundation guide');
   assert.equal(await studyFromZero.locator('.sfz-curriculum-mode').count(), 17, 'Study From Zero must label every Physics topic as a complete offline lesson');
@@ -983,9 +986,11 @@ try {
   const englishMap = page.locator('#english2027 [data-sfz-english-map]');
   assert.equal(await englishMap.locator('.sfz-english-unit').count(), 12, 'English map must render all twelve units');
   assert.equal(await englishMap.locator('.sfz-english-offline-guide').count(), 12, 'All English units must include offline grammar explanations');
+  assert.equal(await englishMap.locator('.sfz-english-guide-summary').count(), 12, 'All 12 English units must include a final grammar recap');
   const firstOfflineGuide = englishMap.locator('.sfz-english-offline-guide').first();
   await firstOfflineGuide.locator(':scope > summary').click();
   assert.equal(await firstOfflineGuide.locator('.sfz-english-guide-question').count(), 3, 'Each offline English guide must include three practice questions');
+  assert.match(await firstOfflineGuide.locator('.sfz-english-guide-summary').textContent(), /الملخص النهائي للقاعدة/, 'English lesson must display its final grammar recap');
   await firstOfflineGuide.locator('input[type="radio"][value="0"]').first().check();
   await firstOfflineGuide.locator('[data-sfz-en-check]').first().click();
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-feedback').first().textContent(), /إجابة صحيحة/, 'Offline English practice must explain correct answers');
@@ -1029,6 +1034,7 @@ try {
   assert.equal(await staticMathLesson.locator('.sfz-static-part').count(), 3, 'The binomial lesson must have three structured teaching sections');
   assert.equal(await staticMathLesson.locator('.sfz-static-example').count(), 2, 'The binomial lesson must include two worked examples');
   assert.equal(await staticMathLesson.locator('.sfz-static-question').count(), 3, 'The binomial lesson must include three explained practice questions');
+  assert.equal(await staticMathLesson.locator('.sfz-static-final-summary li').count(), 3, 'The binomial lesson must include a three-point final recap');
   const mathSecondLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(1);
   await mathSecondLesson.locator(':scope > summary').click();
   const selectedTermLesson = mathSecondLesson.locator('[data-static-lesson="math-binomial-selected-term"]');
@@ -1053,6 +1059,7 @@ try {
     assert.equal(await deepLesson.locator('.sfz-static-part').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three structured sections');
     assert.ok(await deepLesson.locator('.sfz-static-example').count() >= 2, 'Math lesson ' + (lessonIndex + 1) + ' must have at least two worked examples');
     assert.equal(await deepLesson.locator('.sfz-static-question').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+    assert.equal(await deepLesson.locator('.sfz-static-final-summary li').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have a final recap');
   }
 
   const deMoivreLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(3);

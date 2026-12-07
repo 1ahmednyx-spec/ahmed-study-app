@@ -1415,6 +1415,15 @@ try {
   });
   await page.locator('#bkSt').getByText('مش نسخة صالحة').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#mList').getByText('خطأ ثانٍ لاختبار استعادة النسخة الاحتياطية').count(), 1);
+  const stateBeforeMalformedBackup = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  await page.locator('#bkIn').setInputFiles({
+    name: 'malformed-progress-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ notes: [], studyFromZeroProgress: [], selfTestHistory: 'not-an-array' }))
+  });
+  await page.locator('#bkSt').getByText('مش نسخة صالحة').waitFor({ state: 'visible' });
+  const stateAfterMalformedBackup = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.deepEqual(stateAfterMalformedBackup, stateBeforeMalformedBackup, 'Malformed recent progress fields must be rejected without changing saved data');
 
   // Versioned backup export must include all current data groups and metadata.
   const [backupDownload] = await Promise.all([
@@ -1431,6 +1440,10 @@ try {
   assert.ok(Array.isArray(exportedBackup.data.ev));
   assert.ok(exportedBackup.data.mist.some(item => item.q === 'خطأ ثانٍ لاختبار استعادة النسخة الاحتياطية'));
   assert.ok('subjectLessonDone' in exportedBackup.data && 'examHistory' in exportedBackup.data && 'smartReview' in exportedBackup.data);
+  for (const key of ['physicsLessonDone','studyFromZeroProgress','studyFromZeroAiCache','selfTestHistory','questionErrors','remedialHistory']) {
+    assert.ok(key in exportedBackup.data, 'Full backup must include the ' + key + ' data group');
+  }
+  assert.ok(Array.isArray(exportedBackup.data.selfTestHistory) && Array.isArray(exportedBackup.data.questionErrors) && Array.isArray(exportedBackup.data.remedialHistory));
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1-weekly-backups') || '[]').length), 1, 'A weekly local snapshot must be created on app startup');
 
   // A valid backup must restore schedule, notes, study track, and appearance immediately.
@@ -1439,8 +1452,16 @@ try {
     notes: [{ id: 'restored-note', title: 'ملاحظة مستعادة', sub: 'فيزياء', sum: 'ملخص تم استعادته بنجاح.' }],
     words: [], track: 'math', prac: [], goal: 40, mist: [], focus: {},
     courseDone: {}, courseWords: [], courseWriting: [], courseExamChecks: {},
+    physicsLessonDone: { 'physics-topic-1': true },
+    studyFromZeroProgress: { 'chemistry-topic-1': { completed: true } },
+    studyFromZeroAiCache: { 'chemistry-topic-1': { explanation: 'cached explanation' } },
+    selfTestHistory: [{ id: 'restored-self-test', subject: 'الكيمياء', score: 8 }],
+    questionErrors: [{ id: 'restored-question-error', subject: 'الفيزياء' }],
+    remedialHistory: [{ id: 'restored-remedial', subject: 'الرياضيات' }],
+    activeExam: null,
     theme: 'dark', app: 'Backup Restored', me: 'Restored Student', color: '#4F46E5'
   };
+  const beforeRestoreSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
   await page.locator('#bkIn').setInputFiles({
     name: 'valid-backup.json',
     mimeType: 'application/json',
@@ -1459,6 +1480,28 @@ try {
   assert.equal(await page.locator('#hi').textContent(), 'أهلًا يا Restored Student');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--brand')), '#4F46E5');
+  const restoredDataGroups = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.equal(restoredDataGroups.physicsLessonDone['physics-topic-1'], true);
+  assert.equal(restoredDataGroups.studyFromZeroProgress['chemistry-topic-1'].completed, true);
+  assert.equal(restoredDataGroups.studyFromZeroAiCache['chemistry-topic-1'].explanation, 'cached explanation');
+  assert.equal(restoredDataGroups.selfTestHistory[0].id, 'restored-self-test');
+  assert.equal(restoredDataGroups.questionErrors[0].id, 'restored-question-error');
+  assert.equal(restoredDataGroups.remedialHistory[0].id, 'restored-remedial');
+  assert.ok(await page.locator('#bkPreview .backup-warning').textContent().then(value => value.includes('سيستبدل')));
+  await page.locator('#bkUndo').click();
+  await page.locator('#bkSt').getByText('تم التراجع عن آخر استعادة').waitFor({ state: 'visible' });
+  const stateAfterUndo = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')));
+  assert.equal(stateAfterUndo.track, beforeRestoreSnapshot.track, 'Undo must restore the previous student track');
+  assert.deepEqual(stateAfterUndo.mist, beforeRestoreSnapshot.mist, 'Undo must restore the previous mistake log');
+  assert.equal(await page.locator('#bkUndo').isVisible(), false, 'Undo action must disappear after it has been used');
+  await page.locator('#bkIn').setInputFiles({
+    name: 'valid-backup-again.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(validBackup))
+  });
+  await page.locator('#bkSt').getByText('جاهزة للمعاينة').waitFor({ state: 'visible' });
+  await page.locator('#bkRestore').click();
+  await page.locator('#bkSt').getByText('اترجعت بياناتك بنجاح').waitFor({ state: 'visible' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await reenterAfterReload();
   await page.locator('[data-tab="tools"]').click();

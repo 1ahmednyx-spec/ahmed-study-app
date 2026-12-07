@@ -392,17 +392,25 @@ try {
   assert.equal(academicQuestionAudit.length, 6, 'Academic question audit must include all six core subjects');
   const curriculumCoverageAudit = await page.evaluate(() => {
     const catalog = window.StudySubjectCourses.getCourseCatalog();
+    const arabic = catalog.find(course => course.id === 'arabic2027');
     const biology = catalog.find(course => course.id === 'biology2027');
     const math = catalog.find(course => course.id === 'math2027');
     const applied = math.units.find(unit => unit.name === 'استكمال موضوعات الرياضيات التطبيقية من فهرس الكتاب');
     return {
       biologyUnits: biology.units.map(unit => unit.name),
       biologyLessons: biology.units.flatMap(unit => unit.lessons.map(lesson => lesson.title)),
-      appliedTopics: applied ? applied.lessons.map(lesson => lesson.title) : []
+      appliedTopics: applied ? applied.lessons.map(lesson => lesson.title) : [],
+      arabicLessons: arabic.units.flatMap(unit => unit.lessons.map(lesson => lesson.title))
     };
   });
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
+  assert.equal(curriculumCoverageAudit.arabicLessons.length, 29,
+    'Arabic course must expose 29 lessons after literature and grammar coverage is completed');
+  for (const title of ['الرواية','المسرحية','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
+    assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
+      'Arabic course must include: ' + title);
+  }
   assert.equal(curriculumCoverageAudit.biologyUnits.length, 7,
     'Biology course must expose the seven textbook chapters as separate units');
   for (const chapter of ['الفصل الخامس: الحمض النووي DNA',
@@ -1027,7 +1035,7 @@ try {
       'biology-nonspecific-immunity','biology-specific-immunity','biology-active-passive-immunity','biology-dna-genetic-information',
       'biology-dna-replication','biology-rna-types','biology-transcription-translation','biology-life-earth-sciences'
     ]},
-    {tab:'arabic2027', count:24, keys:[
+    {tab:'arabic2027', count:24, positions:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,20,21,22,23,27,28], keys:[
       'arabic-reading-change','arabic-reading-biruni','arabic-reading-jerusalem','arabic-reading-knowledge-islam','arabic-reading-human-values',
       'arabic-literature-revival','arabic-literature-nostalgia','arabic-literature-apollo','arabic-literature-almasa',
       'arabic-literature-diwan','arabic-literature-elegy','arabic-literature-apollo-patriot','arabic-literature-diaspora',

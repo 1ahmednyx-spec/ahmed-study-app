@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahmed-study-platform-v59';
+const CACHE_NAME = 'ahmed-study-platform-v60';
 const APP_FILES = [
   './',
   './index.html',

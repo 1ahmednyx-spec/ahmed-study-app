@@ -1038,3 +1038,19 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-english-guide-summary p{margin:5px 0;font-size:12px;line-height:1.8}
 .sfz-english-guide-summary bdi{display:inline-block;padding:2px 6px;border-radius:6px;background:var(--bg);font-weight:700}
 @media(max-width:560px){.sfz-static-final-summary{padding:11px}.sfz-static-summary-heading h4{font-size:14px}.sfz-static-final-summary li{font-size:11px}}
+
+/* One shared home for all 2027 subjects */
+.all-subjects-hero{margin-bottom:12px}
+.all-subjects-hero h2{margin:5px 0 8px}
+.all-subjects-hero p{max-width:780px;line-height:1.9}
+.all-subjects-intro{margin:12px 0}
+.all-subjects-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.85}
+.all-subjects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+.all-subjects-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 4px 14px rgba(15,35,50,.05)}
+.all-subjects-card>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--bg);font-size:23px}
+.all-subjects-card>div{flex:1;min-width:0}
+.all-subjects-card h3{margin:0 0 5px;font-size:15px}
+.all-subjects-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.all-subjects-card button{flex:0 0 auto;align-self:center;white-space:nowrap}
+.all-subjects-back{margin:0 0 14px}
+@media(max-width:620px){.all-subjects-grid{grid-template-columns:1fr}.all-subjects-card{padding:12px}.all-subjects-card button{font-size:11px;padding:8px 10px}}

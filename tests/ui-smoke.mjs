@@ -857,6 +857,31 @@ try {
   await page.locator('#wList').getByText('يتعطل أو ينهار').waitFor({ state: 'visible' });
 
   // English 2027 course tools should render, save vocabulary locally, and start a quiz.
+  const permanentSubjectChecks = [
+    {tab:'chemistry2027', count:4, keys:['chemistry-d-block-transition','chemistry-first-row-electron-config','chemistry-transition-properties','chemistry-transition-uses']},
+    {tab:'biology2027', count:2, keys:['biology-support-plant-animal','biology-movement-organisms']},
+    {tab:'arabic2027', count:5, keys:['arabic-reading-change','arabic-reading-biruni','arabic-reading-jerusalem','arabic-reading-knowledge-islam','arabic-reading-human-values']}
+  ];
+  for (const subject of permanentSubjectChecks) {
+    await page.locator('[data-tab="' + subject.tab + '"]').click();
+    for (let lessonIndex = 0; lessonIndex < subject.count; lessonIndex++) {
+      const lessonCard = page.locator('#' + subject.tab + ' [data-subject-units] details.subject-lesson').nth(lessonIndex);
+      await lessonCard.locator(':scope > summary').click();
+      const staticLesson = lessonCard.locator('[data-static-lesson="' + subject.keys[lessonIndex] + '"]');
+      assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
+      assert.equal(await staticLesson.locator('.sfz-static-part').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three teaching sections');
+      assert.equal(await staticLesson.locator('.sfz-static-example').count(), 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
+      assert.equal(await staticLesson.locator('.sfz-static-question').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+    }
+  }
+  await page.locator('[data-tab="chemistry2027"]').click();
+  const chemistryFirstStatic = page.locator('#chemistry2027 [data-static-lesson="chemistry-d-block-transition"]');
+  await chemistryFirstStatic.locator('input[name="static-deep-chemistry-d-block-transition-0"][value="0"]').check();
+  await chemistryFirstStatic.locator('[data-static-deep-check="chemistry-d-block-transition"][data-static-deep-index="0"]').click();
+  assert.match(await chemistryFirstStatic.locator('.sfz-static-feedback').first().textContent(), /إجابة صحيحة/, 'Chemistry static quiz must give immediate explanatory feedback');
+  const chemistryProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1') || '{}').studyFromZeroProgress['chemistry-d-block-transition']);
+  assert.equal(chemistryProgress.practice[0], true, 'Chemistry static lesson progress must persist locally');
+
   await page.locator('[data-tab="english2027"]').click();
   await page.locator('#ecProgressText').getByText('0 من 12 وحدة').waitFor({ state: 'visible' });
   await page.locator('#ecUnit1Grammar [data-eu1-db-status][data-status="connected"]').waitFor({state:'visible'});

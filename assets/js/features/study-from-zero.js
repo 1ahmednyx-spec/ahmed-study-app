@@ -367,6 +367,11 @@
         const flatIndex = course ? course.units.slice(0, units).reduce(function (sum, item) { return sum + item.lessons.length; }, 0) + lessonIndex : -1;
         const details = courseHost && courseHost.querySelectorAll('[data-subject-units] details.subject-lesson')[flatIndex];
         if (details) {
+          let parentDetails = details.parentElement;
+          while (parentDetails && parentDetails !== courseHost) {
+            if (parentDetails.tagName === 'DETAILS') parentDetails.open = true;
+            parentDetails = parentDetails.parentElement;
+          }
           details.open = true;
           details.scrollIntoView({behavior:'smooth', block:'start'});
           const summary = details.querySelector(':scope > summary');

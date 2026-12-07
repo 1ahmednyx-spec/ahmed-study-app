@@ -995,3 +995,14 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-static-feedback.is-wrong{color:var(--danger)}
 .sfz-static-source-note{padding-top:9px;border-top:1px solid var(--line);font-size:10px}
 @media(max-width:560px){.sfz-static-lesson{padding:10px}.sfz-static-options{grid-template-columns:1fr}.sfz-static-formula{font-size:14px}}
+
+/* Offline-first Physics learning guides */
+.physics-foundation-guide{margin:16px 0;padding:16px;border:1px solid rgba(22,131,223,.28);border-radius:14px;background:var(--surface);line-height:1.9}
+.physics-foundation-kicker{margin-bottom:6px;color:#1683df;font-size:10px;font-weight:800;letter-spacing:.06em}
+.physics-foundation-guide h3{margin:4px 0 10px;font-size:18px}
+.physics-foundation-guide h4{margin:15px 0 6px;font-size:14px}
+.physics-foundation-intro{margin:0 0 10px;font-size:14px}
+.physics-foundation-guide ol,.physics-foundation-guide ul{margin:6px 0 0;padding-inline-start:24px}
+.physics-foundation-guide li{margin:5px 0;font-size:13px;line-height:1.85}
+.sfz-curriculum-mode{display:block;margin:7px 0;color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:560px){.physics-foundation-guide{padding:12px;margin:12px 0}.physics-foundation-guide h3{font-size:16px}.physics-foundation-guide li{font-size:12px}}

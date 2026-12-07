@@ -11,6 +11,7 @@ on:
       - fix/mobile-welcome-screen
       - feature/english-unit1-learning-page
       - feature/english-offline-grammar-guides
+      - feature/physics-offline-study-guides
   pull_request:
     branches:
       - main

@@ -929,6 +929,15 @@ try {
   assert.equal(await page.locator('#physics2027 [data-open-ministry-subject]').count(), 0, 'Independent Physics reference must not display a Ministry textbook link');
   const studyFromZero = page.locator('#studyFromZeroRoot');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 17, 'Independent Physics reference must remain available in the Physics tab');
+  assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getLessons().filter(lesson => lesson.foundation && lesson.foundation.length > 80 && lesson.conceptSteps.length >= 3 && lesson.solveSteps.length >= 3 && lesson.traps.length >= 2).length), 17, 'All 17 Physics topics must include complete offline teaching guidance');
+  assert.equal(await page.locator('#physicsReferenceRoot .physics-foundation-guide').count(), 17, 'Each Physics reference lesson must render its foundation guide');
+  assert.equal(await studyFromZero.locator('.sfz-curriculum-mode').count(), 17, 'Study From Zero must label every Physics topic as a complete offline lesson');
+  const physicsFoundationLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
+  await physicsFoundationLesson.locator(':scope > summary').click();
+  assert.equal(await physicsFoundationLesson.locator('.physics-foundation-guide .physics-foundation-intro').count(), 1, 'The first Physics lesson must show its from-zero explanation');
+  assert.equal(await physicsFoundationLesson.locator('.physics-foundation-guide h4').count(), 3, 'Each Physics foundation guide must explain concepts, solving method, and common mistakes');
+  assert.ok(await physicsFoundationLesson.locator('.physics-foundation-guide ol').first().locator('li').count() >= 3, 'Physics teaching content must be presented as guided steps');
+
   assert.equal(await studyFromZero.locator('.sfz-curriculum-lesson').count(), 17, 'Study From Zero must index all 17 existing Physics topics');
   assert.equal(await studyFromZero.locator('.sfz-chapter-test').count(), 8, 'Study From Zero must surface the eight existing chapter tests');
   assert.equal(await page.evaluate(() => window.StudySubjectCourses.getCourseCatalog().length), 5, 'Study From Zero must expose catalogs for the five existing subject-course modules');
@@ -1145,7 +1154,10 @@ try {
   await englishMap.locator('[data-sfz-ai-panel="english-unit-1"] .sfz-ai-generated').waitFor({state:'visible'});
   await page.unroute('**/api/chat');
   await page.locator('[data-tab="physics2027"]').click();
-  await page.locator('#physicsReferenceRoot details.physics-lesson').first().locator(':scope > summary').click();
+  const firstPhysicsAiLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
+  await firstPhysicsAiLesson.locator(':scope > summary').click();
+  await firstPhysicsAiLesson.evaluate(element => { element.open = true; });
+  assert.equal(await firstPhysicsAiLesson.evaluate(element => element.open), true, 'Physics AI explanation must be tested inside an expanded lesson');
   await page.route('**/api/chat', async route => route.fulfill({
     status: 200,
     contentType: 'application/json',

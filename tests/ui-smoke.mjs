@@ -1101,6 +1101,20 @@ try {
       assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), teachingSectionCount, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize every teaching section');
     }
   }
+  const biologyOfflineCatalogAudit = await page.evaluate(() => {
+    const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'biology2027');
+    const lessons = course ? course.units.flatMap(unit => unit.lessons) : [];
+    return {
+      count: lessons.length,
+      incomplete: lessons.filter(lesson =>
+        !lesson.offlineGuideId || lesson.offlinePartsCount < 3 ||
+        lesson.offlineExamplesCount !== 2 || lesson.offlineQuestionsCount < 3
+      ).map(lesson => lesson.title)
+    };
+  });
+  assert.equal(biologyOfflineCatalogAudit.count, 31, 'Biology Study From Zero must expose all 31 lesson guides');
+  assert.deepEqual(biologyOfflineCatalogAudit.incomplete, [], 'Every Biology guide must include at least three teaching sections, two worked examples, and at least three explained questions');
+
   await openSubject('arabic2027');
   const arabicAddedGuides = [
     {index:16,id:'arabic-novel'},

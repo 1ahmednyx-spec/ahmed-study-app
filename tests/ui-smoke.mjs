@@ -45,11 +45,6 @@ page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  let tutorRequestBody = null;
-  await page.route('**/api/chat', async route => {
-    tutorRequestBody = route.request().postDataJSON();
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: 'سنبدأ بالمعطيات ثم نختار القانون المناسب.' }) });
-  });
   const pwaInstallResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/pwa-install.js');
   const manifestResponse = await page.request.get('http://127.0.0.1:4173/manifest.webmanifest');
   assert.equal(pwaInstallResponse.status(), 200, 'PWA install prompt module must be served');
@@ -88,8 +83,6 @@ try {
   const smartRevisionResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-revision.js');
   const ministryLibraryResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ministry-library.js');
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
-  const aiTutorResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ai-tutor.js');
-  const aiTutorCssResponse = await page.request.get('http://127.0.0.1:4173/assets/css/ai-tutor.css');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
   const chemistryReferenceReviewResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/chemistry-english-review.js');
   const mathMemoResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/math-memo.js');
@@ -124,10 +117,7 @@ try {
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/performance-analytics.js'"), 'Service worker must precache performance analytics');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-study-plan.js'"), 'Service worker must precache the adaptive study planner');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/advanced-question-bank.js'"), 'Service worker must precache the expanded question bank');
-  assert.ok(serviceWorkerSource.includes("'./assets/js/features/ai-tutor.js'"), 'Service worker must precache the universal AI tutor');
-  assert.ok(serviceWorkerSource.includes("'./assets/css/ai-tutor.css'"), 'Service worker must precache the AI tutor stylesheet');
-
-  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/advanced-question-bank.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js', './assets/js/features/ai-tutor.js']) {
+  for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/advanced-question-bank.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
 
@@ -145,8 +135,6 @@ try {
   assert.match(toolsSource, /const ai=\(\)=>getAI\(\)/, 'Study tools must resolve the AI client when an action runs');
   assert.doesNotMatch(toolsSource, /const S=state,\s*AI=getAI\(\)/, 'Study tools must not capture an unavailable AI client during startup');
   assert.equal(englishCourseResponse.status(), 200, 'English course module must be served');
-  assert.equal(aiTutorResponse.status(), 200, 'Universal AI tutor module must be served');
-  assert.equal(aiTutorCssResponse.status(), 200, 'Universal AI tutor stylesheet must be served');
   assert.equal(englishLearningPathResponse.status(), 200, 'Separate English learning path module must be served');
   assert.equal(subjectCoursesResponse.status(), 200, '2027 subject courses module must be served');
   const subjectCoursesSource = await subjectCoursesResponse.text();
@@ -511,7 +499,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.StudyMinistryLibrary?.init), 'function', 'Ministry library module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.ecRender), 'function', 'English course renderer must be available to tab navigation');
   assert.equal(await page.evaluate(() => typeof window.StudyEnglishCoach?.init), 'function', 'English coach module must expose its initializer');
-  assert.equal(await page.evaluate(() => typeof window.StudyAITutor?.init), 'function', 'Universal AI tutor module must expose its initializer');
+  assert.equal(await page.evaluate(() => typeof window.StudyAITutor), 'undefined', 'The removed AI tutor must not initialize in the student interface');
   assert.equal(await page.evaluate(() => typeof window.StudyPreferences?.init), 'function', 'Preferences module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.StudySchedule?.init), 'function', 'Schedule module must expose its initializer');
   assert.equal(await page.evaluate(() => typeof window.activateTab), 'function', 'Navigation module must expose tab activation');
@@ -546,26 +534,13 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 21, 'All 21 primary tabs, including the on-demand and universal AI teachers, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 20, 'All 20 primary tabs, excluding the removed AI teacher, must remain available');
   await page.locator('[data-tab="mfhamtshTeacher"]').click();
   await page.locator('#mfhamtshTeacher h2').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#mfhamtshTeacher .mfhamtsh-subject-card').count(), 5, 'On-demand teacher must show the five core subjects for the math track');
   await page.locator('#mfhamtshTeacher [data-go-tab="physics2027"]').first().click();
   await page.locator('#physics2027').waitFor({ state: 'visible' });
   await page.locator('#studyFromZeroRoot').waitFor({ state: 'visible' });
-  await page.locator('[data-tab="aiTutor"]').click();
-  await page.locator('#aiTutorRoot .ai-tutor-hero').waitFor({ state: 'visible' });
-  await page.locator('#aiTutorSubject').selectOption('physics2027');
-  await page.locator('#aiTutorMode').selectOption('solve');
-  await page.locator('#aiTutorInput').fill('اشرح لي طريقة حل مسألة في قانون أوم.');
-  await page.locator('#aiTutorSend').click();
-  await page.locator('#aiTutorLog .ai-tutor-message.is-assistant').waitFor({ state: 'visible' });
-  assert.match(JSON.stringify(tutorRequestBody?.input || []), /الفيزياء/);
-  assert.match(JSON.stringify(tutorRequestBody?.input || []), /حل مسألة خطوة بخطوة/);
-  assert.match(JSON.stringify(tutorRequestBody?.input || []), /قانون أوم/);
-  assert.equal(await page.locator('#aiTutorLog .ai-tutor-message.is-assistant').count(), 1, 'AI tutor must render the mocked teacher response');
-  await page.locator('#aiTutorClear').click();
-  assert.equal(await page.locator('#aiTutorLog .ai-tutor-message').count(), 0, 'AI tutor clear action must remove the temporary conversation');
   await page.locator('[data-tab="home"]').click();
   const academicQuestionAudit = await page.evaluate(() => {
     const subjects = [

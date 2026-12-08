@@ -1798,8 +1798,8 @@ try {
     'Present Perfect Simple / Present Perfect Continuous / Present Perfect Passive',
     'Reported Speech: Statements, Commands and Requests',
     'Modals of Deduction (Present and Past) / should have for Regret and Blame',
-    'Compound Adjectives / -ed and -ing Adjectives',
-    'Causative: have / get something done; make / let / allow',
+    'Adjectives (including participles as adjectives) / Compound Adjectives',
+    'Causative Verbs: have / get in various tenses',
     'Reported Questions (Yes/No and Wh- Questions)'
   ];
   assert.deepEqual(
@@ -1819,12 +1819,12 @@ try {
     [],
     'Every English course question must have four unique choices, a valid answer index, and an explanation'
   );
-  assert.ok(englishQuestions.some(question => question.question.includes('made the students')),
-    'English bank must assess make + object + bare infinitive');
-  assert.ok(englishQuestions.some(question => question.options.includes('to use')),
-    'English bank must assess allow + object + to-infinitive');
-  assert.ok(englishQuestions.some(question => question.options.includes('take') && question.question.includes('let us')),
-    'English bank must assess let + object + bare infinitive');
+  assert.ok(englishQuestions.some(question => question.question.includes('science project') && question.options.includes('checked')),
+    'English bank must assess have + object + past participle');
+  assert.ok(englishQuestions.some(question => question.question.includes('school hall') && question.options.includes('decorated')),
+    'English bank must assess have + object + past participle in a progressive construction');
+  assert.ok(englishQuestions.some(question => question.question.includes('new system') && question.options.includes('installed')),
+    'English bank must assess get + object + past participle');
   assert.ok(englishQuestions.some(question => question.options.includes('surprised')),
     'English bank must assess -ed and -ing adjectives');
   assert.ok(englishQuestions.some(question => question.options.includes('must have')),

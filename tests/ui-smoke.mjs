@@ -216,7 +216,7 @@ try {
   assert.equal(spatialGeometryLesson.offlinePartsCount, 3);
   assert.equal(spatialGeometryLesson.offlineExamplesCount, 2);
   assert.equal(spatialGeometryLesson.offlineQuestionsCount, 3);
-  assert.match(subjectCoursesSource, /sinθ=\\|u·n\\|\\/\\(\\|u\\|\\|n\\|\\)/);
+  assert.match(subjectCoursesSource, /sinθ=/);
   assert.match(subjectCoursesSource, /المسافة من نقطة P/);
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');

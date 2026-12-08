@@ -94,17 +94,27 @@ async function handleAI(request, env) {
   }
 
   let upstream;
-  try {
-    upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY
-      },
-      body: JSON.stringify(requestBody)
-    });
-  } catch {
-    return json({ error: { code: "provider_unavailable" } }, 502);
+  // Retry once for transient provider/network failures, but never retry quota errors.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY
+        },
+        body: JSON.stringify(requestBody)
+      });
+    } catch {
+      if (attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        continue;
+      }
+      return json({ error: { code: "provider_unavailable" } }, 502);
+    }
+
+    if (![500, 502, 503, 504].includes(upstream.status) || attempt === 1) break;
+    await new Promise(resolve => setTimeout(resolve, 500));
   }
 
   if (!upstream.ok) {
@@ -119,6 +129,9 @@ async function handleAI(request, env) {
     }
     if (upstream.status === 401 || upstream.status === 403) {
       return json({ error: { code: "invalid_api_key", ...diagnostics } }, 502);
+    }
+    if ([500, 502, 503, 504].includes(upstream.status)) {
+      return json({ error: { code: "provider_unavailable", ...diagnostics } }, 503);
     }
     return json({ error: { code: "provider_error", ...diagnostics } }, 502);
   }

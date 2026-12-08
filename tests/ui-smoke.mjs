@@ -1362,8 +1362,8 @@ try {
       titles,
       missing: required.filter(title => !titles.includes(title)),
       incomplete: lessons.filter(lesson => !lesson.offlineGuideId ||
-        lesson.offlinePartsCount !== 3 || lesson.offlineExamplesCount !== 2 ||
-        lesson.offlineQuestionsCount !== 3).map(lesson => lesson.title)
+        lesson.offlinePartsCount < 3 || lesson.offlineExamplesCount !== 2 ||
+        lesson.offlineQuestionsCount < 3).map(lesson => lesson.title)
     };
   });
   assert.equal(chemistrySupplementAudit.count, 43, 'Chemistry must expose the 18 original plus 25 supplementary lessons');

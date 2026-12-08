@@ -611,6 +611,14 @@ try {
   assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 27, 'All 27 Physics topics must offer expanded AI explanations');
   assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 27, 'Every Physics lesson must provide a quick final summary');
   assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().length), 8, 'Physics reference data must expose all eight chapter assessments');
+  const physicsChapterTitles = await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().map(chapter => chapter.chapter));
+  const requiredPhysicsTopics = ['التيار الكهربي','التأثير المغناطيسي','الحث الكهرومغناطيسي','دوائر التيار المتردد',
+    'ازدواجية الموجة والجسيم','الأطياف الذرية','الليزر','الإلكترونيات الحديثة'];
+  assert.deepEqual(requiredPhysicsTopics.map((topic,index) => physicsChapterTitles[index]?.includes(topic)),
+    requiredPhysicsTopics.map(() => true), 'Physics chapter sequence must match the 2026/2027 Ministry textbook outline');
+  const physicsUnits = await page.evaluate(() => [...new Set(window.StudyPhysicsReference.getLessons().map(lesson => lesson.unit))]);
+  assert.deepEqual(physicsUnits, ['الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية','الوحدة الثانية: مقدمة في الفيزياء الحديثة'],
+    'Physics reference must contain the two Ministry textbook units');
   const physicsTopicAudit = await page.evaluate(() => window.StudyPhysicsReference.getLessons().map(lesson => lesson.title));
   for (const title of ['المحرك الكهربي','الأميتر الحراري','الدائرة المهتزة LC','دائرة الرنين',
     'إشعاع الجسم الأسود وفرض بلانك','الانبعاث الحراري للإلكترونات','ظاهرة كومتون',

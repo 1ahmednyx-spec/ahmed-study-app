@@ -1809,6 +1809,10 @@ try {
   );
   assert.ok(englishQuestions.some(question => question.question.includes('made the students')),
     'English bank must assess make + object + bare infinitive');
+  assert.ok(englishQuestions.some(question => question.options.includes('to use')),
+    'English bank must assess allow + object + to-infinitive');
+  assert.ok(englishQuestions.some(question => question.options.includes('take') && question.question.includes('let us')),
+    'English bank must assess let + object + bare infinitive');
   assert.ok(englishQuestions.some(question => question.options.includes('surprised')),
     'English bank must assess -ed and -ing adjectives');
   assert.ok(englishQuestions.some(question => question.options.includes('must have')),

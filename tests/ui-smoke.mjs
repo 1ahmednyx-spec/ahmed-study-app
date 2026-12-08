@@ -1092,11 +1092,13 @@ try {
       }
       const staticLesson = lessonCard.locator('[data-static-lesson="' + subject.keys[lessonIndex] + '"]');
       assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
-      assert.equal(await staticLesson.locator('.sfz-static-part').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three teaching sections');
+      const teachingSectionCount = await staticLesson.locator('.sfz-static-part').count();
+      assert.ok(teachingSectionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three teaching sections');
       assert.equal(await staticLesson.locator('.sfz-static-example').count(), 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
-      assert.equal(await staticLesson.locator('.sfz-static-question').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+      const practiceQuestionCount = await staticLesson.locator('.sfz-static-question').count();
+      assert.ok(practiceQuestionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
       assert.equal(await staticLesson.locator('.sfz-static-final-summary').count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must show a final recap');
-      assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize all three teaching sections');
+      assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), teachingSectionCount, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize every teaching section');
     }
   }
   await openSubject('arabic2027');

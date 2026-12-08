@@ -132,6 +132,7 @@ function renderTrackSubjects(){
   $('#trackAdditionalHeading').textContent='مواد أخرى متاحة على المنصة';
   additionalSection.hidden=config.additional.length===0;
 }
+window.trackSubjectsRender=renderTrackSubjects;
 
 function fillSubj(){
   const o=SUBJ[S.track].concat('مادة أخرى').map(s=>`<option>${esc(s)}</option>`).join('');

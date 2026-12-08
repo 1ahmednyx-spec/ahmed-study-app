@@ -101,7 +101,8 @@
             '<label>نوع السؤال<select id="customBankType"><option value="">كل الأنواع</option></select></label>' +
             '<label>عدد الأسئلة<select id="customBankCount"><option value="5">5 أسئلة</option><option value="10" selected>10 أسئلة</option><option value="15">15 سؤالًا</option></select></label>' +
           '</div><div class="custom-bank-footer"><span id="customBankAvailability" class="hint" aria-live="polite"></span><button type="button" class="p" id="customBankStart">ابدأ التدريب المخصص</button></div>' +
-        '</section>' +\n        '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
+        '</section>' +
+        '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
         '<div class="self-test-subject-grid">' + SUBJECTS.map(subject => {
           const bank = bankFor(subject.id);
           const attempts = state.selfTestHistory.filter(item => item.subjectId === subject.id);

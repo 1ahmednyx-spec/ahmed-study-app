@@ -1569,7 +1569,27 @@ try {
   await englishReview.locator('input[name="eng-q0"][value="1"]').check();
   await englishReview.locator('[data-review-check="0"]').click();
   await englishReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
-  assert.ok(await page.locator('#ecUnitList').getByText('محاور للمذاكرة وليست قائمة رسمية بعناوين الدروس').count() > 0, 'Unit details must identify lesson prompts as unverified official titles');
+  const ministryEnglishUnits = await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog());
+  assert.equal(ministryEnglishUnits.length, 12, 'English first- and second-term course must expose all 12 Ministry units');
+  assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.name), [
+    'Inside the World of Care', 'The Power of Machines', 'Protect Nature, Protect Future',
+    'Marine Life', 'From Muscles to Mindset', "Let's Hang Out!"
+  ], 'English first-term unit titles must match the 2026/2027 annual textbook contents');
+  assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 2).map(unit => unit.name), [
+    'At the Airport', 'A Journey Through Time', "The Universe's Mysteries",
+    "Peoples' Hospitality and Kindness", 'Literature', 'University Life'
+  ], 'English second-term unit titles must match the 2026/2027 annual textbook contents');
+  const englishReaderTitles = await page.locator('#ecReaderList details.course-unit summary b').allTextContents();
+  assert.deepEqual(englishReaderTitles.map(title => title.replace(/^Chapter \\d+:\\s*/, '')), [
+    'The Arrival at Marseilles', 'A Treacherous Plot', 'Betrayal and Arrest',
+    "The Prison of Château d'If", 'A Ray of Hope', 'The Secret of the Treasure',
+    'Escape to Freedom', 'The Island of Monte Cristo', 'A New Identity',
+    'Justice and Revenge', 'The Fall of the Guilty', 'A New Dawn'
+  ], 'All 12 Count of Monte Cristo reader chapter titles must match the annual textbook contents');
+  const secondTermEnglishUnit = page.locator('#ecUnitList [data-ec-unit="7"]');
+  await secondTermEnglishUnit.locator(':scope > summary').click();
+  assert.ok(!(await secondTermEnglishUnit.innerText()).includes('مسودة غير مؤكدة'), 'Verified second-term English units must not be labelled as unconfirmed drafts');
+  assert.ok((await secondTermEnglishUnit.locator('.course-unit-body').innerText()).includes('فهرس كتاب الوزارة السنوي 2026/2027'), 'English unit detail must cite the verified annual textbook scope');
   assert.ok(await page.locator('#english2027').getByText('فهرس مساعد غير رسمي').count() === 1, 'Supplementary curriculum index must be labeled unofficial');
   await page.locator('#ecWord').fill('caregiver');
   await page.locator('#ecMeaning').fill('مقدم رعاية');

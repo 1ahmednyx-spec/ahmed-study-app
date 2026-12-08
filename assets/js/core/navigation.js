@@ -33,6 +33,7 @@
     });
 
     if (id === 'allSubjects2027') {
+      if (typeof window.trackSubjectsRender === 'function') window.trackSubjectsRender();
       const hub = $('#allSubjectsHub');
       if (hub) hub.hidden = Boolean(subjectId);
       subjectIds.forEach(subjectSectionId => {

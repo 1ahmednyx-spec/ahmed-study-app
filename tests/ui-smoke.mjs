@@ -1333,7 +1333,7 @@ try {
   assert.equal(await page.locator('#chemistry2027').isVisible(), true, 'Selecting Chemistry from the hub must open the Chemistry page');
   const chemistryStudyMap = page.locator('#chemistry2027 [data-sfz-course-map]');
   assert.equal(await chemistryStudyMap.count(), 1, 'Chemistry must display its Study From Zero map');
-  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 43, 'The Chemistry Study From Zero map must link all 43 curriculum lessons');
+  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 50, 'The Chemistry Study From Zero map must link all 50 curriculum lessons');
   const chemistryOfflineCatalogCount = await page.evaluate(() => {
     const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
     return course ? course.units.flatMap(unit => unit.lessons).filter(lesson =>
@@ -1341,7 +1341,7 @@ try {
       lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount >= 3
     ).length : 0;
   });
-  assert.equal(chemistryOfflineCatalogCount, 43, 'Study From Zero must reuse all 43 expanded Chemistry lessons');
+  assert.equal(chemistryOfflineCatalogCount, 50, 'Study From Zero must reuse all 50 expanded Chemistry lessons');
   assert.ok(await chemistryStudyMap.getByText('3 أجزاء شرح · 2 أمثلة محلولة · 3 أسئلة مفسرة').count() >= 1, 'Chemistry lesson links must show the existing detailed content counts');
   const chemistrySupplementAudit = await page.evaluate(() => {
     const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
@@ -1355,7 +1355,14 @@ try {
       'تطبيقات التحليل الكهربي: الطلاء وتنقية النحاس',
       'الفينولات والتمييز بينها وبين الكحولات',
       'الإسترات: التكوين والتسمية',
-      'كيمياء الحديد: الخامات والاستخلاص والتفاعلات'
+      'كيمياء الحديد: الخامات والاستخلاص والتفاعلات',
+      'الألكانات: التركيب والتسمية والتصاوغ',
+      'الميثان: التركيب والخواص والتفاعلات',
+      'الألكينات: التركيب والتسمية وتفاعلات الإضافة',
+      'الألكاينات والإيثاين',
+      'الهيدروكربونات الحلقية المشبعة',
+      'البنزين والهيدروكربونات الأروماتية',
+      'مشتقات البنزين وتسميتها'
     ];
     return {
       count: lessons.length,
@@ -1366,9 +1373,17 @@ try {
         lesson.offlineQuestionsCount < 3).map(lesson => lesson.title)
     };
   });
-  assert.equal(chemistrySupplementAudit.count, 43, 'Chemistry must expose the 18 original plus 25 supplementary lessons');
+  assert.equal(chemistrySupplementAudit.count, 50, 'Chemistry must expose the 18 original plus 32 supplementary lessons');
   assert.deepEqual(chemistrySupplementAudit.missing, [], 'Chemistry must expose all targeted official curriculum topics');
   assert.deepEqual(chemistrySupplementAudit.incomplete, [], 'Every Chemistry lesson must have three guide parts, two worked examples, and three explained questions');
+  assert.ok(subjectCoursesSource.includes('قطب بلاتين مغطى بطبقة من البلاتين الأسود'),
+    'Standard hydrogen electrode lesson must include the official platinum electrode and conditions');
+  assert.ok(subjectCoursesSource.includes('0.34 − (−0.76) = 1.10 V'),
+    'Cell EMF example must use the Ministry Daniell cell values');
+  assert.doesNotMatch(subjectCoursesSource, /خلايا الوقود/,
+    'Fuel cells must not be presented as required Ministry Chemistry content');
+  assert.ok(subjectCoursesSource.includes('أثناء التفريغ تتحرك أيونات Li⁺ من المصعد إلى المهبط'),
+    'Lithium-ion battery lesson must state the discharge direction from the Ministry book');
 
   const ionicEquilibriumUnit = chemistryStudyMap.locator('details.sfz-course-unit').filter({hasText:'استكمال الباب الثالث: الاتزان الأيوني'});
   await ionicEquilibriumUnit.locator(':scope > summary').click();
@@ -1380,6 +1395,17 @@ try {
   assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-part').count(), 3, 'The Ksp lesson must render all three deep-guide parts');
   assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-example').count(), 2, 'The Ksp lesson must render two worked examples');
   assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-question').count(), 3, 'The Ksp lesson must render three explained practice questions');
+  const organicUnit = chemistryStudyMap.locator('details.sfz-course-unit').filter({hasText:'استكمال الباب الخامس: مشتقات الهيدروكربونات'});
+  await organicUnit.locator(':scope > summary').click();
+  const benzeneLink = organicUnit.locator('[data-sfz-open-subject]').filter({hasText:'البنزين والهيدروكربونات الأروماتية'});
+  assert.equal(await benzeneLink.count(), 1, 'Chemistry map must include the benzene lesson');
+  await benzeneLink.click();
+  const benzeneLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').filter({hasText:'البنزين والهيدروكربونات الأروماتية'});
+  assert.equal(await benzeneLesson.evaluate(element => element.open), true, 'Opening benzene from the map must open its matching lesson');
+  const benzeneGuide = benzeneLesson.locator('[data-static-lesson="chemistry2027-7-15"]');
+  assert.equal(await benzeneGuide.locator('.sfz-static-part').count(), 3, 'Benzene guide must render three explanation parts');
+  assert.equal(await benzeneGuide.locator('.sfz-static-example').count(), 2, 'Benzene guide must render two worked examples');
+  assert.equal(await benzeneGuide.locator('.sfz-static-question').count(), 3, 'Benzene guide must render three explained questions');
   await chemistryStudyMap.locator('details.sfz-course-unit').first().locator(':scope > summary').click();
   await chemistryStudyMap.locator('[data-sfz-open-subject]').first().click();
   const linkedChemistryLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();

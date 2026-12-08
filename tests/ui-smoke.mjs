@@ -1162,7 +1162,16 @@ try {
       assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
       const teachingSectionCount = await staticLesson.locator('.sfz-static-part').count();
       assert.ok(teachingSectionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three teaching sections');
-      assert.equal(await staticLesson.locator('.sfz-static-example').count(), 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
+      const workedExampleCount = await staticLesson.locator('.sfz-static-part').evaluateAll(parts =>
+        parts.reduce((count, part) => {
+          const articleExamples = part.querySelectorAll('.sfz-static-example').length;
+          const inlineHeadings = Array.from(part.querySelectorAll('h4')).filter(heading =>
+            /^مثال\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
+          ).length;
+          return count + articleExamples + inlineHeadings;
+        }, 0)
+      );
+      assert.equal(workedExampleCount, 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
       const practiceQuestionCount = await staticLesson.locator('.sfz-static-question').count();
       assert.ok(practiceQuestionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
       assert.equal(await staticLesson.locator('.sfz-static-final-summary').count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must show a final recap');
@@ -1760,6 +1769,50 @@ try {
   await englishReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
   const ministryEnglishUnits = await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog());
   assert.equal(ministryEnglishUnits.length, 12, 'English study planner must retain all 12 unit slots');
+  const expectedEnglishTermOneLessons = [
+    ['My Day in the Hospital','Emergency Call','Tired Hands, Caring Hearts','Beyond the White Coat','My Blog Post'],
+    ['Machines in Egypt: Past and Present','Technical Support Call','The Role of Machines','Our Machine-Driven World','For or Against?'],
+    ['Climate Justice and Global Activism','An Interview with a Meteorologist','Climate Change and Coastal Cities','Global Climate','How to Help Our Environment'],
+    ['A Colorful Underwater City','The Ocean’s Gentle Giants','The Underwater World','Into the Depth of the Ocean','Ocean Legends and Storytelling'],
+    ['Discover Your Future!','Skills for the Future','The Rapid Change in Technology','The Power of Human Connection','Life in the Year 2050: My AI Assistant'],
+    ['An Embarrassing Moment','The Power of Socializing','A Beautiful Day with Friends','Why Hanging Out Matters','Tell the World What You Saw!']
+  ];
+  assert.deepEqual(
+    ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.lessons),
+    expectedEnglishTermOneLessons,
+    'The six verified first-term English units must use the actual lesson titles rather than generic placeholders'
+  );
+  const expectedEnglishGrammar = [
+    'Present Perfect Simple / Present Perfect Continuous / Present Perfect Passive',
+    'Reported Speech: Statements, Commands and Requests',
+    'Modals of Deduction (Present and Past) / should have for Regret and Blame',
+    'Compound Adjectives / -ed and -ing Adjectives',
+    'Causative: have / get something done; make / let / allow',
+    'Reported Questions (Yes/No and Wh- Questions)'
+  ];
+  assert.deepEqual(
+    ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.grammar),
+    expectedEnglishGrammar,
+    'First-term English grammar labels must reflect the verified teaching scope'
+  );
+  const englishQuestions = await page.evaluate(() => window.StudyEnglishCourse.getExamQuestions());
+  assert.equal(englishQuestions.length, 40, 'English course question bank must expose all 40 reviewed questions');
+  assert.deepEqual(
+    englishQuestions.filter(question =>
+      !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set(question.options).size !== 4 || !Number.isInteger(question.answer) ||
+      question.answer < 0 || question.answer > 3 ||
+      typeof question.explanation !== 'string' || question.explanation.trim().length < 10
+    ).map(question => question.id),
+    [],
+    'Every English course question must have four unique choices, a valid answer index, and an explanation'
+  );
+  assert.ok(englishQuestions.some(question => question.question.includes('made the students')),
+    'English bank must assess make + object + bare infinitive');
+  assert.ok(englishQuestions.some(question => question.question.includes('surprised')),
+    'English bank must assess -ed and -ing adjectives');
+  assert.ok(englishQuestions.some(question => question.question.includes('must have')),
+    'English bank must assess past-time modal deduction');
   assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.name), [
     'Inside the World of Care', 'The Power of Machines', 'Protect Nature, Protect Future',
     'Marine Life', 'From Muscles to Mindset', "Let's Hang Out!"

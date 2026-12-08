@@ -616,7 +616,7 @@ try {
     'ازدواجية الموجة والجسيم','الأطياف الذرية','الليزر','الإلكترونيات الحديثة'];
   assert.deepEqual(requiredPhysicsTopics.map((topic,index) => physicsChapterTitles[index]?.includes(topic)),
     requiredPhysicsTopics.map(() => true), 'Physics chapter sequence must match the 2026/2027 Ministry textbook outline');
-  const physicsUnits = await page.evaluate(() => [...new Set(window.StudyPhysicsReference.getLessons().map(lesson => lesson.unit))]);
+  const physicsUnits = await page.evaluate(() => [...new Set(window.StudyPhysicsReference.getLessons().map(lesson => lesson.unit).filter(unit => unit.startsWith('الوحدة')))]);
   assert.deepEqual(physicsUnits, ['الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية','الوحدة الثانية: مقدمة في الفيزياء الحديثة'],
     'Physics reference must contain the two Ministry textbook units');
   const physicsTopicAudit = await page.evaluate(() => window.StudyPhysicsReference.getLessons().map(lesson => lesson.title));

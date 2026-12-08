@@ -148,7 +148,7 @@ try {
 
   // Every offline subject lesson must expose accurate guide counts, four-option questions, answers, and explanations.
   const offlineGuideCatalogAudit = await page.evaluate(() => {
-    const expectedCounts = { arabic2027: 51, chemistry2027: 50, biology2027: 31, math2027: 41 };
+    const expectedCounts = { arabic2027: 51, chemistry2027: 50, biology2027: 31, math2027: 43 };
     const catalog = window.StudySubjectCourses.getCourseCatalog();
     return Object.entries(expectedCounts).map(([subjectId, expectedCount]) => {
       const course = catalog.find(item => item.id === subjectId);
@@ -181,7 +181,7 @@ try {
   );
   assert.ok(mathCourseCatalog, '2027 mathematics course must be available in the course catalog');
   const mathCourseLessons = mathCourseCatalog.units.flatMap(unit => unit.lessons);
-  assert.equal(mathCourseLessons.length, 41, 'Mathematics course must retain its reviewed 41 lesson entries');
+  assert.equal(mathCourseLessons.length, 43, 'Mathematics course must include the two newly completed curriculum coverage lessons');
   for (const lesson of mathCourseLessons) {
     assert.equal(lesson.options.length, 4, 'Every mathematics lesson must have four answer options: ' + lesson.title);
     assert.ok(Number.isInteger(lesson.answer) && lesson.answer >= 0 && lesson.answer < 4,
@@ -199,6 +199,25 @@ try {
     'The offline vectors guide must teach the scalar triple product and determinant form');
   assert.match(subjectCoursesSource, /القيمة المطلقة للمقدار تساوي حجم متوازي السطوح/,
     'The offline vectors guide must connect the absolute scalar triple product to volume');
+  const binomialCoverageLesson = mathCourseLessons.find(lesson => lesson.title === 'الحد الأوسط والحد الخالي من س وأكبر حد');
+  assert.ok(binomialCoverageLesson, 'Binomial middle term, free term, and greatest term coverage must exist');
+  assert.equal(binomialCoverageLesson.options[binomialCoverageLesson.answer], '160س³');
+  assert.equal(binomialCoverageLesson.offlineGuideId, 'math-binomial-middle-free-greatest');
+  assert.equal(binomialCoverageLesson.offlinePartsCount, 3);
+  assert.equal(binomialCoverageLesson.offlineExamplesCount, 2);
+  assert.equal(binomialCoverageLesson.offlineQuestionsCount, 3);
+  assert.match(subjectCoursesSource, /الحد الخالي من س/);
+  assert.match(subjectCoursesSource, /نسبة الحد التالي إلى السابق/);
+
+  const spatialGeometryLesson = mathCourseLessons.find(lesson => lesson.title === 'زوايا وأوضاع المستقيمات والمستويات والمسافات');
+  assert.ok(spatialGeometryLesson, 'Spatial line and plane angles, positions, and distances coverage must exist');
+  assert.equal(spatialGeometryLesson.options[spatialGeometryLesson.answer], '90°');
+  assert.equal(spatialGeometryLesson.offlineGuideId, 'math-line-plane-angles-distances');
+  assert.equal(spatialGeometryLesson.offlinePartsCount, 3);
+  assert.equal(spatialGeometryLesson.offlineExamplesCount, 2);
+  assert.equal(spatialGeometryLesson.offlineQuestionsCount, 3);
+  assert.match(subjectCoursesSource, /sin θ = \|u·n\| \/ \(\|u\|\|n\|\)/);
+  assert.match(subjectCoursesSource, /المسافة من نقطة P/);
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,

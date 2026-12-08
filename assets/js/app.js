@@ -168,6 +168,7 @@ window.StudyMinistryLibrary.init();
 const teacherPlatforms = window.StudyTeacherPlatforms.init({state:S,save,escapeHtml:esc,showAlert});
 window.teacherPlatformsRender=teacherPlatforms.render;
 window.StudyPastExamArchive.init();
+window.pastExamArchiveRender=window.StudyPastExamArchive.init;
 
 const {render:renderMist}=window.StudyMistakes.init({state:S,save,uid,today,addDays,escapeHtml:esc});
 

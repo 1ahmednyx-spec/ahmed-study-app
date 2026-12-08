@@ -218,6 +218,12 @@ try {
   assert.equal(spatialGeometryLesson.offlineQuestionsCount, 3);
   assert.match(subjectCoursesSource, /sinθ=/);
   assert.match(subjectCoursesSource, /المسافة من نقطة P/);
+  const mathGuideIds = mathCourseLessons.map(lesson => lesson.offlineGuideId);
+  assert.equal(new Set(mathGuideIds).size, mathGuideIds.length,
+    'Every mathematics lesson must have a unique offline guide ID so progress cannot leak between lessons');
+  const areaApplicationsLesson = mathCourseLessons.find(lesson => lesson.title === 'تطبيقات التكامل المحدد');
+  assert.equal(areaApplicationsLesson.offlineGuideId, 'math-definite-integral-area-applications',
+    'Area-between-curves guide must have its own independent progress identity');
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,

@@ -458,7 +458,7 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 18, 'All 18 primary tabs, including the combined 2027 subjects section, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 19, 'All 19 primary tabs, including the combined 2027 subjects section, must remain available');
   const academicQuestionAudit = await page.evaluate(() => {
     const subjects = [
       ['arabic2027', () => window.StudySubjectCourses.getExamQuestions('arabic2027')],

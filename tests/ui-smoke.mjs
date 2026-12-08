@@ -1682,7 +1682,7 @@ try {
   assert.equal(await cubeRootsGuide.locator('.sfz-static-part').count(), 3, 'Cube-roots-of-unity guide must have three structured teaching parts');
   assert.equal(await cubeRootsGuide.locator('.sfz-static-example').count(), 2, 'Cube-roots-of-unity guide must have two worked examples');
   assert.equal(await cubeRootsGuide.locator('.sfz-static-question').count(), 3, 'Cube-roots-of-unity guide must have three explained questions');
-  const cubeRootsText = await cubeRootsGuide.innerText();
+  const cubeRootsText = (await cubeRootsGuide.textContent()).replace(/\\s+/g, ' ');
   for (const term of ['z³ − 1', 'ω = −1/2 + (√3/2)i', 'ω² = −1/2 − (√3/2)i', '1 + ω + ω² = 0', 'ω³ = 1']) {
     assert.ok(cubeRootsText.includes(term), 'Cube-roots-of-unity guide must explain ' + term);
   }

@@ -50,6 +50,7 @@
     if (id === 'sched' && typeof window.smartStudyPlanRender === 'function') window.smartStudyPlanRender();
     if (id === 'reviewCenter' && typeof window.smartReviewRender === 'function') window.smartReviewRender();
     if (id === 'studyPlanner' && typeof window.smartPlannerRender === 'function') window.smartPlannerRender();
+    if (id === 'pastExamArchive' && typeof window.pastExamArchiveRender === 'function') window.pastExamArchiveRender();
     if (id === 'library' && typeof window.ministryLibraryRender === 'function') window.ministryLibraryRender();
 
     if (subjectId && ['arabic2027','chemistry2027','physics2027','math2027','biology2027'].includes(subjectId) && typeof window.subjectCourseRender === 'function') {

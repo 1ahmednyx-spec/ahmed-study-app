@@ -1,7 +1,7 @@
 /* Main navigation */
 (function () {
   const subjectIds = ['arabic2027', 'english2027', 'math2027', 'chemistry2027', 'physics2027', 'biology2027'];
-  const ids = ['home', 'studyFromZero', 'allSubjects2027', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'studyPlanner', 'tools', 'eng', 'library', 'englishPath', 'physicsMemo', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
+  const ids = ['home', 'studyFromZero', 'allSubjects2027', 'sched', 'notes', 'chat', 'aiTutor', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'studyPlanner', 'tools', 'eng', 'library', 'englishPath', 'physicsMemo', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
   const $ = selector => document.querySelector(selector);
 
   const subjectDetailTabs = ['arabicMemo', 'englishMemo', 'mathMemo', 'physicsMemo', 'chemistryMemo', 'biologyMemo', 'arabicIdeas2027', 'englishIdeas2027', 'mathIdeas2027', 'physicsIdeas2027', 'chemistryIdeas2027', 'biologyIdeas2027'];

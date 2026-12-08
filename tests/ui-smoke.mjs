@@ -1580,7 +1580,7 @@ try {
     "Peoples' Hospitality and Kindness", 'Literature', 'University Life'
   ], 'English second-term unit titles must match the 2026/2027 annual textbook contents');
   const englishReaderTitles = await page.locator('#ecReaderList details.course-unit summary b').allTextContents();
-  assert.deepEqual(englishReaderTitles.map(title => title.replace(/^Chapter \\d+:\\s*/, '')), [
+  assert.deepEqual(englishReaderTitles.map(title => title.replace(/^Chapter \d+:\s*/, '')), [
     'The Arrival at Marseilles', 'A Treacherous Plot', 'Betrayal and Arrest',
     "The Prison of Château d'If", 'A Ray of Hope', 'The Secret of the Treasure',
     'Escape to Freedom', 'The Island of Monte Cristo', 'A New Identity',

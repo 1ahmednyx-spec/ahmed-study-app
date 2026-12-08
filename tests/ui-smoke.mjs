@@ -1242,7 +1242,7 @@ try {
   }
   const days16 = await readDaysGuideText(16);
   assert.ok(days16.includes('البسيط') && days16.includes('يتخلف عن الدروس'),
-    'Chapter 16 must accurately describe the student's repeated prosody mistake and withdrawal from lessons');
+    "Chapter 16 must accurately describe the student's repeated prosody mistake and withdrawal from lessons");
   assert.ok(!days16.includes('الوشاية والقطيعة'),
     'Chapter 16 must not attribute the students’ distancing to unsupported whistleblowing');
   const days17 = await readDaysGuideText(17);

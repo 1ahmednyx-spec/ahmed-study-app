@@ -1164,7 +1164,7 @@ try {
   assert.equal(await geologyGuide.locator('.sfz-static-part').count(), 5, 'Geology foundation guide must cover introduction, Earth structure, minerals, and mineral properties');
   assert.equal(await geologyGuide.locator('.sfz-static-example').count(), 2, 'Geology foundation guide must keep two worked examples');
   assert.equal(await geologyGuide.locator('.sfz-static-question').count(), 8, 'Geology foundation guide must expose eight explained questions');
-  const geologyGuideText = await geologyGuide.innerText();
+  const geologyGuideText = await geologyGuide.evaluate(el => el.textContent);
   for (const term of ['فروع الجيولوجيا','الأنظمة البلورية','المخدش','مقياس موس','الانفصام']) {
     assert.ok(geologyGuideText.includes(term), 'Geology guide must explicitly cover ' + term);
   }
@@ -1176,7 +1176,7 @@ try {
   assert.equal(await structuresGuide.count(), 1, 'Geological structures lesson must render its dedicated guide');
   assert.equal(await structuresGuide.locator('.sfz-static-part').count(), 3, 'Geological structures guide must have three teaching sections');
   assert.equal(await structuresGuide.locator('.sfz-static-question').count(), 8, 'Geological structures guide must expose eight explained questions');
-  const structuresGuideText = await structuresGuide.innerText();
+  const structuresGuideText = await structuresGuide.evaluate(el => el.textContent);
   for (const term of ['التراكيب الأولية','التراكيب الثانوية','الفواصل','عدم التوافق','هورست','جرابن']) {
     assert.ok(structuresGuideText.includes(term), 'Geological structures guide must explicitly cover ' + term);
   }

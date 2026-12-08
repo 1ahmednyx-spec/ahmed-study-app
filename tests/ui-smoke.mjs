@@ -162,10 +162,10 @@ try {
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,
     'The parametric derivative question must exclude t=0 where dx/dt is zero');
-  assert.match(parametricDerivativeLesson.explanation, /dx\\/dt ≠ 0/,
+  assert.match(parametricDerivativeLesson.explanation, /dx\/dt ≠ 0/,
     'The parametric derivative explanation must state the nonzero denominator condition');
   const parametricMathMemoSource = await mathMemoResponse.text();
-  assert.match(parametricMathMemoSource, /بشرط أن دس\\/دن ≠ ٠ عند النقطة/,
+  assert.match(parametricMathMemoSource, /بشرط أن دس\/دن ≠ ٠ عند النقطة/,
     'The mathematics memo must state the nonzero dx/dt condition for parametric differentiation');
 
 

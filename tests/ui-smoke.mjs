@@ -1148,6 +1148,30 @@ try {
   assert.equal(biologyOfflineCatalogAudit.count, 31, 'Biology Study From Zero must expose all 31 lesson guides');
   assert.deepEqual(biologyOfflineCatalogAudit.incomplete, [], 'Every Biology guide must include at least three teaching sections, two worked examples, and at least three explained questions');
 
+  await openSubject('biology2027');
+  const geologyCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(24);
+  if (!(await geologyCard.evaluate(el => el.open))) await geologyCard.locator(':scope > summary').click();
+  const geologyGuide = geologyCard.locator('[data-static-lesson="biology-life-earth-sciences"]');
+  assert.equal(await geologyGuide.count(), 1, 'Biology and Earth Sciences lesson must render its dedicated geology guide');
+  assert.equal(await geologyGuide.locator('.sfz-static-part').count(), 5, 'Geology foundation guide must cover introduction, Earth structure, minerals, and mineral properties');
+  assert.equal(await geologyGuide.locator('.sfz-static-example').count(), 2, 'Geology foundation guide must keep two worked examples');
+  assert.equal(await geologyGuide.locator('.sfz-static-question').count(), 8, 'Geology foundation guide must expose eight explained questions');
+  const geologyGuideText = await geologyGuide.innerText();
+  for (const term of ['فروع الجيولوجيا','الأنظمة البلورية','المخدش','مقياس موس','الانفصام']) {
+    assert.ok(geologyGuideText.includes(term), 'Geology guide must explicitly cover ' + term);
+  }
+
+  const structuresCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(26);
+  if (!(await structuresCard.evaluate(el => el.open))) await structuresCard.locator(':scope > summary').click();
+  const structuresGuide = structuresCard.locator('[data-static-lesson="bio-geological-processes"]');
+  assert.equal(await structuresGuide.count(), 1, 'Geological structures lesson must render its dedicated guide');
+  assert.equal(await structuresGuide.locator('.sfz-static-part').count(), 3, 'Geological structures guide must have three teaching sections');
+  assert.equal(await structuresGuide.locator('.sfz-static-question').count(), 8, 'Geological structures guide must expose eight explained questions');
+  const structuresGuideText = await structuresGuide.innerText();
+  for (const term of ['التراكيب الأولية','التراكيب الثانوية','الفواصل','عدم التوافق','هورست','جرابن']) {
+    assert.ok(structuresGuideText.includes(term), 'Geological structures guide must explicitly cover ' + term);
+  }
+
   await openSubject('arabic2027');
   const arabicAddedGuides = [
     {index:16,id:'arabic-novel'},

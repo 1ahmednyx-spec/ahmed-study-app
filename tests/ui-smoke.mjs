@@ -546,7 +546,12 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 20, 'All 20 primary tabs, including the universal AI tutor, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 21, 'All 21 primary tabs, including the on-demand and universal AI teachers, must remain available');
+  await page.locator('[data-tab="mfhamtshTeacher"]').click();
+  await page.locator('#mfhamtshTeacher h2').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#mfhamtshTeacher .mfhamtsh-subject-card').count(), 5, 'On-demand teacher must show the five core subjects for the math track');
+  await page.locator('#mfhamtshTeacher [data-go-tab="physics2027"]').click();
+  await page.locator('#physics2027').waitFor({ state: 'visible' });
   await page.locator('[data-tab="aiTutor"]').click();
   await page.locator('#aiTutorRoot .ai-tutor-hero').waitFor({ state: 'visible' });
   await page.locator('#aiTutorSubject').selectOption('physics2027');

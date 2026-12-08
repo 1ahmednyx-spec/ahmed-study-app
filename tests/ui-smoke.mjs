@@ -146,6 +146,36 @@ try {
   assert.match(subjectCoursesSource, /\['4-4', '6-0'\]/,
     'Biology progress migration must preserve the former fifth molecular-biology lesson');
 
+  // Every offline subject lesson must expose accurate guide counts, four-option questions, answers, and explanations.
+  const offlineGuideCatalogAudit = await page.evaluate(() => {
+    const expectedCounts = { arabic2027: 51, chemistry2027: 50, biology2027: 31, math2027: 41 };
+    const catalog = window.StudySubjectCourses.getCourseCatalog();
+    return Object.entries(expectedCounts).map(([subjectId, expectedCount]) => {
+      const course = catalog.find(item => item.id === subjectId);
+      const lessons = course ? course.units.flatMap(unit => unit.lessons) : [];
+      return {
+        subjectId,
+        expectedCount,
+        actualCount: lessons.length,
+        missingGuides: lessons.filter(lesson =>
+          !lesson.offlineGuideId || lesson.offlinePartsCount < 3 ||
+          lesson.offlineExamplesCount !== 2 || lesson.offlineQuestionsCount < 3
+        ).map(lesson => lesson.title),
+        invalidQuestions: lessons.filter(lesson =>
+          !lesson.question || !Array.isArray(lesson.options) || lesson.options.length !== 4 ||
+          !Number.isInteger(lesson.answer) || lesson.answer < 0 || lesson.answer > 3 || !lesson.feedback
+        ).map(lesson => lesson.title)
+      };
+    });
+  });
+  assert.deepEqual(
+    offlineGuideCatalogAudit.filter(item =>
+      item.actualCount !== item.expectedCount || item.missingGuides.length || item.invalidQuestions.length
+    ),
+    [],
+    'All Arabic, Chemistry, Biology, and Mathematics lessons must report accurate offline guides and valid explained four-option questions'
+  );
+
   const mathCourseCatalog = await page.evaluate(() =>
     window.StudySubjectCourses.getCourseCatalog().find(course => course.id === 'math2027')
   );

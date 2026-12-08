@@ -188,6 +188,17 @@ try {
       'Every mathematics lesson must use a valid answer index: ' + lesson.title);
     assert.ok(lesson.feedback, 'Every mathematics lesson must explain its answer: ' + lesson.title);
   }
+  const vectorProductLesson = mathCourseLessons.find(lesson => lesson.title === 'المتجهات والضرب القياسي والاتجاهي');
+  assert.ok(vectorProductLesson, 'The vectors and products lesson must exist');
+  assert.match(vectorProductLesson.explanation, /الضرب الثلاثي القياسي/);
+  assert.match(vectorProductLesson.explanation, /a·\(b×c\)/);
+  assert.match(vectorProductLesson.question, /الضرب الثلاثي القياسي/);
+  assert.equal(vectorProductLesson.options[vectorProductLesson.answer], '1',
+    'The scalar triple product of the standard unit basis vectors must equal 1');
+  assert.match(subjectCoursesSource, /\[a,b,c\] = a·\(b×c\) = det\(a,b,c\)/,
+    'The offline vectors guide must teach the scalar triple product and determinant form');
+  assert.match(subjectCoursesSource, /القيمة المطلقة للمقدار تساوي حجم متوازي السطوح/,
+    'The offline vectors guide must connect the absolute scalar triple product to volume');
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,

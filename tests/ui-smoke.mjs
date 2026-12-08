@@ -132,7 +132,11 @@ try {
     'Biology progress migration must preserve the former fourth molecular-biology lesson');
   assert.match(subjectCoursesSource, /\['4-4', '6-0'\]/,
     'Biology progress migration must preserve the former fifth molecular-biology lesson');
-  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
+
+  assert.match(subjectCoursesSource, /لكي يظهر التصاوغ الهندسي حول رابطة C=C/,
+    'Geometric-isomerism question must test the full structural condition');
+  assert.match(subjectCoursesSource, /عند زيادة الضغط بتقليل حجم الوعاء مع ثبات درجة الحرارة/,
+    'Le Chatelier pressure explanation must scope pressure shifts to volume changes at constant temperature');  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');

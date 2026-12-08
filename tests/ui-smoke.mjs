@@ -1463,6 +1463,30 @@ try {
   await firstOfflineGuide.locator('[data-sfz-en-check]').first().click();
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-feedback').first().textContent(), /إجابة صحيحة/, 'Offline English practice must explain correct answers');
 
+  const unitTwoOfflineGuide = englishMap.locator('.sfz-english-unit').nth(1).locator('.sfz-english-offline-guide');
+  await unitTwoOfflineGuide.locator(':scope > summary').click();
+  const unitTwoGuideText = await unitTwoOfflineGuide.innerText();
+  assert.ok(unitTwoGuideText.includes('Reported Statements, Commands & Requests'),
+    'English Unit 2 offline guide must cover reported statements, commands, and requests');
+  assert.ok(unitTwoGuideText.includes('asked + object + to + infinitive'),
+    'English Unit 2 offline guide must explain the reported-request pattern');
+
+  const unitFourOfflineGuide = englishMap.locator('.sfz-english-unit').nth(3).locator('.sfz-english-offline-guide');
+  await unitFourOfflineGuide.locator(':scope > summary').click();
+  const unitFourGuideText = await unitFourOfflineGuide.innerText();
+  assert.ok(unitFourGuideText.includes('Participles: an interesting story / an interested student'),
+    'English Unit 4 offline guide must explain participles used as adjectives');
+  assert.ok(unitFourGuideText.includes('The story was so interesting'),
+    'English Unit 4 practice must distinguish -ing and -ed participial adjectives');
+
+  const unitFiveOfflineGuide = englishMap.locator('.sfz-english-unit').nth(4).locator('.sfz-english-offline-guide');
+  await unitFiveOfflineGuide.locator(':scope > summary').click();
+  const unitFiveGuideText = await unitFiveOfflineGuide.innerText();
+  assert.ok(unitFiveGuideText.includes('have/get + object + past participle (V3)'),
+    'English Unit 5 offline guide must focus on have/get causative forms');
+  assert.ok(!unitFiveGuideText.includes('make / let / allow'),
+    'English Unit 5 offline guide must not label other causative patterns as its official grammar focus');
+
   const mockAiLesson = {
     introduction: 'هذه مقدمة توضيحية للدرس.',
     learningGoals: ['فهم الفكرة', 'تطبيق القاعدة'],

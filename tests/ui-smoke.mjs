@@ -1224,6 +1224,43 @@ try {
     assert.equal(await guide.locator('.sfz-static-example').count(), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
     assert.equal(await guide.locator('.sfz-static-question').count(), 3, 'New Arabic lesson ' + item.id + ' must include three explained practice questions');
   }
+  // Academic regression checks for facts corrected against the Ministry story text.
+  const readDaysGuideText = async chapterNumber => {
+    const id = 'arabic-days-chapter-' + String(chapterNumber).padStart(2, '0');
+    const guide = page.locator('#arabic2027 [data-static-lesson="' + id + '"]');
+    assert.equal(await guide.count(), 1, 'Days guide ' + chapterNumber + ' must be present for academic regression checks');
+    return await guide.evaluate(el => el.textContent || '');
+  };
+  const days10 = await readDaysGuideText(10);
+  assert.ok(days10.includes('أخيه الراحل') && days10.includes('مدرسة الطب'),
+    'Chapter 10 must identify the absent older brother and the shared medical-school dream as the reason for sadness');
+  assert.ok(!days10.includes('كان حزينًا لفراق أمه'),
+    'Chapter 10 must not claim that the boy was sad because he was leaving his mother');
+  const days15 = await readDaysGuideText(15);
+  for (const term of ['عمى الحاج علي', 'تكلف التقوى', 'مشهد الطعام']) {
+    assert.ok(days15.includes(term), 'Chapter 15 must explain the Ministry text detail: ' + term);
+  }
+  const days16 = await readDaysGuideText(16);
+  assert.ok(days16.includes('البسيط') && days16.includes('يتخلف عن الدروس'),
+    'Chapter 16 must accurately describe the student's repeated prosody mistake and withdrawal from lessons');
+  assert.ok(!days16.includes('الوشاية'),
+    'Chapter 16 must not attribute the students’ distancing to unsupported whistleblowing');
+  const days17 = await readDaysGuideText(17);
+  assert.ok(days17.includes('الثالثة عشرة') && days17.includes('السوار'),
+    'Chapter 17 must include the boy’s actual age and the bracelet detail');
+  const days18 = await readDaysGuideText(18);
+  assert.ok(days18.includes('الحلوى') && days18.includes('ابن خالته'),
+    'Chapter 18 must explain the quiet resolution through sweets and the cousin’s arrival');
+  assert.ok(!days18.includes('اعتذار بعد خلاف'),
+    'Chapter 18 must not turn the unspoken loneliness episode into an explicit quarrel and apology');
+  const days21 = await readDaysGuideText(21);
+  assert.ok(days21.includes('دلائل الخيرات') && days21.includes('محمد عبده'),
+    'Chapter 21 must identify the dispute with the father and the village’s reference to Muhammad Abdu');
+  const days22 = await readDaysGuideText(22);
+  for (const term of ['الشنقيطي', 'المرصفي', 'الحماسة']) {
+    assert.ok(days22.includes(term), 'Chapter 22 must include the named literary teachers/texts: ' + term);
+  }
+
   await openSubject('chemistry2027');
   const chemistryFirstCard = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
   if (!(await chemistryFirstCard.evaluate(el => el.open))) {

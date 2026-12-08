@@ -1809,9 +1809,9 @@ try {
   );
   assert.ok(englishQuestions.some(question => question.question.includes('made the students')),
     'English bank must assess make + object + bare infinitive');
-  assert.ok(englishQuestions.some(question => question.question.includes('surprised')),
+  assert.ok(englishQuestions.some(question => question.options.includes('surprised')),
     'English bank must assess -ed and -ing adjectives');
-  assert.ok(englishQuestions.some(question => question.question.includes('must have')),
+  assert.ok(englishQuestions.some(question => question.options.includes('must have')),
     'English bank must assess past-time modal deduction');
   assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.name), [
     'Inside the World of Care', 'The Power of Machines', 'Protect Nature, Protect Future',

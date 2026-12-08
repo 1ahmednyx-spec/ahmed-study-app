@@ -11,7 +11,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/app.css">
-<link rel="stylesheet" href="./assets/css/ai-tutor.css">
 </head>
 <body>
 <section id="welcomeScreen" class="welcome-screen" aria-label="الشاشة الترحيبية">
@@ -49,7 +48,6 @@
       <button type="button" role="tab" aria-selected="false" data-tab="teacherPlatforms"><span aria-hidden="true">👨‍🏫</span> منصات المدرسين</button>
       <button type="button" role="tab" aria-selected="false" data-tab="englishPath"><span aria-hidden="true">🌍</span> تعلم الإنجليزية</button>
       <button type="button" role="tab" aria-selected="false" data-tab="chat"><span aria-hidden="true">💬</span> خبير الإنجليزي</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="aiTutor"><span aria-hidden="true">✦</span> المدرّس الذكي</button>
       <button type="button" role="tab" aria-selected="false" data-tab="examCenter"><span aria-hidden="true">✍️</span> مركز الاختبارات</button>
             <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="reviewCenter"><span aria-hidden="true">🔄</span> المراجعة الذكية</button>
@@ -170,10 +168,6 @@
     </ol>
   </div>
 
-  <div class="mfhamtsh-ai-note panel">
-    <div><b>سؤال خارج الشرح الموجود؟</b><p>تقدر تفتح المدرّس الذكي كمساعد اختياري للأسئلة الجديدة. الخدمة دي تحتاج اتصالًا بالإنترنت وتوافر Gemini.</p></div>
-    <button type="button" class="s" data-go-tab="aiTutor">افتح المدرّس الذكي</button>
-  </div>
   <p class="mfhamtsh-disclaimer">القسم ده بوابة موحدة للمحتوى التعليمي المتاح حاليًا، وليس ادعاءً بأن كل دروس المواد اكتملت. تُراجع الدروس علميًا قبل اعتمادها كمرجع نهائي، ويظل كتاب الوزارة هو المرجع الأساسي.</p>
 </section>
 
@@ -363,10 +357,6 @@
     <button class="p" id="cSend">أرسل</button> <button class="s" id="cMic" hidden>🎤 اتكلم</button> <button class="s" id="cClr">محادثة جديدة</button>
     <p class="hint" id="cSt"></p>
   </div>
-</section>
-
-<section id="aiTutor" hidden>
-  <div id="aiTutorRoot" aria-label="المدرس الذكي لجميع المواد"></div>
 </section>
 
 <section id="prac" hidden>
@@ -1632,7 +1622,6 @@
 <script src="./assets/js/features/past-exam-archive.js"></script>
 <script src="./assets/js/features/ministry-library.js"></script>
 <script src="./assets/js/features/english-coach.js"></script>
-<script src="./assets/js/features/ai-tutor.js"></script>
 <script src="./assets/js/features/dashboard.js"></script>
 <script src="./assets/js/features/smart-revision.js"></script>
 <script src="./assets/js/features/smart-planner.js"></script>

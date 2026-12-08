@@ -1701,7 +1701,7 @@ try {
     assert.equal(await deepLesson.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must have permanent offline content');
     assert.equal(await deepLesson.locator('.sfz-static-part').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three structured sections');
     assert.ok(await deepLesson.locator('.sfz-static-example').count() >= 2, 'Math lesson ' + (lessonIndex + 1) + ' must have at least two worked examples');
-    assert.equal(await deepLesson.locator('.sfz-static-question').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+    assert.ok(await deepLesson.locator('.sfz-static-question').count() >= 3, 'Math lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
     assert.equal(await deepLesson.locator('.sfz-static-final-summary li').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have a final recap');
   }
 

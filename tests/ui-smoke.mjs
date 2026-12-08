@@ -219,6 +219,9 @@ try {
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
   assert.match(physicsReferenceSource, /شرط الانبعاث الحراري: تكتسب بعض الإلكترونات من التسخين طاقة تكفي لتجاوز دالة الشغل/, 'Thermionic-emission lesson must describe the threshold qualitatively');
   assert.doesNotMatch(physicsReferenceSource, /Kmax = Eacquired|φ = h f₀ \(لدالة الشغل في الوصف الكهروضوئي\)/, 'Thermionic emission must not present the photoelectric threshold relation as a kinetic-energy formula');
+  assert.match(physicsReferenceSource, /βDC = IC \/ IB/, 'Physics must distinguish the DC transistor current-gain ratio');
+  assert.match(physicsReferenceSource, /βac = ΔIC \/ ΔIB/, 'Physics must state the small-signal transistor current gain separately');
+  assert.match(physicsReferenceSource, /α = IC \/ IE/, 'Physics must retain the common-base current-transfer ratio');
 
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
   assert.equal(performanceAnalyticsResponse.status(), 200, 'Performance analytics module must be served');

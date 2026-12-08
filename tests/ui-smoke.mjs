@@ -1142,11 +1142,19 @@ try {
       incomplete: lessons.filter(lesson =>
         !lesson.offlineGuideId || lesson.offlinePartsCount < 3 ||
         lesson.offlineExamplesCount !== 2 || lesson.offlineQuestionsCount < 3
-      ).map(lesson => lesson.title)
+      ).map(lesson => lesson.title),
+      geologyQuestion: {
+        question: course.units[6].lessons[0].question,
+        correctOption: course.units[6].lessons[0].options[course.units[6].lessons[0].answer]
+      }
     };
   });
   assert.equal(biologyOfflineCatalogAudit.count, 31, 'Biology Study From Zero must expose all 31 lesson guides');
   assert.deepEqual(biologyOfflineCatalogAudit.incomplete, [], 'Every Biology guide must include at least three teaching sections, two worked examples, and at least three explained questions');
+  assert.deepEqual(biologyOfflineCatalogAudit.geologyQuestion, {
+    question: 'أي الموضوعات الآتية يدخل مباشرة ضمن دراسة علم المعادن؟',
+    correctOption: 'الأنظمة البلورية والخواص الفيزيائية'
+  }, 'Biology chapter 7 introductory answer key must match the geology/mineralogy lesson');
 
   await openSubject('biology2027');
   const geologyCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(24);

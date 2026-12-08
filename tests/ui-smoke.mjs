@@ -432,11 +432,23 @@ try {
   }
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
-  assert.equal(curriculumCoverageAudit.arabicLessons.length, 30,
-    'Arabic course must expose all 30 lessons after literature and grammar coverage is completed');
+  assert.equal(curriculumCoverageAudit.arabicLessons.length, 51,
+    'Arabic course must expose the existing curriculum lessons plus 22 separate Days chapters');
   for (const title of ['الرواية','المسرحية','المقال','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
     assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
       'Arabic course must include: ' + title);
+  }
+  const officialDaysChapters = [
+    'خيالات الطفولة','ذاكرة صبي','أسرتي','مرارة الفشل','الشيخ الصغير',
+    'سعادة لا تدوم','الاستعداد للأزهر','العلم بين مكانتين','سهام القدر',
+    'بشرى صادقة','بين أب وابنته','من البيت إلى الأزهر','حب الصبي للأزهر',
+    'وحدة الصبي في غرفته','الحاج علي وشباب الأزهر','الإمام محمد عبده والأزهر',
+    'انتساب الصبي للأزهر','قسوة الوحدة','فرحة الصبي','تغير حياة الصبي',
+    'تمرد الصبي','إقبال الصبي على الأدب'
+  ];
+  for (const title of officialDaysChapters) {
+    assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
+      'Arabic Days course must expose the official individual chapter: ' + title);
   }
   assert.equal(curriculumCoverageAudit.biologyUnits.length, 7,
     'Biology course must expose the seven textbook chapters as separate units');
@@ -1197,7 +1209,11 @@ try {
     {index:18,id:'arabic-article'},
     {index:25,id:'arabic-verb-parsing'},
     {index:26,id:'arabic-particles'},
-    {index:27,id:'arabic-diptotes'}
+    {index:27,id:'arabic-diptotes'},
+    ...Array.from({length:22}, (_,index) => ({
+      index:29 + index,
+      id:'arabic-days-chapter-' + String(index + 1).padStart(2,'0')
+    }))
   ];
   for (const item of arabicAddedGuides) {
     const card = page.locator('#arabic2027 [data-subject-units] details.subject-lesson').nth(item.index);

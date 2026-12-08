@@ -1417,6 +1417,19 @@ try {
   assert.ok(subjectCoursesSource.includes('أثناء التفريغ تتحرك أيونات Li⁺ من المصعد إلى المهبط'),
     'Lithium-ion battery lesson must state the discharge direction from the Ministry book');
 
+  assert.ok(subjectCoursesSource.includes('يجعل الحديد كاثودًا (مهبطًا)، فتحدث عنده عملية الاختزال بدلًا من الأكسدة.'),
+    'Cathodic protection explanation must keep the protected iron as the cathode, not the anode');
+  assert.doesNotMatch(subjectCoursesSource, /يجعل الحديد هو موضع الأكسدة/,
+    'Cathodic protection must not claim that the protected iron is oxidized');
+  assert.ok(subjectCoursesSource.includes('في وجود الأشعة فوق البنفسجية، في التفاعل CH₄ + Cl₂'),
+    'Methane halogenation example must state its UV condition');
+  assert.ok(subjectCoursesSource.includes('كبريتات الزئبق HgSO₄ عند 60°C'),
+    'Ethyne hydration must include the curriculum catalyst and temperature conditions');
+  assert.ok(subjectCoursesSource.includes('الفرن العالي') && subjectCoursesSource.includes('فرن Midrex'),
+    'Iron extraction lesson must distinguish blast furnace and Midrex methods');
+  assert.ok(subjectCoursesSource.includes('محول الأكسجين، والفرن المفتوح، والفرن الكهربائي'),
+    'Iron lesson must list the steelmaking furnace types covered by the book');
+
   const ionicEquilibriumUnit = chemistryStudyMap.locator('details.sfz-course-unit').filter({hasText:'استكمال الباب الثالث: الاتزان الأيوني'});
   await ionicEquilibriumUnit.locator(':scope > summary').click();
   const kspLink = ionicEquilibriumUnit.locator('[data-sfz-open-subject]').filter({hasText:'حاصل الإذابة Ksp'});

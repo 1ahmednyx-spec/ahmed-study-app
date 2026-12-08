@@ -153,8 +153,8 @@ try {
     'The parametric derivative question must exclude t=0 where dx/dt is zero');
   assert.match(parametricDerivativeLesson.explanation, /dx\/dt ≠ 0/,
     'The parametric derivative explanation must state the nonzero denominator condition');
-  const mathMemoSource = await mathMemoResponse.text();
-  assert.match(mathMemoSource, /بشرط أن دس\/دن ≠ ٠ عند النقطة/,
+  const parametricMathMemoSource = await mathMemoResponse.text();
+  assert.match(parametricMathMemoSource, /بشرط أن دس\/دن ≠ ٠ عند النقطة/,
     'The mathematics memo must state the nonzero dx/dt condition for parametric differentiation');
   assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();

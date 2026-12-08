@@ -1481,8 +1481,9 @@ try {
   const unitFourGuideText = await unitFourOfflineGuide.innerText();
   assert.ok(unitFourGuideText.includes('Participles: an interesting story / an interested student'),
     'English Unit 4 offline guide must explain participles used as adjectives');
-  assert.ok(unitFourGuideText.includes('The story was so interesting'),
-    'English Unit 4 practice must distinguish -ing and -ed participial adjectives');
+  assert.ok(unitFourGuideText.includes('The story was so ___') &&
+    unitFourGuideText.includes('interested') && unitFourGuideText.includes('interesting'),
+    'English Unit 4 practice must distinguish -ing and -ed participial adjectives through its stem and choices');
 
   const unitFiveOfflineGuide = englishMap.locator('.sfz-english-unit').nth(4).locator('.sfz-english-offline-guide');
   await unitFiveOfflineGuide.locator(':scope > summary').click();

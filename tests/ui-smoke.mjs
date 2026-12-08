@@ -134,6 +134,28 @@ try {
     'Biology progress migration must preserve the former fourth molecular-biology lesson');
   assert.match(subjectCoursesSource, /\['4-4', '6-0'\]/,
     'Biology progress migration must preserve the former fifth molecular-biology lesson');
+
+  const mathCourseCatalog = await page.evaluate(() =>
+    window.StudySubjectCourses.getCourseCatalog().find(course => course.id === 'math2027')
+  );
+  assert.ok(mathCourseCatalog, '2027 mathematics course must be available in the course catalog');
+  const mathCourseLessons = mathCourseCatalog.units.flatMap(unit => unit.lessons);
+  assert.equal(mathCourseLessons.length, 41, 'Mathematics course must retain its reviewed 41 lesson entries');
+  for (const lesson of mathCourseLessons) {
+    assert.equal(lesson.options.length, 4, 'Every mathematics lesson must have four answer options: ' + lesson.title);
+    assert.ok(Number.isInteger(lesson.answer) && lesson.answer >= 0 && lesson.answer < 4,
+      'Every mathematics lesson must use a valid answer index: ' + lesson.title);
+    assert.ok(lesson.feedback, 'Every mathematics lesson must explain its answer: ' + lesson.title);
+  }
+  const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
+  assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
+  assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,
+    'The parametric derivative question must exclude t=0 where dx/dt is zero');
+  assert.match(parametricDerivativeLesson.explanation, /dx\/dt ≠ 0/,
+    'The parametric derivative explanation must state the nonzero denominator condition');
+  const parametricMathMemoSource = await mathMemoResponse.text();
+  assert.match(parametricMathMemoSource, /بشرط أن دس\/دن ≠ ٠ عند النقطة/,
+    'The mathematics memo must state the nonzero dx/dt condition for parametric differentiation');
   assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');

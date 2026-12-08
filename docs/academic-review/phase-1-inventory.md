@@ -830,7 +830,7 @@ Proceed subject by subject, beginning with the highest-risk calculation-heavy ma
   - Unit 4: Compound Adjectives وصفات -ed/-ing.
   - Unit 5: have/get something done، والتمييز بين make وlet وallow.
   - Unit 6: الأسئلة المنقولة بنوعي Yes/No وWh-.
-- أُضيفت أربعة أسئلة تطبيقية إلى بنك الإنجليزية: استنتاج حدث ماضٍ بـ must have، والتمييز بين surprised/surprising، وتركيب make + object + base verb، ونقل الطلب باستخدام asked + object + to-infinitive. أصبح بنك الدورة **40 سؤال اختيار من متعدد** بدلًا من 36.
+- أُضيفت أربعة أسئلة تطبيقية إلى بنك الإنجليزية: استنتاج حدث ماضٍ بـ must have، والتمييز بين surprised/surprising، وتركيب make + object + base verb، ونقل الطلب باستخدام asked + object + to-infinitive. واستُبدل سؤالان متقاربان بسؤالين يقيسان let + object + base verb وallow + object + to-infinitive. أصبح بنك الدورة **40 سؤال اختيار من متعدد** بدلًا من 36، وتغطي الأسئلة الآن الصيغ الثلاث make/let/allow.
 - صُحح مثال إعادة صياغة في دليل Unit 1: حُذف البديل الأقل طبيعية “has learned” من جملة تتحدث عن تعلم ما زال مستمرًا، وأصبحت الإجابة النموذجية “He has been learning German for three years.”
 - دليل Unit 1 المضمن يحتوي على 10 موضوعات، و12 سؤالًا بأربعة اختيارات، و4 تدريبات إعادة صياغة. هذا حصر بنيوي لمحتوى الملف؛ لم يُعد كتابة الدليل كاملًا في هذه المرحلة.
 

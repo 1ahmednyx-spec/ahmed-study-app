@@ -1060,9 +1060,9 @@ try {
 
   // English 2027 course tools should render, save vocabulary locally, and start a quiz.
   const permanentSubjectChecks = [
-    {tab:'chemistry2027', count:17, keys:[
+    {tab:'chemistry2027', count:18, keys:[
       'chemistry-d-block-transition','chemistry-first-row-electron-config','chemistry-transition-properties','chemistry-transition-uses',
-      'chemistry-qualitative-analysis','chemistry-quantitative-analysis','chemistry-titration-calculations','chemistry-reaction-rate',
+      'chemistry-qualitative-analysis','chemistry-quantitative-analysis','chemistry-titration-calculations','chemistry-mole-calculations','chemistry-reaction-rate',
       'chemistry-dynamic-equilibrium','chemistry-equilibrium-constant-lechatelier','chemistry-redox','chemistry-galvanic-cells',
       'chemistry-electrolysis','chemistry-organic-intro','chemistry-organic-naming-isomerism','chemistry-organic-reactions','chemistry-functional-groups'
     ]},

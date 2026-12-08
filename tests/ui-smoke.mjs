@@ -1459,6 +1459,11 @@ try {
   await firstOfflineGuide.locator(':scope > summary').click();
   assert.equal(await firstOfflineGuide.locator('.sfz-english-guide-question').count(), 3, 'Each offline English guide must include three practice questions');
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-summary').textContent(), /الملخص النهائي للقاعدة/, 'English lesson must display its final grammar recap');
+  const firstUnitGuideText = await firstOfflineGuide.innerText();
+  assert.ok(firstUnitGuideText.includes('Present Perfect Simple, Continuous & Passive'),
+    'English Unit 1 offline guide must identify the passive form within the present perfect');
+  assert.ok(firstUnitGuideText.includes('Several new clinics have been opened this year.'),
+    'English Unit 1 offline guide must demonstrate the present perfect passive form');
   await firstOfflineGuide.locator('input[type="radio"][value="0"]').first().check();
   await firstOfflineGuide.locator('[data-sfz-en-check]').first().click();
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-feedback').first().textContent(), /إجابة صحيحة/, 'Offline English practice must explain correct answers');
@@ -1484,6 +1489,10 @@ try {
   const unitFiveGuideText = await unitFiveOfflineGuide.innerText();
   assert.ok(unitFiveGuideText.includes('have/get + object + past participle (V3)'),
     'English Unit 5 offline guide must focus on have/get causative forms');
+  for (const tenseExample of ['I have my car serviced every year.','She got her hair cut yesterday.','He is getting his laptop repaired now.','We will have the hall painted next week.','They have had the windows cleaned.']) {
+    assert.ok(unitFiveGuideText.includes(tenseExample),
+      'English Unit 5 offline guide must demonstrate causative have/get across tenses: ' + tenseExample);
+  }
   assert.ok(!unitFiveGuideText.includes('make / let / allow'),
     'English Unit 5 offline guide must not label other causative patterns as its official grammar focus');
 

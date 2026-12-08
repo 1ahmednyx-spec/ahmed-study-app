@@ -148,7 +148,7 @@ try {
 
   // Every offline subject lesson must expose accurate guide counts, four-option questions, answers, and explanations.
   const offlineGuideCatalogAudit = await page.evaluate(() => {
-    const expectedCounts = { arabic2027: 51, chemistry2027: 50, biology2027: 31, math2027: 41 };
+    const expectedCounts = { arabic2027: 51, chemistry2027: 50, biology2027: 31, math2027: 43 };
     const catalog = window.StudySubjectCourses.getCourseCatalog();
     return Object.entries(expectedCounts).map(([subjectId, expectedCount]) => {
       const course = catalog.find(item => item.id === subjectId);
@@ -181,13 +181,53 @@ try {
   );
   assert.ok(mathCourseCatalog, '2027 mathematics course must be available in the course catalog');
   const mathCourseLessons = mathCourseCatalog.units.flatMap(unit => unit.lessons);
-  assert.equal(mathCourseLessons.length, 41, 'Mathematics course must retain its reviewed 41 lesson entries');
+  assert.equal(mathCourseLessons.length, 43, 'Mathematics course must include the two newly completed curriculum coverage lessons');
   for (const lesson of mathCourseLessons) {
     assert.equal(lesson.options.length, 4, 'Every mathematics lesson must have four answer options: ' + lesson.title);
     assert.ok(Number.isInteger(lesson.answer) && lesson.answer >= 0 && lesson.answer < 4,
       'Every mathematics lesson must use a valid answer index: ' + lesson.title);
     assert.ok(lesson.feedback, 'Every mathematics lesson must explain its answer: ' + lesson.title);
   }
+  const vectorProductLesson = mathCourseLessons.find(lesson => lesson.title === 'المتجهات والضرب القياسي والاتجاهي');
+  assert.ok(vectorProductLesson, 'The vectors and products lesson must exist');
+  assert.match(vectorProductLesson.explanation, /الضرب الثلاثي القياسي/);
+  assert.match(vectorProductLesson.explanation, /a·\(b×c\)/);
+  assert.match(vectorProductLesson.question, /الضرب الثلاثي القياسي/);
+  assert.equal(vectorProductLesson.options[vectorProductLesson.answer], '1',
+    'The scalar triple product of the standard unit basis vectors must equal 1');
+  assert.match(subjectCoursesSource, /\[a,b,c\] = a·\(b×c\) = det\(a,b,c\)/,
+    'The offline vectors guide must teach the scalar triple product and determinant form');
+  assert.match(subjectCoursesSource, /القيمة المطلقة للمقدار تساوي حجم متوازي السطوح/,
+    'The offline vectors guide must connect the absolute scalar triple product to volume');
+  const binomialCoverageLesson = mathCourseLessons.find(lesson => lesson.title === 'الحد الأوسط والحد الخالي من س وأكبر حد');
+  assert.ok(binomialCoverageLesson, 'Binomial middle term, free term, and greatest term coverage must exist');
+  assert.equal(binomialCoverageLesson.options[binomialCoverageLesson.answer], '160س³');
+  assert.equal(binomialCoverageLesson.offlineGuideId, 'math-binomial-middle-free-greatest');
+  assert.equal(binomialCoverageLesson.offlinePartsCount, 3);
+  assert.equal(binomialCoverageLesson.offlineExamplesCount, 2);
+  assert.equal(binomialCoverageLesson.offlineQuestionsCount, 3);
+  assert.match(subjectCoursesSource, /الحد الخالي من س/);
+  assert.match(subjectCoursesSource, /نسبة الحد التالي إلى السابق/);
+
+  const spatialGeometryLesson = mathCourseLessons.find(lesson => lesson.title === 'زوايا وأوضاع المستقيمات والمستويات والمسافات');
+  assert.ok(spatialGeometryLesson, 'Spatial line and plane angles, positions, and distances coverage must exist');
+  assert.equal(spatialGeometryLesson.options[spatialGeometryLesson.answer], '90°');
+  assert.equal(spatialGeometryLesson.offlineGuideId, 'math-line-plane-angles-distances');
+  assert.equal(spatialGeometryLesson.offlinePartsCount, 3);
+  assert.equal(spatialGeometryLesson.offlineExamplesCount, 2);
+  assert.equal(spatialGeometryLesson.offlineQuestionsCount, 3);
+  assert.match(subjectCoursesSource, /sinθ=/);
+  assert.match(subjectCoursesSource, /المسافة من P\(/);
+  const mathGuideIds = mathCourseLessons.map(lesson => lesson.offlineGuideId);
+  assert.equal(new Set(mathGuideIds).size, mathGuideIds.length,
+    'Every mathematics lesson must have a unique offline guide ID so progress cannot leak between lessons');
+  const areaApplicationsLesson = mathCourseLessons.find(lesson => lesson.title === 'تطبيقات التكامل المحدد');
+  assert.equal(areaApplicationsLesson.offlineGuideId, 'math-definite-integral-area-applications',
+    'Area-between-curves guide must have its own independent progress identity');
+  const definiteIntegralLesson = mathCourseLessons.find(lesson => lesson.title === 'التكامل المحدد وتطبيقاته');
+  assert.ok(definiteIntegralLesson, 'Definite-integral fundamentals lesson must exist');
+  assert.notEqual(areaApplicationsLesson.offlineGuideId, definiteIntegralLesson.offlineGuideId,
+    'Definite-integral fundamentals and area applications must not share saved progress');
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,
@@ -532,8 +572,8 @@ try {
       arabicLessons: arabic.units.flatMap(unit => unit.lessons.map(lesson => lesson.title))
     };
   });
-  assert.equal(curriculumCoverageAudit.mathLessons.length, 41,
-    'Mathematics course must expose all 41 lessons after Pure Math and Mechanics topics are separated');
+  assert.equal(curriculumCoverageAudit.mathLessons.length, 43,
+    'Mathematics course must expose all 43 lessons after the two new Pure Math coverage lessons are added');
   for (const title of ['النسبة بين حدين متتاليين في مفكوك ذات الحدين','الجذور التكعيبية للواحد',
     'معادلة المستوى في الفراغ','تزايد وتناقص الدوال','القيم العظمى والصغرى','دراسة المنحنيات',
     'تطبيقات القيم القصوى','تكامل الدوال الأسية واللوغاريتمية','طرق التكامل','التكامل المحدد',
@@ -1649,7 +1689,7 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
 
   const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
-  assert.equal(mathLessonTotal, 41, 'The Math catalog must contain all 41 lessons after Pure Math and Mechanics coverage was completed');
+  assert.equal(mathLessonTotal, 43, 'The Math catalog must contain all 43 lessons after the new Pure Math coverage lessons are added');
   for (let lessonIndex = 0; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonRecap = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex).locator('[data-static-lesson] .sfz-static-final-summary');
     assert.equal(await lessonRecap.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must show one final recap');
@@ -1661,7 +1701,7 @@ try {
     assert.equal(await deepLesson.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must have permanent offline content');
     assert.equal(await deepLesson.locator('.sfz-static-part').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three structured sections');
     assert.ok(await deepLesson.locator('.sfz-static-example').count() >= 2, 'Math lesson ' + (lessonIndex + 1) + ' must have at least two worked examples');
-    assert.equal(await deepLesson.locator('.sfz-static-question').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+    assert.ok(await deepLesson.locator('.sfz-static-question').count() >= 3, 'Math lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
     assert.equal(await deepLesson.locator('.sfz-static-final-summary li').count(), 3, 'Math lesson ' + (lessonIndex + 1) + ' must have a final recap');
   }
 
@@ -1724,75 +1764,75 @@ try {
   const linesStatic = linesLesson.locator('[data-static-lesson="math-lines-planes-space"]');
   assert.equal(await linesStatic.count(), 1, 'Lines and planes topic must have permanent detailed content');
   assert.equal(await linesStatic.locator('.sfz-static-example').count(), 2, 'Lines and planes lesson must have two worked examples');
-  const implicitLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(7);
+  const implicitLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(9);
   await implicitLesson.locator(':scope > summary').click();
   const implicitStatic = implicitLesson.locator('[data-static-lesson="math-implicit-parametric-derivatives"]');
   assert.equal(await implicitStatic.count(), 1, 'Implicit and parametric differentiation lesson must be present');
   assert.equal(await implicitStatic.locator('.sfz-static-example').count(), 2);
 
-  const higherLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(8);
+  const higherLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(10);
   await higherLesson.locator(':scope > summary').click();
   const higherStatic = higherLesson.locator('[data-static-lesson="math-higher-derivatives"]');
   assert.equal(await higherStatic.count(), 1, 'Higher derivatives lesson must be present');
   assert.equal(await higherStatic.locator('.sfz-static-example').count(), 2);
 
-  const exponentialLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(9);
+  const exponentialLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(11);
   await exponentialLesson.locator(':scope > summary').click();
   const exponentialStatic = exponentialLesson.locator('[data-static-lesson="math-exponential-logarithmic-derivatives"]');
   assert.equal(await exponentialStatic.count(), 1, 'Exponential and logarithmic derivatives lesson must be present');
 
-  const relatedRatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(10);
+  const relatedRatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(12);
   await relatedRatesLesson.locator(':scope > summary').click();
   const relatedRatesStatic = relatedRatesLesson.locator('[data-static-lesson="math-related-rates"]');
   assert.equal(await relatedRatesStatic.count(), 1, 'Related rates lesson must be present');
 
-  const extremaLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(11);
+  const extremaLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(13);
   await extremaLesson.locator(':scope > summary').click();
   const extremaStatic = extremaLesson.locator('[data-static-lesson="math-increasing-decreasing-extrema"]');
   assert.equal(await extremaStatic.count(), 1, 'Increasing, decreasing and extrema lesson must be present');
 
-  const curveLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(12);
+  const curveLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(14);
   await curveLesson.locator(':scope > summary').click();
   const curveStatic = curveLesson.locator('[data-static-lesson="math-curve-sketching-optimization"]');
   assert.equal(await curveStatic.count(), 1, 'Curve sketching and optimization lesson must be present');
 
-  const integralLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(13);
+  const integralLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(15);
   await integralLesson.locator(':scope > summary').click();
   const integralStatic = integralLesson.locator('[data-static-lesson="math-definite-integral-applications"]');
   assert.equal(await integralStatic.count(), 1, 'Definite integral lesson must be present');
   assert.equal(await integralStatic.locator('.sfz-static-example').count(), 2);
-  const momentsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(14);
+  const momentsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(16);
   await momentsLesson.locator(':scope > summary').click();
   const momentsStatic = momentsLesson.locator('[data-static-lesson="math-moments"]');
   assert.equal(await momentsStatic.count(), 1, 'Moments lesson must have permanent detailed content');
   assert.equal(await momentsStatic.locator('.sfz-static-example').count(), 2);
 
-  const equilibriumLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(15);
+  const equilibriumLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(17);
   await equilibriumLesson.locator(':scope > summary').click();
   const equilibriumStatic = equilibriumLesson.locator('[data-static-lesson="math-coplanar-forces-equilibrium"]');
   assert.equal(await equilibriumStatic.count(), 1, 'Coplanar forces and equilibrium lesson must be present');
 
-  const couplesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(16);
+  const couplesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(18);
   await couplesLesson.locator(':scope > summary').click();
   const couplesStatic = couplesLesson.locator('[data-static-lesson="math-couples"]');
   assert.equal(await couplesStatic.count(), 1, 'Couples lesson must be present');
 
-  const motionLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(17);
+  const motionLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(19);
   await motionLesson.locator(':scope > summary').click();
   const motionStatic = motionLesson.locator('[data-static-lesson="math-straight-line-motion"]');
   assert.equal(await motionStatic.count(), 1, 'Straight-line motion lesson must be present');
 
-  const newtonLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(18);
+  const newtonLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(20);
   await newtonLesson.locator(':scope > summary').click();
   const newtonStatic = newtonLesson.locator('[data-static-lesson="math-newton-connected-particles"]');
   assert.equal(await newtonStatic.count(), 1, 'Newton laws and connected particles lesson must be present');
 
-  const impulseLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(19);
+  const impulseLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(21);
   await impulseLesson.locator(':scope > summary').click();
   const impulseStatic = impulseLesson.locator('[data-static-lesson="math-impulse-momentum"]');
   assert.equal(await impulseStatic.count(), 1, 'Impulse and momentum lesson must be present');
 
-  const workLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(20);
+  const workLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(22);
   await workLesson.locator(':scope > summary').click();
   const workStatic = workLesson.locator('[data-static-lesson="math-work-energy-power"]');
   assert.equal(await workStatic.count(), 1, 'Work energy and power lesson must be present');

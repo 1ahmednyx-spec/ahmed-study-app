@@ -217,7 +217,7 @@ try {
   assert.equal(spatialGeometryLesson.offlineExamplesCount, 2);
   assert.equal(spatialGeometryLesson.offlineQuestionsCount, 3);
   assert.match(subjectCoursesSource, /sinθ=/);
-  assert.match(subjectCoursesSource, /المسافة من نقطة P/);
+  assert.match(subjectCoursesSource, /المسافة من P\(/);
   const mathGuideIds = mathCourseLessons.map(lesson => lesson.offlineGuideId);
   assert.equal(new Set(mathGuideIds).size, mathGuideIds.length,
     'Every mathematics lesson must have a unique offline guide ID so progress cannot leak between lessons');

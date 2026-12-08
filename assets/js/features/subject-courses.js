@@ -616,7 +616,11 @@
           const [title, explanation, takeaway, question, ...rest] = lesson;
           const offlineLesson = STATIC_DEEP_LESSONS[id + '-' + unitIndex + '-' + lessonIndex] || null;
           const offlineExamplesCount = offlineLesson ? offlineLesson.parts.reduce((sum, part) => {
-            return sum + (part.content.match(/class=["']sfz-static-example["']/g) || []).length;
+            const content = part.content || '';
+            const articleExamples = (content.match(/class=["'][^"']*\\bsfz-static-example\\b[^"']*["']/g) || []).length;
+            const inlineContent = content.replace(/<article\\b(?=[^>]*class=["'][^"']*\\bsfz-static-example\\b)[^>]*>[\\s\\S]*?<\\/article>/gi, '');
+            const inlineExamples = (inlineContent.match(/<h4\\b[^>]*>\\s*مثال\\s*[12](?=\\s|[·:.،)]|$)/g) || []).length;
+            return sum + articleExamples + inlineExamples;
           }, 0) : 0;
           return {
             lessonIndex,

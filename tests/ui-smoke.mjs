@@ -1168,6 +1168,7 @@ try {
   for (const term of ['فروع الجيولوجيا','الأنظمة البلورية','المخدش','مقياس موس','الانفصام']) {
     assert.ok(geologyGuideText.includes(term), 'Geology guide must explicitly cover ' + term);
   }
+  assert.ok(geologyGuideText.includes('تنبيه مطابقة المنهج'), 'Geology guide must clearly label supplementary content awaiting the official second-term book');
 
   const structuresCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(26);
   if (!(await structuresCard.evaluate(el => el.open))) await structuresCard.locator(':scope > summary').click();
@@ -1179,6 +1180,7 @@ try {
   for (const term of ['التراكيب الأولية','التراكيب الثانوية','الفواصل','عدم التوافق','هورست','جرابن']) {
     assert.ok(structuresGuideText.includes(term), 'Geological structures guide must explicitly cover ' + term);
   }
+  assert.ok(structuresGuideText.includes('تنبيه مطابقة المنهج'), 'Geological structures guide must clearly label supplementary content awaiting the official second-term book');
 
   await openSubject('arabic2027');
   const arabicAddedGuides = [

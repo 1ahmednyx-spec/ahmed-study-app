@@ -132,7 +132,6 @@ function renderTrackSubjects(){
   $('#trackAdditionalHeading').textContent='مواد أخرى متاحة على المنصة';
   additionalSection.hidden=config.additional.length===0;
 }
-window.trackSubjectsRender=renderTrackSubjects;
 
 function fillSubj(){
   const o=SUBJ[S.track].concat('مادة أخرى').map(s=>`<option>${esc(s)}</option>`).join('');
@@ -168,7 +167,6 @@ window.StudyMinistryLibrary.init();
 const teacherPlatforms = window.StudyTeacherPlatforms.init({state:S,save,escapeHtml:esc,showAlert});
 window.teacherPlatformsRender=teacherPlatforms.render;
 window.StudyPastExamArchive.init();
-window.pastExamArchiveRender=window.StudyPastExamArchive.init;
 
 const {render:renderMist}=window.StudyMistakes.init({state:S,save,uid,today,addDays,escapeHtml:esc});
 

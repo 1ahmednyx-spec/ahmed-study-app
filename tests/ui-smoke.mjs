@@ -1764,75 +1764,75 @@ try {
   const linesStatic = linesLesson.locator('[data-static-lesson="math-lines-planes-space"]');
   assert.equal(await linesStatic.count(), 1, 'Lines and planes topic must have permanent detailed content');
   assert.equal(await linesStatic.locator('.sfz-static-example').count(), 2, 'Lines and planes lesson must have two worked examples');
-  const implicitLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(7);
+  const implicitLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(9);
   await implicitLesson.locator(':scope > summary').click();
   const implicitStatic = implicitLesson.locator('[data-static-lesson="math-implicit-parametric-derivatives"]');
   assert.equal(await implicitStatic.count(), 1, 'Implicit and parametric differentiation lesson must be present');
   assert.equal(await implicitStatic.locator('.sfz-static-example').count(), 2);
 
-  const higherLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(8);
+  const higherLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(10);
   await higherLesson.locator(':scope > summary').click();
   const higherStatic = higherLesson.locator('[data-static-lesson="math-higher-derivatives"]');
   assert.equal(await higherStatic.count(), 1, 'Higher derivatives lesson must be present');
   assert.equal(await higherStatic.locator('.sfz-static-example').count(), 2);
 
-  const exponentialLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(9);
+  const exponentialLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(11);
   await exponentialLesson.locator(':scope > summary').click();
   const exponentialStatic = exponentialLesson.locator('[data-static-lesson="math-exponential-logarithmic-derivatives"]');
   assert.equal(await exponentialStatic.count(), 1, 'Exponential and logarithmic derivatives lesson must be present');
 
-  const relatedRatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(10);
+  const relatedRatesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(12);
   await relatedRatesLesson.locator(':scope > summary').click();
   const relatedRatesStatic = relatedRatesLesson.locator('[data-static-lesson="math-related-rates"]');
   assert.equal(await relatedRatesStatic.count(), 1, 'Related rates lesson must be present');
 
-  const extremaLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(11);
+  const extremaLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(13);
   await extremaLesson.locator(':scope > summary').click();
   const extremaStatic = extremaLesson.locator('[data-static-lesson="math-increasing-decreasing-extrema"]');
   assert.equal(await extremaStatic.count(), 1, 'Increasing, decreasing and extrema lesson must be present');
 
-  const curveLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(12);
+  const curveLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(14);
   await curveLesson.locator(':scope > summary').click();
   const curveStatic = curveLesson.locator('[data-static-lesson="math-curve-sketching-optimization"]');
   assert.equal(await curveStatic.count(), 1, 'Curve sketching and optimization lesson must be present');
 
-  const integralLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(13);
+  const integralLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(15);
   await integralLesson.locator(':scope > summary').click();
   const integralStatic = integralLesson.locator('[data-static-lesson="math-definite-integral-applications"]');
   assert.equal(await integralStatic.count(), 1, 'Definite integral lesson must be present');
   assert.equal(await integralStatic.locator('.sfz-static-example').count(), 2);
-  const momentsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(14);
+  const momentsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(16);
   await momentsLesson.locator(':scope > summary').click();
   const momentsStatic = momentsLesson.locator('[data-static-lesson="math-moments"]');
   assert.equal(await momentsStatic.count(), 1, 'Moments lesson must have permanent detailed content');
   assert.equal(await momentsStatic.locator('.sfz-static-example').count(), 2);
 
-  const equilibriumLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(15);
+  const equilibriumLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(17);
   await equilibriumLesson.locator(':scope > summary').click();
   const equilibriumStatic = equilibriumLesson.locator('[data-static-lesson="math-coplanar-forces-equilibrium"]');
   assert.equal(await equilibriumStatic.count(), 1, 'Coplanar forces and equilibrium lesson must be present');
 
-  const couplesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(16);
+  const couplesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(18);
   await couplesLesson.locator(':scope > summary').click();
   const couplesStatic = couplesLesson.locator('[data-static-lesson="math-couples"]');
   assert.equal(await couplesStatic.count(), 1, 'Couples lesson must be present');
 
-  const motionLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(17);
+  const motionLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(19);
   await motionLesson.locator(':scope > summary').click();
   const motionStatic = motionLesson.locator('[data-static-lesson="math-straight-line-motion"]');
   assert.equal(await motionStatic.count(), 1, 'Straight-line motion lesson must be present');
 
-  const newtonLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(18);
+  const newtonLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(20);
   await newtonLesson.locator(':scope > summary').click();
   const newtonStatic = newtonLesson.locator('[data-static-lesson="math-newton-connected-particles"]');
   assert.equal(await newtonStatic.count(), 1, 'Newton laws and connected particles lesson must be present');
 
-  const impulseLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(19);
+  const impulseLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(21);
   await impulseLesson.locator(':scope > summary').click();
   const impulseStatic = impulseLesson.locator('[data-static-lesson="math-impulse-momentum"]');
   assert.equal(await impulseStatic.count(), 1, 'Impulse and momentum lesson must be present');
 
-  const workLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(20);
+  const workLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(22);
   await workLesson.locator(':scope > summary').click();
   const workStatic = workLesson.locator('[data-static-lesson="math-work-energy-power"]');
   assert.equal(await workStatic.count(), 1, 'Work energy and power lesson must be present');

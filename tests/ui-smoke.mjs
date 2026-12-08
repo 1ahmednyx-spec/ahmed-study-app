@@ -806,7 +806,7 @@ try {
     assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
     assert.equal(bank.uniqueQuestionCount, bank.count, bank.id + ' source question bank must not contain duplicate question prompts');
-    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'The original English course bank must expose its 36 curriculum questions');
+    if (bank.id === 'english2027') assert.equal(bank.count, 40, 'The English course bank must expose its 40 reviewed curriculum questions');
   }
   const expandedBankAudit = await page.evaluate(() => {
     const ids = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];

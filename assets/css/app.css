@@ -1132,3 +1132,10 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .mfhamtsh-ai-note button{flex:0 0 auto}
 .mfhamtsh-disclaimer{color:var(--muted);font-size:10px;line-height:1.85;margin:12px 0}
 @media(max-width:620px){.mfhamtsh-subject-grid{grid-template-columns:1fr}.mfhamtsh-subject-card{padding:12px}.mfhamtsh-section-heading{align-items:flex-start;flex-direction:column}.mfhamtsh-ai-note{align-items:stretch;flex-direction:column}.mfhamtsh-ai-note button{width:100%}}
+
+.mfhamtsh-first-lesson{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:16px;border:1px solid var(--brand);background:var(--surface)}
+.mfhamtsh-first-lesson h3{margin:5px 0;font-size:17px}
+.mfhamtsh-first-lesson p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+.mfhamtsh-first-lesson small{display:block;margin-top:7px;color:var(--brand);font-size:10px;font-weight:800}
+.mfhamtsh-first-lesson button{flex:0 0 auto}
+@media(max-width:620px){.mfhamtsh-first-lesson{align-items:stretch;flex-direction:column}.mfhamtsh-first-lesson button{width:100%}}

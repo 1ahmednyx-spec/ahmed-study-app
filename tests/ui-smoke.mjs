@@ -28,6 +28,19 @@ async function openSubject(subjectId) {
   const subjectButton = page.locator('#allSubjectsHub [data-go-tab="' + subjectId + '"]');
   await subjectButton.click();
 }
+
+async function countWorkedExamples(guide) {
+  return guide.locator('.sfz-static-part').evaluateAll(parts =>
+    parts.reduce((count, part) => {
+      const articleExamples = part.querySelectorAll('.sfz-static-example').length;
+      const inlineHeadings = Array.from(part.querySelectorAll('h4')).filter(heading =>
+        /^مثال\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
+      ).length;
+      return count + articleExamples + inlineHeadings;
+    }, 0)
+  );
+}
+
 page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
@@ -68,7 +81,6 @@ try {
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
   const smartRevisionResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-revision.js');
-  const smartPlannerResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-planner.js');
   const ministryLibraryResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ministry-library.js');
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
@@ -79,7 +91,6 @@ try {
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/pwa-install.js'"), 'Service worker must precache the PWA install module');
-  assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-planner.js'"), 'Service worker must precache the smart planner module');
   const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
   assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
@@ -151,11 +162,27 @@ try {
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,
     'The parametric derivative question must exclude t=0 where dx/dt is zero');
-  assert.match(parametricDerivativeLesson.explanation, /dx\/dt ≠ 0/,
+  assert.match(parametricDerivativeLesson.explanation, /dx\\/dt ≠ 0/,
     'The parametric derivative explanation must state the nonzero denominator condition');
   const parametricMathMemoSource = await mathMemoResponse.text();
-  assert.match(parametricMathMemoSource, /بشرط أن دس\/دن ≠ ٠ عند النقطة/,
+  assert.match(parametricMathMemoSource, /بشرط أن دس\\/دن ≠ ٠ عند النقطة/,
     'The mathematics memo must state the nonzero dx/dt condition for parametric differentiation');
+
+
+  assert.match(subjectCoursesSource, /لكي يظهر التصاوغ الهندسي حول رابطة C=C/,
+    'Geometric-isomerism question must test the full structural condition');
+  assert.match(subjectCoursesSource, /عند زيادة الضغط بتقليل حجم الوعاء مع ثبات درجة الحرارة/,
+    'Le Chatelier pressure explanation must scope pressure shifts to volume changes at constant temperature');
+  assert.match(subjectCoursesSource, /راوٍ مشارك يستخدم ضمير المتكلم/,
+    'Arabic novel lesson must teach narrator perspective with a worked example');
+  assert.match(subjectCoursesSource, /إرشاد مسرحي/,
+    'Arabic theatre lesson must distinguish stage directions from dialogue');
+  assert.match(subjectCoursesSource, /لم تهملوا واجبَكم/,
+    'Arabic verb-inflection lesson must include a worked five-verbs jussive example');
+  assert.match(subjectCoursesSource, /إن تجتهدْ تنجحْ/,
+    'Arabic particles lesson must include a worked conditional example');
+  assert.match(subjectCoursesSource, /في مساجدِ المدينةِ/,
+    'Arabic diptote lesson must demonstrate kasra when the noun is annexed');
   assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');
@@ -299,7 +326,6 @@ try {
   assert.match(pastExamArchiveSource, /drive\.google\.com\/file\/d\//, 'Arabic quiz must provide a separate question-paper link');
   assert.equal(dashboardResponse.status(), 200, 'Smart dashboard module must be served');
   assert.equal(smartRevisionResponse.status(), 200, 'Smart revision module must be served');
-  assert.equal(smartPlannerResponse.status(), 200, 'Smart planner module must be served');
   assert.equal(ministryLibraryResponse.status(), 200, 'Ministry library module must be served');
   assert.equal(englishCoachResponse.status(), 200, 'English coach module must be served');
   assert.equal(preferencesResponse.status(), 200, 'Preferences module must be served');
@@ -334,6 +360,7 @@ try {
     'Math memo must explain the mass-flow caveat for variable-mass systems');
   assert.doesNotMatch(mathMemoSource, /التباديل والتوافيق|المحددات والمصفوفات/,
     'Math memo must not present unrelated combinatorics or matrices as current textbook chapters');
+
   assert.ok(mathMemoSource.includes('عندما يكون م معرّفًا وغير صفر، يكون ميل العمودي = −١/م'),
     'Normal-line slope must be restricted to finite non-zero tangent slopes');
   assert.ok(mathMemoSource.includes('حيث ن ≠ −١'),
@@ -374,8 +401,7 @@ try {
   assert.ok(scriptOrder.indexOf('./assets/js/features/performance-analytics.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Performance analytics must load before exam center');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/dashboard.js'), 'English progress source must load before dashboard');
   assert.ok(scriptOrder.indexOf('./assets/js/features/dashboard.js') < scriptOrder.indexOf('./assets/js/features/smart-revision.js'), 'Dashboard must load before smart revision');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/features/smart-planner.js'), 'Smart revision module must load before smart planner');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-planner.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart planner module must load before app initialization');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart revision module must load before app initialization');
   assert.ok(scriptOrder.indexOf('./assets/js/features/exam-center.js') < scriptOrder.indexOf('./assets/js/features/ministry-library.js'), 'Exam center must load before Ministry library feature');
   assert.ok(scriptOrder.indexOf('./assets/js/features/ministry-library.js') < scriptOrder.indexOf('./assets/js/features/english-coach.js'), 'Ministry library must load before English coach feature');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-coach.js') < scriptOrder.indexOf('./assets/js/features/preferences.js'), 'English coach must load before preferences feature');
@@ -432,7 +458,7 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 19, 'All 19 primary tabs, including the smart planner and combined 2027 subjects section, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 18, 'All 18 primary tabs, including the combined 2027 subjects section, must remain available');
   const academicQuestionAudit = await page.evaluate(() => {
     const subjects = [
       ['arabic2027', () => window.StudySubjectCourses.getExamQuestions('arabic2027')],
@@ -481,11 +507,23 @@ try {
   }
   assert.equal(curriculumCoverageAudit.biologyLessons.length, 31,
     'Biology course must expose all 31 individual lessons and supplementary chapter topics');
-  assert.equal(curriculumCoverageAudit.arabicLessons.length, 30,
-    'Arabic course must expose all 30 lessons after literature and grammar coverage is completed');
+  assert.equal(curriculumCoverageAudit.arabicLessons.length, 51,
+    'Arabic course must expose the existing curriculum lessons plus 22 separate Days chapters');
   for (const title of ['الرواية','المسرحية','المقال','في إعراب الفعل','الأدوات','الممنوع من الصرف']) {
     assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
       'Arabic course must include: ' + title);
+  }
+  const officialDaysChapters = [
+    'خيالات الطفولة','ذاكرة صبي','أسرتي','مرارة الفشل','الشيخ الصغير',
+    'سعادة لا تدوم','الاستعداد للأزهر','العلم بين مكانتين','سهام القدر',
+    'بشرى صادقة','بين أب وابنته','من البيت إلى الأزهر','حب الصبي للأزهر',
+    'وحدة الصبي في غرفته','الحاج علي وشباب الأزهر','الإمام محمد عبده والأزهر',
+    'انتساب الصبي للأزهر','قسوة الوحدة','فرحة الصبي','تغير حياة الصبي',
+    'تمرد الصبي','إقبال الصبي على الأدب'
+  ];
+  for (const title of officialDaysChapters) {
+    assert.ok(curriculumCoverageAudit.arabicLessons.includes(title),
+      'Arabic Days course must expose the official individual chapter: ' + title);
   }
   assert.equal(curriculumCoverageAudit.biologyUnits.length, 7,
     'Biology course must expose the seven textbook chapters as separate units');
@@ -568,8 +606,6 @@ try {
   assert.equal(await page.locator('#chemistry2027').isVisible(), false, 'The subject page must hide when returning to the chooser');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
-  assert.equal(await page.evaluate(() => typeof window.StudySmartPlanner?.init), 'function', 'Smart planner module must expose its initializer');
-  assert.equal(await page.locator('#studyPlanner #smartPlannerRoot').count(), 1, 'Smart planner must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
   assert.equal(await page.locator('#smartDashboard .smart-subject').count(), 6, 'Homepage dashboard must show five school subjects and the English learning path');
   assert.equal(await page.locator('#smartDashboard .smart-week-day').count(), 7, 'Dashboard must show a seven-day activity summary');
@@ -588,19 +624,7 @@ try {
 
   // Past exam archive renders verified Ministry resources and filters them accurately.
   await page.locator('[data-tab="pastExamArchive"]').click();
-  const archiveDiagnostics = await page.evaluate(() => ({
-    rootExists: Boolean(document.getElementById('pastExamArchiveRoot')),
-    rootLength: document.getElementById('pastExamArchiveRoot')?.innerHTML.length ?? -1,
-    systemCount: document.querySelectorAll('#pastExamArchiveRoot #pastExamSystem option').length,
-    initType: typeof window.StudyPastExamArchive?.init,
-    renderType: typeof window.pastExamArchiveRender,
-    visible: Boolean(document.getElementById('pastExamArchive') && !document.getElementById('pastExamArchive').hidden),
-    selectedTab: document.querySelector('.tabs [aria-selected="true"]')?.dataset.tab,
-    smartPlannerInitType: typeof window.StudySmartPlanner?.init,
-    smartPlannerRenderType: typeof window.smartPlannerRender
-  }));
-  assert.equal(await page.locator('#pastExamArchiveRoot #pastExamSystem option').count(), 4,
-    'Past exam archive should render all system filters: ' + JSON.stringify({...archiveDiagnostics, pageErrors}));
+  assert.equal(await page.locator('#pastExamArchiveRoot #pastExamSystem option').count(), 4);
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamYear option').count(), 9);
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamFileKind option').count(), 5, 'Archive must provide separate filters for papers, answer keys, models, and portals');
   assert.ok((await page.locator('#pastExamArchiveRoot p.past-exam-note').innerText()).includes('2021 و2022'), 'Archive must disclose years whose official exam papers are not yet verified');
@@ -674,6 +698,14 @@ try {
   assert.equal(await page.locator('#physicsReferenceRoot [data-sfz-ai-physics]').count(), 27, 'All 27 Physics topics must offer expanded AI explanations');
   assert.equal(await page.locator('#physicsReferenceRoot .physics-summary-details').count(), 27, 'Every Physics lesson must provide a quick final summary');
   assert.equal(await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().length), 8, 'Physics reference data must expose all eight chapter assessments');
+  const physicsChapterTitles = await page.evaluate(() => window.StudyPhysicsReference.getChapterTests().map(chapter => chapter.chapter));
+  const requiredPhysicsTopics = ['التيار الكهربي','التأثير المغناطيسي','الحث الكهرومغناطيسي','دوائر التيار المتردد',
+    'ازدواجية الموجة والجسيم','الأطياف الذرية','الليزر','الإلكترونيات الحديثة'];
+  assert.deepEqual(requiredPhysicsTopics.map((topic,index) => physicsChapterTitles[index]?.includes(topic)),
+    requiredPhysicsTopics.map(() => true), 'Physics chapter sequence must match the 2026/2027 Ministry textbook outline');
+  const physicsUnits = await page.evaluate(() => [...new Set(window.StudyPhysicsReference.getLessons().map(lesson => lesson.unit).filter(unit => unit.startsWith('الوحدة')))]);
+  assert.deepEqual(physicsUnits, ['الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية','الوحدة الثانية: مقدمة في الفيزياء الحديثة'],
+    'Physics reference must contain the two Ministry textbook units');
   const physicsTopicAudit = await page.evaluate(() => window.StudyPhysicsReference.getLessons().map(lesson => lesson.title));
   for (const title of ['المحرك الكهربي','الأميتر الحراري','الدائرة المهتزة LC','دائرة الرنين',
     'إشعاع الجسم الأسود وفرض بلانك','الانبعاث الحراري للإلكترونات','ظاهرة كومتون',
@@ -685,10 +717,44 @@ try {
 
   await page.locator('#physicsSearch').fill('فاراداي');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
+  const physicsReferenceAudit = await page.evaluate(() => {
+    const lessons = window.StudyPhysicsReference.getLessons();
+    const chapters = window.StudyPhysicsReference.getChapterTests();
+    const incompleteLessons = lessons.filter(lesson =>
+      !lesson.title || !lesson.chapter || !lesson.example ||
+      !Array.isArray(lesson.laws) || lesson.laws.length === 0 ||
+      !Array.isArray(lesson.steps) || lesson.steps.length < 2 ||
+      !lesson.quiz || !lesson.quiz.q || !lesson.quiz.why ||
+      !Array.isArray(lesson.quiz.o) || lesson.quiz.o.length !== 4 ||
+      new Set(lesson.quiz.o).size !== 4 ||
+      !Number.isInteger(lesson.quiz.a) || lesson.quiz.a < 0 || lesson.quiz.a > 3
+    ).map(lesson => lesson.title);
+    const chapterQuestions = chapters.flatMap(chapter => chapter.questions);
+    const invalidChapterQuestions = chapterQuestions.filter(question =>
+      !question.question || !question.explanation ||
+      !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set(question.options).size !== 4 ||
+      !Number.isInteger(question.answer) || question.answer < 0 || question.answer > 3
+    ).map(question => question.title);
+    return {
+      lessonCount: lessons.length,
+      chapterCount: chapters.length,
+      questionCount: chapterQuestions.length,
+      incompleteLessons,
+      invalidChapterQuestions
+    };
+  });
+  assert.equal(physicsReferenceAudit.lessonCount, 27, 'Physics reference must expose all 27 lesson records');
+  assert.equal(physicsReferenceAudit.chapterCount, 8, 'Physics reference must expose eight chapter tests');
+  assert.equal(physicsReferenceAudit.questionCount, 27, 'Physics chapter tests must reuse all 27 lesson questions');
+  assert.deepEqual(physicsReferenceAudit.incompleteLessons, [], 'Every Physics reference lesson must include its example, laws, steps, and a valid four-option quiz');
+  assert.deepEqual(physicsReferenceAudit.invalidChapterQuestions, [], 'Every Physics chapter-test question must have four unique options, a valid answer key, and an explanation');
+
   await page.locator('#physicsSearch').fill('');
   const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
   await firstPhysicsLesson.locator(':scope > summary').click();
-  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="1"]').check();
+  const firstPhysicsCorrectAnswer = await page.evaluate(() => window.StudyPhysicsReference.getLessons()[0].quiz.a);
+  await firstPhysicsLesson.locator('input[name="physics-q-0"][value="' + firstPhysicsCorrectAnswer + '"]').check();
   await firstPhysicsLesson.locator('[data-physics-check="0"]').click();
   assert.match(await firstPhysicsLesson.locator('[data-physics-feedback="0"]').innerText(), /إجابة صحيحة/, 'Physics lesson quiz must provide correct-answer feedback');
   await firstPhysicsLesson.locator('[data-physics-done="0"]').check();
@@ -698,7 +764,8 @@ try {
   const physicsChapterTest = page.locator('#physics-unit-test-0');
   await physicsChapterTest.waitFor({ state: 'visible' });
   assert.equal(await physicsChapterTest.locator('.physics-unit-question').count(), 5, 'First Physics chapter test must contain its five lesson questions');
-  const physicsChapterAnswers = [1, 2, 3, 1, 1];
+  const physicsChapterAnswers = await page.evaluate(() => window.StudyPhysicsReference.getChapterTests()[0].questions.map(question => question.answer));
+  assert.equal(physicsChapterAnswers.length, 5, 'First Physics chapter test must expose five answer keys');
   for (let question = 0; question < physicsChapterAnswers.length; question++) {
     await physicsChapterTest.locator('input[name="physics-unit-0-' + question + '"][value="' + physicsChapterAnswers[question] + '"]').check();
   }
@@ -799,7 +866,7 @@ try {
     assert.ok(bank.count >= 10, bank.id + ' must contain at least ten source questions');
     assert.equal(bank.invalid, 0, bank.id + ' must have complete questions and valid answer indexes');
     assert.equal(bank.uniqueQuestionCount, bank.count, bank.id + ' source question bank must not contain duplicate question prompts');
-    if (bank.id === 'english2027') assert.equal(bank.count, 36, 'The original English course bank must expose its 36 curriculum questions');
+    if (bank.id === 'english2027') assert.equal(bank.count, 40, 'The English course bank must expose its 40 reviewed curriculum questions');
   }
   const expandedBankAudit = await page.evaluate(() => {
     const ids = ['arabic2027','english2027','chemistry2027','physics2027','biology2027','math2027'];
@@ -876,7 +943,14 @@ try {
     await page.locator('#selfTestBack').click();
   }
   await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
-  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 51 سؤالًا'), 'English 2027 must display its combined 51-question practice bank');
+  const englishSelfTestBankCounts = await page.evaluate(() => ({
+    course: window.StudyEnglishCourse.getExamQuestions().length,
+    advanced: window.StudyAdvancedQuestionBank.getExamQuestions('english2027').length
+  }));
+  assert.deepEqual(englishSelfTestBankCounts, {course:40, advanced:15},
+    'English self-test must combine the 40 course questions with all 15 expanded-bank questions');
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 55 سؤالًا'),
+    'English 2027 must display its combined 55-question practice bank');
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
   await page.locator('#selfTestExit').click();
@@ -1121,9 +1195,9 @@ try {
 
   // English 2027 course tools should render, save vocabulary locally, and start a quiz.
   const permanentSubjectChecks = [
-    {tab:'chemistry2027', count:17, keys:[
+    {tab:'chemistry2027', count:18, keys:[
       'chemistry-d-block-transition','chemistry-first-row-electron-config','chemistry-transition-properties','chemistry-transition-uses',
-      'chemistry-qualitative-analysis','chemistry-quantitative-analysis','chemistry-titration-calculations','chemistry-reaction-rate',
+      'chemistry-qualitative-analysis','chemistry-quantitative-analysis','chemistry-titration-calculations','chemistry-mole-calculations','chemistry-reaction-rate',
       'chemistry-dynamic-equilibrium','chemistry-equilibrium-constant-lechatelier','chemistry-redox','chemistry-galvanic-cells',
       'chemistry-electrolysis','chemistry-organic-intro','chemistry-organic-naming-isomerism','chemistry-organic-reactions','chemistry-functional-groups'
     ]},
@@ -1139,7 +1213,7 @@ try {
       'arabic-literature-diwan','arabic-literature-elegy','arabic-literature-apollo-patriot','arabic-literature-diaspora',
       'arabic-literature-realism','arabic-literature-solidarity','arabic-literature-short-story','arabic-rhetorical-experience',
       'arabic-rhetorical-unity','arabic-grammar-spelling','arabic-grammar-morphology','arabic-grammar-abrogatives',
-      'arabic-grammar-noun-parsing','arabic-days-autobiography','arabic-days-assigned-chapters'
+      'arabic-grammar-noun-parsing','arabic-days-autobiography','arabic-days-chapter-01'
     ]}
   ];
   for (const subject of permanentSubjectChecks) {
@@ -1153,13 +1227,64 @@ try {
       }
       const staticLesson = lessonCard.locator('[data-static-lesson="' + subject.keys[lessonIndex] + '"]');
       assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
-      assert.equal(await staticLesson.locator('.sfz-static-part').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three teaching sections');
-      assert.equal(await staticLesson.locator('.sfz-static-example').count(), 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
-      assert.equal(await staticLesson.locator('.sfz-static-question').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have three explained practice questions');
+      const teachingSectionCount = await staticLesson.locator('.sfz-static-part').count();
+      assert.ok(teachingSectionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three teaching sections');
+      const workedExampleCount = await countWorkedExamples(staticLesson);
+      assert.equal(workedExampleCount, 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
+      const practiceQuestionCount = await staticLesson.locator('.sfz-static-question').count();
+      assert.ok(practiceQuestionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
       assert.equal(await staticLesson.locator('.sfz-static-final-summary').count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must show a final recap');
-      assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize all three teaching sections');
+      assert.equal(await staticLesson.locator('.sfz-static-final-summary li').count(), teachingSectionCount, subject.tab + ' lesson ' + (lessonIndex + 1) + ' final recap must summarize every teaching section');
     }
   }
+  const biologyOfflineCatalogAudit = await page.evaluate(() => {
+    const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'biology2027');
+    const lessons = course ? course.units.flatMap(unit => unit.lessons) : [];
+    return {
+      count: lessons.length,
+      incomplete: lessons.filter(lesson =>
+        !lesson.offlineGuideId || lesson.offlinePartsCount < 3 ||
+        lesson.offlineExamplesCount !== 2 || lesson.offlineQuestionsCount < 3
+      ).map(lesson => lesson.title),
+      geologyQuestion: {
+        question: course.units[6].lessons[0].question,
+        correctOption: course.units[6].lessons[0].options[course.units[6].lessons[0].answer]
+      }
+    };
+  });
+  assert.equal(biologyOfflineCatalogAudit.count, 31, 'Biology Study From Zero must expose all 31 lesson guides');
+  assert.deepEqual(biologyOfflineCatalogAudit.incomplete, [], 'Every Biology guide must include at least three teaching sections, two worked examples, and at least three explained questions');
+  assert.deepEqual(biologyOfflineCatalogAudit.geologyQuestion, {
+    question: 'أي الموضوعات الآتية يدخل مباشرة ضمن دراسة علم المعادن؟',
+    correctOption: 'الأنظمة البلورية والخواص الفيزيائية'
+  }, 'Biology chapter 7 introductory answer key must match the geology/mineralogy lesson');
+
+  await openSubject('biology2027');
+  const geologyCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(24);
+  if (!(await geologyCard.evaluate(el => el.open))) await geologyCard.locator(':scope > summary').click();
+  const geologyGuide = geologyCard.locator('[data-static-lesson="biology-life-earth-sciences"]');
+  assert.equal(await geologyGuide.count(), 1, 'Biology and Earth Sciences lesson must render its dedicated geology guide');
+  assert.equal(await geologyGuide.locator('.sfz-static-part').count(), 5, 'Geology foundation guide must cover introduction, Earth structure, minerals, and mineral properties');
+  assert.equal(await geologyGuide.locator('.sfz-static-example').count(), 2, 'Geology foundation guide must keep two worked examples');
+  assert.equal(await geologyGuide.locator('.sfz-static-question').count(), 8, 'Geology foundation guide must expose eight explained questions');
+  const geologyGuideText = await geologyGuide.evaluate(el => el.textContent);
+  for (const term of ['فروع الجيولوجيا','الأنظمة البلورية','المخدش','مقياس موس','الانفصام']) {
+    assert.ok(geologyGuideText.includes(term), 'Geology guide must explicitly cover ' + term);
+  }
+  assert.ok(geologyGuideText.includes('تنبيه مطابقة المنهج'), 'Geology guide must clearly label supplementary content awaiting the official second-term book');
+
+  const structuresCard = page.locator('#biology2027 [data-subject-units] details.subject-lesson').nth(26);
+  if (!(await structuresCard.evaluate(el => el.open))) await structuresCard.locator(':scope > summary').click();
+  const structuresGuide = structuresCard.locator('[data-static-lesson="bio-geological-processes"]');
+  assert.equal(await structuresGuide.count(), 1, 'Geological structures lesson must render its dedicated guide');
+  assert.equal(await structuresGuide.locator('.sfz-static-part').count(), 3, 'Geological structures guide must have three teaching sections');
+  assert.equal(await structuresGuide.locator('.sfz-static-question').count(), 8, 'Geological structures guide must expose eight explained questions');
+  const structuresGuideText = await structuresGuide.evaluate(el => el.textContent);
+  for (const term of ['التراكيب الأولية','التراكيب الثانوية','الفواصل','عدم التوافق','هورست','جرابن']) {
+    assert.ok(structuresGuideText.includes(term), 'Geological structures guide must explicitly cover ' + term);
+  }
+  assert.ok(structuresGuideText.includes('تنبيه مطابقة المنهج'), 'Geological structures guide must clearly label supplementary content awaiting the official second-term book');
+
   await openSubject('arabic2027');
   const arabicAddedGuides = [
     {index:16,id:'arabic-novel'},
@@ -1167,7 +1292,11 @@ try {
     {index:18,id:'arabic-article'},
     {index:25,id:'arabic-verb-parsing'},
     {index:26,id:'arabic-particles'},
-    {index:27,id:'arabic-diptotes'}
+    {index:27,id:'arabic-diptotes'},
+    ...Array.from({length:22}, (_,index) => ({
+      index:29 + index,
+      id:'arabic-days-chapter-' + String(index + 1).padStart(2,'0')
+    }))
   ];
   for (const item of arabicAddedGuides) {
     const card = page.locator('#arabic2027 [data-subject-units] details.subject-lesson').nth(item.index);
@@ -1175,9 +1304,46 @@ try {
     const guide = card.locator('[data-static-lesson="' + item.id + '"]');
     assert.equal(await guide.count(), 1, 'New Arabic lesson ' + item.id + ' must render its offline guide');
     assert.equal(await guide.locator('.sfz-static-part').count(), 3, 'New Arabic lesson ' + item.id + ' must include three teaching sections');
-    assert.equal(await guide.locator('.sfz-static-example').count(), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
+    assert.equal(await countWorkedExamples(guide), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
     assert.equal(await guide.locator('.sfz-static-question').count(), 3, 'New Arabic lesson ' + item.id + ' must include three explained practice questions');
   }
+  // Academic regression checks for facts corrected against the Ministry story text.
+  const readDaysGuideText = async chapterNumber => {
+    const id = 'arabic-days-chapter-' + String(chapterNumber).padStart(2, '0');
+    const guide = page.locator('#arabic2027 [data-static-lesson="' + id + '"]');
+    assert.equal(await guide.count(), 1, 'Days guide ' + chapterNumber + ' must be present for academic regression checks');
+    return await guide.evaluate(el => el.textContent || '');
+  };
+  const days10 = await readDaysGuideText(10);
+  assert.ok(days10.includes('أخيه الراحل') && days10.includes('مدرسة الطب'),
+    'Chapter 10 must identify the absent older brother and the shared medical-school dream as the reason for sadness');
+  assert.ok(!days10.includes('كان حزينًا لفراق أمه'),
+    'Chapter 10 must not claim that the boy was sad because he was leaving his mother');
+  const days15 = await readDaysGuideText(15);
+  for (const term of ['عمى الحاج علي', 'تكلف التقوى', 'مشهد الطعام']) {
+    assert.ok(days15.includes(term), 'Chapter 15 must explain the Ministry text detail: ' + term);
+  }
+  const days16 = await readDaysGuideText(16);
+  assert.ok(days16.includes('البسيط') && days16.includes('يتخلف عن الدروس'),
+    "Chapter 16 must accurately describe the student's repeated prosody mistake and withdrawal from lessons");
+  assert.ok(!days16.includes('الوشاية والقطيعة'),
+    'Chapter 16 must not attribute the students’ distancing to unsupported whistleblowing');
+  const days17 = await readDaysGuideText(17);
+  assert.ok(days17.includes('الثالثة عشرة') && days17.includes('السوار'),
+    'Chapter 17 must include the boy’s actual age and the bracelet detail');
+  const days18 = await readDaysGuideText(18);
+  assert.ok(days18.includes('الحلوى') && days18.includes('ابن خالته'),
+    'Chapter 18 must explain the quiet resolution through sweets and the cousin’s arrival');
+  assert.ok(!days18.includes('موقف الخلاف بينهما'),
+    'Chapter 18 must not turn the unspoken loneliness episode into an explicit quarrel and apology');
+  const days21 = await readDaysGuideText(21);
+  assert.ok(days21.includes('دلائل الخيرات') && days21.includes('محمد عبده'),
+    'Chapter 21 must identify the dispute with the father and the village’s reference to Muhammad Abdu');
+  const days22 = await readDaysGuideText(22);
+  for (const term of ['الشنقيطي', 'المرصفي', 'الحماسة']) {
+    assert.ok(days22.includes(term), 'Chapter 22 must include the named literary teachers/texts: ' + term);
+  }
+
   await openSubject('chemistry2027');
   const chemistryFirstCard = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
   if (!(await chemistryFirstCard.evaluate(el => el.open))) {
@@ -1246,16 +1412,92 @@ try {
   assert.equal(await page.locator('#chemistry2027').isVisible(), true, 'Selecting Chemistry from the hub must open the Chemistry page');
   const chemistryStudyMap = page.locator('#chemistry2027 [data-sfz-course-map]');
   assert.equal(await chemistryStudyMap.count(), 1, 'Chemistry must display its Study From Zero map');
-  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 17, 'The Chemistry Study From Zero map must link all 17 existing lessons');
+  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 50, 'The Chemistry Study From Zero map must link all 50 curriculum lessons');
   const chemistryOfflineCatalogCount = await page.evaluate(() => {
     const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
     return course ? course.units.flatMap(unit => unit.lessons).filter(lesson =>
-      lesson.offlineGuideId && lesson.offlinePartsCount === 3 &&
-      lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount === 3
+      lesson.offlineGuideId && lesson.offlinePartsCount >= 3 &&
+      lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount >= 3
     ).length : 0;
   });
-  assert.equal(chemistryOfflineCatalogCount, 17, 'Study From Zero must reuse all 17 existing expanded Chemistry lessons');
+  assert.equal(chemistryOfflineCatalogCount, 50, 'Study From Zero must reuse all 50 expanded Chemistry lessons');
   assert.ok(await chemistryStudyMap.getByText('3 أجزاء شرح · 2 أمثلة محلولة · 3 أسئلة مفسرة').count() >= 1, 'Chemistry lesson links must show the existing detailed content counts');
+  const chemistrySupplementAudit = await page.evaluate(() => {
+    const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
+    const lessons = course ? course.units.flatMap(unit => unit.lessons) : [];
+    const titles = lessons.map(lesson => lesson.title);
+    const required = [
+      'حاصل الإذابة Ksp',
+      'تأين الماء وpH وpOH',
+      'قانون فاراداي الأول وحساب كتلة المادة المترسبة',
+      'تآكل المعادن وصدأ الحديد',
+      'تطبيقات التحليل الكهربي: الطلاء وتنقية النحاس',
+      'الفينولات والتمييز بينها وبين الكحولات',
+      'الإسترات: التكوين والتسمية',
+      'كيمياء الحديد: الخامات والاستخلاص والتفاعلات',
+      'الألكانات: التركيب والتسمية والتصاوغ',
+      'الميثان: التركيب والخواص والتفاعلات',
+      'الألكينات: التركيب والتسمية وتفاعلات الإضافة',
+      'الألكاينات والإيثاين',
+      'الهيدروكربونات الحلقية المشبعة',
+      'البنزين والهيدروكربونات الأروماتية',
+      'مشتقات البنزين وتسميتها'
+    ];
+    return {
+      count: lessons.length,
+      titles,
+      missing: required.filter(title => !titles.includes(title)),
+      incomplete: lessons.filter(lesson => !lesson.offlineGuideId ||
+        lesson.offlinePartsCount < 3 || lesson.offlineExamplesCount !== 2 ||
+        lesson.offlineQuestionsCount < 3).map(lesson => lesson.title)
+    };
+  });
+  assert.equal(chemistrySupplementAudit.count, 50, 'Chemistry must expose the 18 original plus 32 supplementary lessons');
+  assert.deepEqual(chemistrySupplementAudit.missing, [], 'Chemistry must expose all targeted official curriculum topics');
+  assert.deepEqual(chemistrySupplementAudit.incomplete, [], 'Every Chemistry lesson must have three guide parts, two worked examples, and three explained questions');
+  assert.ok(subjectCoursesSource.includes('قطب بلاتين مغطى بطبقة من البلاتين الأسود'),
+    'Standard hydrogen electrode lesson must include the official platinum electrode and conditions');
+  assert.ok(subjectCoursesSource.includes('0.34 − (−0.76) = 1.10 V'),
+    'Cell EMF example must use the Ministry Daniell cell values');
+  assert.doesNotMatch(subjectCoursesSource, /خلايا الوقود/,
+    'Fuel cells must not be presented as required Ministry Chemistry content');
+  assert.ok(subjectCoursesSource.includes('أثناء التفريغ تتحرك أيونات Li⁺ من المصعد إلى المهبط'),
+    'Lithium-ion battery lesson must state the discharge direction from the Ministry book');
+
+  assert.ok(subjectCoursesSource.includes('يجعل الحديد كاثودًا (مهبطًا)، فتحدث عنده عملية الاختزال بدلًا من الأكسدة.'),
+    'Cathodic protection explanation must keep the protected iron as the cathode, not the anode');
+  assert.doesNotMatch(subjectCoursesSource, /يجعل الحديد هو موضع الأكسدة/,
+    'Cathodic protection must not claim that the protected iron is oxidized');
+  assert.ok(subjectCoursesSource.includes('في وجود الأشعة فوق البنفسجية، في التفاعل CH₄ + Cl₂'),
+    'Methane halogenation example must state its UV condition');
+  assert.ok(subjectCoursesSource.includes('كبريتات الزئبق HgSO₄ عند 60°C'),
+    'Ethyne hydration must include the curriculum catalyst and temperature conditions');
+  assert.ok(subjectCoursesSource.includes('الفرن العالي') && subjectCoursesSource.includes('فرن Midrex'),
+    'Iron extraction lesson must distinguish blast furnace and Midrex methods');
+  assert.ok(subjectCoursesSource.includes('محول الأكسجين، والفرن المفتوح، والفرن الكهربائي'),
+    'Iron lesson must list the steelmaking furnace types covered by the book');
+
+  const ionicEquilibriumUnit = chemistryStudyMap.locator('details.sfz-course-unit').filter({hasText:'استكمال الباب الثالث: الاتزان الأيوني'});
+  await ionicEquilibriumUnit.locator(':scope > summary').click();
+  const kspLink = ionicEquilibriumUnit.locator('[data-sfz-open-subject]').filter({hasText:'حاصل الإذابة Ksp'});
+  assert.equal(await kspLink.count(), 1, 'The Study From Zero map must link the Ksp lesson');
+  await kspLink.click();
+  const kspLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').filter({hasText:'حاصل الإذابة Ksp'});
+  assert.equal(await kspLesson.evaluate(element => element.open), true, 'Opening the Ksp map link must open its matching Chemistry lesson');
+  assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-part').count(), 3, 'The Ksp lesson must render all three deep-guide parts');
+  assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-example').count(), 2, 'The Ksp lesson must render two worked examples');
+  assert.equal(await kspLesson.locator('[data-static-lesson="chemistry2027-5-3"] .sfz-static-question').count(), 3, 'The Ksp lesson must render three explained practice questions');
+  const organicUnit = chemistryStudyMap.locator('details.sfz-course-unit').filter({hasText:'استكمال الباب الخامس: مشتقات الهيدروكربونات'});
+  await organicUnit.locator(':scope > summary').click();
+  const benzeneLink = organicUnit.locator('[data-sfz-open-subject]').filter({hasText:'البنزين والهيدروكربونات الأروماتية'});
+  assert.equal(await benzeneLink.count(), 1, 'Chemistry map must include the benzene lesson');
+  await benzeneLink.click();
+  const benzeneLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').filter({hasText:'البنزين والهيدروكربونات الأروماتية'});
+  assert.equal(await benzeneLesson.evaluate(element => element.open), true, 'Opening benzene from the map must open its matching lesson');
+  const benzeneGuide = benzeneLesson.locator('[data-static-lesson="chemistry2027-7-16"]');
+  assert.equal(await benzeneGuide.locator('.sfz-static-part').count(), 3, 'Benzene guide must render three explanation parts');
+  assert.equal(await benzeneGuide.locator('.sfz-static-example').count(), 2, 'Benzene guide must render two worked examples');
+  assert.equal(await benzeneGuide.locator('.sfz-static-question').count(), 3, 'Benzene guide must render three explained questions');
   await chemistryStudyMap.locator('details.sfz-course-unit').first().locator(':scope > summary').click();
   await chemistryStudyMap.locator('[data-sfz-open-subject]').first().click();
   const linkedChemistryLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').first();
@@ -1277,9 +1519,43 @@ try {
   await firstOfflineGuide.locator(':scope > summary').click();
   assert.equal(await firstOfflineGuide.locator('.sfz-english-guide-question').count(), 3, 'Each offline English guide must include three practice questions');
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-summary').textContent(), /الملخص النهائي للقاعدة/, 'English lesson must display its final grammar recap');
+  const firstUnitGuideText = await firstOfflineGuide.innerText();
+  assert.ok(firstUnitGuideText.includes('Present Perfect Simple, Continuous & Passive'),
+    'English Unit 1 offline guide must identify the passive form within the present perfect');
+  assert.ok(firstUnitGuideText.includes('Several new clinics have been opened this year.'),
+    'English Unit 1 offline guide must demonstrate the present perfect passive form');
   await firstOfflineGuide.locator('input[type="radio"][value="0"]').first().check();
   await firstOfflineGuide.locator('[data-sfz-en-check]').first().click();
   assert.match(await firstOfflineGuide.locator('.sfz-english-guide-feedback').first().textContent(), /إجابة صحيحة/, 'Offline English practice must explain correct answers');
+
+  const unitTwoOfflineGuide = englishMap.locator('.sfz-english-unit').nth(1).locator('.sfz-english-offline-guide');
+  await unitTwoOfflineGuide.locator(':scope > summary').click();
+  const unitTwoGuideText = await unitTwoOfflineGuide.innerText();
+  assert.ok(unitTwoGuideText.includes('Reported Statements, Commands & Requests'),
+    'English Unit 2 offline guide must cover reported statements, commands, and requests');
+  assert.ok(unitTwoGuideText.includes('asked + object + to + infinitive'),
+    'English Unit 2 offline guide must explain the reported-request pattern');
+
+  const unitFourOfflineGuide = englishMap.locator('.sfz-english-unit').nth(3).locator('.sfz-english-offline-guide');
+  await unitFourOfflineGuide.locator(':scope > summary').click();
+  const unitFourGuideText = await unitFourOfflineGuide.innerText();
+  assert.ok(unitFourGuideText.includes('Participles: an interesting story / an interested student'),
+    'English Unit 4 offline guide must explain participles used as adjectives');
+  assert.ok(unitFourGuideText.includes('The story was so ___') &&
+    unitFourGuideText.includes('interested') && unitFourGuideText.includes('interesting'),
+    'English Unit 4 practice must distinguish -ing and -ed participial adjectives through its stem and choices');
+
+  const unitFiveOfflineGuide = englishMap.locator('.sfz-english-unit').nth(4).locator('.sfz-english-offline-guide');
+  await unitFiveOfflineGuide.locator(':scope > summary').click();
+  const unitFiveGuideText = await unitFiveOfflineGuide.innerText();
+  assert.ok(unitFiveGuideText.includes('have/get + object + past participle (V3)'),
+    'English Unit 5 offline guide must focus on have/get causative forms');
+  for (const tenseExample of ['I have my car serviced every year.','She got her hair cut yesterday.','He is getting his laptop repaired now.','We will have the hall painted next week.','They have had the windows cleaned.']) {
+    assert.ok(unitFiveGuideText.includes(tenseExample),
+      'English Unit 5 offline guide must demonstrate causative have/get across tenses: ' + tenseExample);
+  }
+  assert.ok(!unitFiveGuideText.includes('make / let / allow'),
+    'English Unit 5 offline guide must not label other causative patterns as its official grammar focus');
 
   const mockAiLesson = {
     introduction: 'هذه مقدمة توضيحية للدرس.',
@@ -1371,9 +1647,25 @@ try {
   const vectorsStatic = vectorsLesson.locator('[data-static-lesson="math-vectors-products"]');
   assert.equal(await vectorsStatic.count(), 1, 'Vectors topic must have permanent detailed content');
   assert.equal(await vectorsStatic.locator('.sfz-static-example').count(), 2, 'Vectors lesson must have two worked examples');
-  await vectorsStatic.locator('input[name="static-deep-math-vectors-products-2"][value="1"]').check();
+  await vectorsStatic.locator('input[name="static-deep-math-vectors-products-2"][value="2"]').check();
   await vectorsStatic.locator('[data-static-deep-check="math-vectors-products"][data-static-deep-index="2"]').click();
   assert.match(await vectorsStatic.locator('.sfz-static-feedback').nth(2).textContent(), /إجابة صحيحة/, 'Scalar product practice answer must be correct');
+
+  const vectorFunctionsLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson')
+    .filter({has: page.locator('[data-static-lesson="math-vector-functions"]')});
+  assert.equal(await vectorFunctionsLesson.count(), 1, 'Applied Mathematics must expose its official vector-functions lesson');
+  if (!(await vectorFunctionsLesson.evaluate(el => el.open))) {
+    await vectorFunctionsLesson.locator(':scope > summary').click();
+  }
+  const vectorFunctionsGuide = vectorFunctionsLesson.locator('[data-static-lesson="math-vector-functions"]');
+  assert.equal(await vectorFunctionsGuide.locator('.sfz-static-part').count(), 3, 'Vector-functions guide must have three teaching sections');
+  assert.equal(await vectorFunctionsGuide.locator('.sfz-static-example').count(), 2, 'Vector-functions guide must have two worked examples');
+  const vectorIntegrationExample = await vectorFunctionsGuide.locator('.sfz-static-example').nth(1).textContent();
+  assert.ok(vectorIntegrationExample.includes('إيجاد متجهة الموضع بالتكامل'), 'Vector-functions guide must demonstrate integration, not differentiation only');
+  assert.ok(vectorIntegrationExample.includes('(t²+1)i+(3t−2)j'), 'Vector integration example must apply the initial position to determine integration constants');
+  await vectorFunctionsGuide.locator('input[name="static-deep-math-vector-functions-2"][value="0"]').check();
+  await vectorFunctionsGuide.locator('[data-static-deep-check="math-vector-functions"][data-static-deep-index="2"]').click();
+  assert.match(await vectorFunctionsGuide.locator('.sfz-static-feedback').nth(2).textContent(), /إجابة صحيحة/, 'Vector integration practice must accept the correctly integrated position vector');
 
   const linesLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(6);
   await linesLesson.locator(':scope > summary').click();
@@ -1459,7 +1751,7 @@ try {
 
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');
   await staticMathLesson.locator('[data-static-deep-complete="math-binomial-positive"]').first().check();
-  await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="1"]').check();
+  await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="0"]').check();
   await staticMathLesson.locator('[data-static-deep-check="math-binomial-positive"][data-static-deep-index="0"]').click();
   assert.match(await staticMathLesson.locator('.sfz-static-feedback').first().textContent(), /إجابة صحيحة/, 'Static lesson practice must explain correct answers');
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /2 من 6/, 'Static lesson progress must update as the student completes work');
@@ -1581,7 +1873,76 @@ try {
   await englishReview.locator('input[name="eng-q0"][value="1"]').check();
   await englishReview.locator('[data-review-check="0"]').click();
   await englishReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
-  assert.ok(await page.locator('#ecUnitList').getByText('محاور للمذاكرة وليست قائمة رسمية بعناوين الدروس').count() > 0, 'Unit details must identify lesson prompts as unverified official titles');
+  const ministryEnglishUnits = await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog());
+  assert.equal(ministryEnglishUnits.length, 12, 'English study planner must retain all 12 unit slots');
+  const expectedEnglishTermOneLessons = [
+    ['My Day in the Hospital','Emergency Call','Tired Hands, Caring Hearts','Beyond the White Coat','My Blog Post'],
+    ['Machines in Egypt: Past and Present','Technical Support Call','The Role of Machines','Our Machine-Driven World','For or Against?'],
+    ['Climate Justice and Global Activism','An Interview with a Meteorologist','Climate Change and Coastal Cities','Global Climate','How to Help Our Environment'],
+    ['A Colorful Underwater City','The Ocean’s Gentle Giants','The Underwater World','Into the Depth of the Ocean','Ocean Legends and Storytelling'],
+    ['Discover Your Future!','Skills for the Future','The Rapid Change in Technology','The Power of Human Connection','Life in the Year 2050: My AI Assistant'],
+    ['An Embarrassing Moment','The Power of Socializing','A Beautiful Day with Friends','Why Hanging Out Matters','Tell the World What You Saw!']
+  ];
+  assert.deepEqual(
+    ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.lessons),
+    expectedEnglishTermOneLessons,
+    'The six verified first-term English units must use the actual lesson titles rather than generic placeholders'
+  );
+  const expectedEnglishGrammar = [
+    'Present Perfect Simple / Present Perfect Continuous / Present Perfect Passive',
+    'Reported Speech: Statements, Commands and Requests',
+    'Modals of Deduction (Present and Past) / should have for Regret and Blame',
+    'Adjectives (including participles as adjectives) / Compound Adjectives',
+    'Causative Verbs: have / get in various tenses',
+    'Reported Questions (Yes/No and Wh- Questions)'
+  ];
+  assert.deepEqual(
+    ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.grammar),
+    expectedEnglishGrammar,
+    'First-term English grammar labels must reflect the verified teaching scope'
+  );
+  const englishQuestions = await page.evaluate(() => window.StudyEnglishCourse.getExamQuestions());
+  assert.equal(englishQuestions.length, 40, 'English course question bank must expose all 40 reviewed questions');
+  assert.deepEqual(
+    englishQuestions.filter(question =>
+      !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set(question.options).size !== 4 || !Number.isInteger(question.answer) ||
+      question.answer < 0 || question.answer > 3 ||
+      typeof question.explanation !== 'string' || question.explanation.trim().length < 10
+    ).map(question => question.id),
+    [],
+    'Every English course question must have four unique choices, a valid answer index, and an explanation'
+  );
+  assert.ok(englishQuestions.some(question => question.question.includes('science project') && question.options.includes('checked')),
+    'English bank must assess have + object + past participle');
+  assert.ok(englishQuestions.some(question => question.question.includes('school hall') && question.options.includes('decorated')),
+    'English bank must assess have + object + past participle in a progressive construction');
+  assert.ok(englishQuestions.some(question => question.question.includes('new system') && question.options.includes('installed')),
+    'English bank must assess get + object + past participle');
+  assert.ok(englishQuestions.some(question => question.options.includes('surprised')),
+    'English bank must assess -ed and -ing adjectives');
+  assert.ok(englishQuestions.some(question => question.options.includes('must have')),
+    'English bank must assess past-time modal deduction');
+  assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.name), [
+    'Inside the World of Care', 'The Power of Machines', 'Protect Nature, Protect Future',
+    'Marine Life', 'From Muscles to Mindset', "Let's Hang Out!"
+  ], 'Only the first six English units are checked against the 2026/2027 first-term textbook');
+  assert.equal(ministryEnglishUnits.filter(unit => unit.t === 2).length, 6, 'Six second-term English placeholders must remain available');
+  const firstTermEnglishUnit = page.locator('#ecUnitList [data-ec-unit="1"]');
+  await firstTermEnglishUnit.locator(':scope > summary').click();
+  assert.ok((await firstTermEnglishUnit.locator('.course-unit-body').innerText()).includes('كتاب الوزارة للترم الأول 2026/2027'),
+    'English first-term unit must identify its checked source scope');
+  const secondTermEnglishUnit = page.locator('#ecUnitList [data-ec-unit="7"]');
+  await secondTermEnglishUnit.locator(':scope > summary').click();
+  assert.ok((await secondTermEnglishUnit.innerText()).includes('مسودة استرشادية غير مؤكدة'),
+    'English second-term units must be labelled unverified until the official 2026/2027 textbook is checked');
+  assert.ok((await secondTermEnglishUnit.locator('.course-unit-body').innerText()).includes('لم تتوفر في هذه المراجعة نسخة كتاب الوزارة الرسمية للترم الثاني 2026/2027'),
+    'English second-term detail must clearly disclose the source limitation');
+  const englishReaderTitles = await page.locator('#ecReaderList details.course-unit summary b').allTextContents();
+  assert.equal(englishReaderTitles.length, 12, 'The reader planner must retain all 12 study chapter slots');
+  const secondTermReader = page.locator('#ecReaderList details.course-unit').nth(6);
+  assert.ok((await secondTermReader.innerText()).includes('مسودة غير مؤكدة'),
+    'Second-term reader chapters must be labelled unverified pending the current official reader');
   assert.ok(await page.locator('#english2027').getByText('فهرس مساعد غير رسمي').count() === 1, 'Supplementary curriculum index must be labeled unofficial');
   await page.locator('#ecWord').fill('caregiver');
   await page.locator('#ecMeaning').fill('مقدم رعاية');
@@ -1683,7 +2044,6 @@ try {
   assert.ok(Array.isArray(exportedBackup.data.ev));
   assert.ok(exportedBackup.data.mist.some(item => item.q === 'خطأ ثانٍ لاختبار استعادة النسخة الاحتياطية'));
   assert.ok('subjectLessonDone' in exportedBackup.data && 'examHistory' in exportedBackup.data && 'smartReview' in exportedBackup.data);
-  assert.ok(exportedBackup.data.studyPlan && Array.isArray(exportedBackup.data.studyPlan.tasks), 'Full backup must include smart planner tasks');
   for (const key of ['physicsLessonDone','studyFromZeroProgress','studyFromZeroAiCache','selfTestHistory','questionErrors','remedialHistory']) {
     assert.ok(key in exportedBackup.data, 'Full backup must include the ' + key + ' data group');
   }
@@ -1702,7 +2062,6 @@ try {
     selfTestHistory: [{ id: 'restored-self-test', subject: 'الكيمياء', score: 8 }],
     questionErrors: [{ id: 'restored-question-error', subject: 'الفيزياء' }],
     remedialHistory: [{ id: 'restored-remedial', subject: 'الرياضيات' }],
-    studyPlan: {tasks:[{id:'backup-plan-task',title:'مهمة من النسخة الاحتياطية',subject:'الفيزياء',kind:'lesson',date:'2027-01-16',time:'11:00',duration:45,note:'تم استرجاعها',done:false}]},
     activeExam: null,
     theme: 'dark', app: 'Backup Restored', me: 'Restored Student', color: '#4F46E5'
   };
@@ -1732,7 +2091,6 @@ try {
   assert.equal(restoredDataGroups.selfTestHistory[0].id, 'restored-self-test');
   assert.equal(restoredDataGroups.questionErrors[0].id, 'restored-question-error');
   assert.equal(restoredDataGroups.remedialHistory[0].id, 'restored-remedial');
-  assert.equal(restoredDataGroups.studyPlan.tasks[0].id, 'backup-plan-task', 'Backup restore must preserve smart planner tasks');
   assert.ok(await page.locator('#bkPreview .backup-warning').textContent().then(value => value.includes('سيستبدل')));
   await page.locator('[data-tab="tools"]').click();
   await page.locator('#bkUndo').click();
@@ -1879,19 +2237,7 @@ try {
   await reenterAfterReload();
   await page.locator('[data-tab="reviewCenter"]').click();
   await page.locator('#smartReviewRoot .revision-stats').waitFor({state:'visible'});
-  const revisionDiagnostics = await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('study-v1') || '{}');
-    return {
-      words: Array.isArray(state.words) ? state.words.length : -1,
-      mistakes: Array.isArray(state.mist) ? state.mist.length : -1,
-      subjectLessons: window.StudySubjectCourses?.getReviewItems(state)?.length ?? -1,
-      englishLessons: window.StudyEnglishPath?.getReviewItems(state)?.length ?? -1,
-      track: state.track,
-      smartReviewRoot: document.querySelector('#smartReviewRoot')?.innerText || ''
-    };
-  });
-  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4,
-    'Revision queue must include a word, a mistake, a subject lesson, and an English lesson: ' + JSON.stringify(revisionDiagnostics));
+  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4, 'Revision queue must include a word, a mistake, a subject lesson, and an English lesson');
   await page.locator('#smartReviewRoot [data-review-start]').click();
   await page.locator('#smartReviewRoot [data-review-reveal]').click();
   await page.locator('#smartReviewRoot [data-review-rate="good"]').click();
@@ -1900,55 +2246,6 @@ try {
   assert.equal(Object.values(savedReview)[0].lastRating, 'good', 'The selected review rating must persist');
   assert.ok(Object.values(savedReview)[0].due > new Date().toLocaleDateString('en-CA'), 'A successful recall must schedule the next review in the future');
   await page.locator('#smartReviewRoot [data-review-exit]').click();
-  await page.locator('[data-tab="home"]').click();
-  await page.locator('#home').waitFor({state:'visible'});
-
-
-  // Smart daily/weekly planner: suggestions, task CRUD, progress, and persistence.
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('study-v1') || '{}');
-    state.prac = [{id:'planner-practice-smoke',s:'الكيمياء',n:10,c:3,d:new Date().toLocaleDateString('en-CA')}];
-    state.studyPlan = {tasks:[]};
-    localStorage.setItem('study-v1', JSON.stringify(state));
-  });
-  await page.reload({waitUntil:'domcontentloaded'});
-  await reenterAfterReload();
-  await page.locator('[data-tab="studyPlanner"]').click();
-  await page.locator('#smartPlannerRoot #plannerForm').waitFor({state:'visible'});
-  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 0, 'An empty planner must not invent tasks');
-  assert.ok(await page.locator('#smartPlannerRoot .planner-idea b').filter({hasText:'تدريب إضافي في الكيمياء'}).count(), 'Recommendations must use recorded low-accuracy practice');
-
-  await page.locator('#plannerTitle').fill('مذاكرة اختبار مخطط المذاكرة');
-  await page.locator('#plannerSubject').selectOption('الكيمياء');
-  await page.locator('#plannerKind').selectOption('practice');
-  await page.locator('#plannerTaskDate').fill(new Date().toLocaleDateString('en-CA'));
-  await page.locator('#plannerTime').fill('19:30');
-  await page.locator('#plannerDuration').selectOption('45');
-  await page.locator('#plannerNote').fill('اختبار حفظ المهمة');
-  await page.locator('#plannerForm button[type="submit"]').click();
-  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 1, 'A new study task must appear in the selected day');
-  let savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
-  assert.equal(savedPlan.tasks.length, 1, 'A study task must persist in study-v1');
-  assert.equal(savedPlan.tasks[0].subject, 'الكيمياء');
-
-  await page.locator('#smartPlannerRoot [data-plan-edit]').click();
-  await page.locator('#plannerTitle').fill('مذاكرة كيمياء - تعديل');
-  await page.locator('#plannerForm button[type="submit"]').click();
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan.tasks[0].title), 'مذاكرة كيمياء - تعديل', 'Editing a task must update persisted data');
-
-  await page.locator('#smartPlannerRoot [data-plan-done]').click();
-  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
-  assert.equal(savedPlan.tasks[0].done, true, 'Completing a task must persist its status');
-  await page.locator('#smartPlannerRoot [data-plan-view="week"]').click();
-  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 1, 'The weekly view must include tasks scheduled during that week');
-  assert.equal(await page.locator('#smartPlannerRoot .planner-stats article').nth(1).locator('strong').textContent(), '1', 'Weekly summary must count completed tasks');
-
-  await page.locator('#smartPlannerRoot [data-plan-delete]').click();
-  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
-  assert.equal(savedPlan.tasks.length, 0, 'Deleting a task must remove it from the plan');
-  await page.locator('#smartPlannerRoot .planner-idea [data-plan-suggest]').first().click();
-  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
-  assert.equal(savedPlan.tasks.length, 1, 'Adding a recommendation must create a saved task');
   await page.locator('[data-tab="home"]').click();
   await page.locator('#home').waitFor({state:'visible'});
 

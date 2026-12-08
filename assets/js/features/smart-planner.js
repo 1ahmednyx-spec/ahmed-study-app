@@ -14,7 +14,7 @@
     let view = 'day';
     let editingId = null;
     const $ = selector => root.querySelector(selector);
-    const pad = n => String(n).padStart(2,'0');
+    function pad(n) { return String(n).padStart(2,'0'); }
     function dateKey(date) { return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate()); }
     function parseDate(value) { const parts=String(value||'').split('-').map(Number); return new Date(parts[0],parts[1]-1,parts[2],12); }
     function shiftDate(value,days) { const d=parseDate(value); d.setDate(d.getDate()+days); return dateKey(d); }

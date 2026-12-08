@@ -140,7 +140,6 @@ function fillSubj(){
 $('#trk').onchange=e=>{S.track=e.target.value;save();fillSubj()};
 
 window.StudyEnglishCoach.init({getAI:()=>AI,errMsg,escapeHtml:esc,showAlert});
-window.StudyAITutor.init({getAI:()=>AI,getTrack:()=>S.track,getErrorMessage:errMsg});
 
 window.StudyEnglishCourse.init({state:S,save,escapeHtml:esc,showAlert});
 window.StudyEnglishUnit1.init({state:S,save});

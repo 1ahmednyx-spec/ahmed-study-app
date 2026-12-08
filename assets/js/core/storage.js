@@ -29,11 +29,12 @@
     questionErrors: [],
     remedialHistory: [],
     smartReview: {},
+    studyPlan: {tasks:[]},
     smartStudySettings: {dailyHours:4, sessionMinutes:60, studyDays:6, startTime:'16:00'},
     smartStudyPlan: {}
   };
   const ARRAY_FIELDS = ['ev', 'notes', 'words', 'prac', 'mist', 'courseWords', 'courseWriting', 'examHistory', 'selfTestHistory', 'questionErrors', 'remedialHistory'];
-  const OBJECT_FIELDS = ['focus', 'courseDone', 'courseExamChecks', 'subjectLessonDone', 'physicsLessonDone', 'studyFromZeroProgress', 'studyFromZeroAiCache', 'englishPathDone', 'smartReview', 'smartStudySettings', 'smartStudyPlan'];
+  const OBJECT_FIELDS = ['focus', 'courseDone', 'courseExamChecks', 'subjectLessonDone', 'physicsLessonDone', 'studyFromZeroProgress', 'studyFromZeroAiCache', 'englishPathDone', 'smartReview', 'studyPlan', 'smartStudySettings', 'smartStudyPlan'];
 
   function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);

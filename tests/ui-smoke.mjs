@@ -136,7 +136,18 @@ try {
   assert.match(subjectCoursesSource, /لكي يظهر التصاوغ الهندسي حول رابطة C=C/,
     'Geometric-isomerism question must test the full structural condition');
   assert.match(subjectCoursesSource, /عند زيادة الضغط بتقليل حجم الوعاء مع ثبات درجة الحرارة/,
-    'Le Chatelier pressure explanation must scope pressure shifts to volume changes at constant temperature');  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
+    'Le Chatelier pressure explanation must scope pressure shifts to volume changes at constant temperature');
+  assert.match(subjectCoursesSource, /راوٍ مشارك يستخدم ضمير المتكلم/,
+    'Arabic novel lesson must teach narrator perspective with a worked example');
+  assert.match(subjectCoursesSource, /إرشاد مسرحي/,
+    'Arabic theatre lesson must distinguish stage directions from dialogue');
+  assert.match(subjectCoursesSource, /لم تهملوا واجبَكم/,
+    'Arabic verb-inflection lesson must include a worked five-verbs jussive example');
+  assert.match(subjectCoursesSource, /إن تجتهدْ تنجحْ/,
+    'Arabic particles lesson must include a worked conditional example');
+  assert.match(subjectCoursesSource, /في مساجدِ المدينةِ/,
+    'Arabic diptote lesson must demonstrate kasra when the noun is annexed');
+  assert.equal(physicsReferenceResponse.status(), 200, '2027 physics reference module must be served');
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');

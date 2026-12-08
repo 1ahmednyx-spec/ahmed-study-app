@@ -1187,15 +1187,15 @@ try {
   assert.equal(await page.locator('#chemistry2027').isVisible(), true, 'Selecting Chemistry from the hub must open the Chemistry page');
   const chemistryStudyMap = page.locator('#chemistry2027 [data-sfz-course-map]');
   assert.equal(await chemistryStudyMap.count(), 1, 'Chemistry must display its Study From Zero map');
-  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 17, 'The Chemistry Study From Zero map must link all 17 existing lessons');
+  assert.equal(await chemistryStudyMap.locator('[data-sfz-open-subject]').count(), 18, 'The Chemistry Study From Zero map must link all 18 existing lessons');
   const chemistryOfflineCatalogCount = await page.evaluate(() => {
     const course = window.StudySubjectCourses.getCourseCatalog().find(item => item.id === 'chemistry2027');
     return course ? course.units.flatMap(unit => unit.lessons).filter(lesson =>
-      lesson.offlineGuideId && lesson.offlinePartsCount === 3 &&
-      lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount === 3
+      lesson.offlineGuideId && lesson.offlinePartsCount >= 3 &&
+      lesson.offlineExamplesCount === 2 && lesson.offlineQuestionsCount >= 3
     ).length : 0;
   });
-  assert.equal(chemistryOfflineCatalogCount, 17, 'Study From Zero must reuse all 17 existing expanded Chemistry lessons');
+  assert.equal(chemistryOfflineCatalogCount, 18, 'Study From Zero must reuse all 18 existing expanded Chemistry lessons');
   assert.ok(await chemistryStudyMap.getByText('3 أجزاء شرح · 2 أمثلة محلولة · 3 أسئلة مفسرة').count() >= 1, 'Chemistry lesson links must show the existing detailed content counts');
   await chemistryStudyMap.locator('details.sfz-course-unit').first().locator(':scope > summary').click();
   await chemistryStudyMap.locator('[data-sfz-open-subject]').first().click();

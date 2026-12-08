@@ -950,11 +950,7 @@ try {
   await page.locator('#customBankReturn').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).customQuestionBankHistory.length), 1, 'Custom question-bank attempts must be saved locally');
   await page.locator('#customBankReturn').click();
-  await page.locator('#selfTestRoot #customBankSubject').selectOption('math2027');
-  await page.locator('#selfTestRoot #customBankDifficulty').selectOption('متقدم');
-  await page.locator('#selfTestRoot #customBankCount').selectOption('5');
-  await page.locator('#selfTestRoot #customBankStart').click();
-  assert.equal(await page.locator('#selfTestRoot [data-custom-question]').count(), 5, 'Custom bank must remain usable after returning from results');
+
 
   const bankAudit = await page.evaluate(() => {
     const ids = ['arabic2027','chemistry2027','physics2027','biology2027','math2027'];

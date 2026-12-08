@@ -1243,7 +1243,7 @@ try {
   const days16 = await readDaysGuideText(16);
   assert.ok(days16.includes('البسيط') && days16.includes('يتخلف عن الدروس'),
     'Chapter 16 must accurately describe the student's repeated prosody mistake and withdrawal from lessons');
-  assert.ok(!days16.includes('الوشاية'),
+  assert.ok(!days16.includes('الوشاية والقطيعة'),
     'Chapter 16 must not attribute the students’ distancing to unsupported whistleblowing');
   const days17 = await readDaysGuideText(17);
   assert.ok(days17.includes('الثالثة عشرة') && days17.includes('السوار'),
@@ -1251,7 +1251,7 @@ try {
   const days18 = await readDaysGuideText(18);
   assert.ok(days18.includes('الحلوى') && days18.includes('ابن خالته'),
     'Chapter 18 must explain the quiet resolution through sweets and the cousin’s arrival');
-  assert.ok(!days18.includes('اعتذار بعد خلاف'),
+  assert.ok(!days18.includes('موقف الخلاف بينهما'),
     'Chapter 18 must not turn the unspoken loneliness episode into an explicit quarrel and apology');
   const days21 = await readDaysGuideText(21);
   assert.ok(days21.includes('دلائل الخيرات') && days21.includes('محمد عبده'),

@@ -550,6 +550,10 @@ try {
   await page.locator('[data-tab="mfhamtshTeacher"]').click();
   await page.locator('#mfhamtshTeacher h2').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#mfhamtshTeacher .mfhamtsh-subject-card').count(), 5, 'On-demand teacher must show the five core subjects for the math track');
+  await page.locator('#mfhamtshTeacher [data-go-tab="studyFromZero"]').click();
+  await page.locator('#studyFromZero').waitFor({ state: 'visible' });
+  await page.locator('#studyFromZeroRoot').waitFor({ state: 'visible' });
+  await page.locator('[data-tab="mfhamtshTeacher"]').click();
   await page.locator('#mfhamtshTeacher [data-go-tab="physics2027"]').click();
   await page.locator('#physics2027').waitFor({ state: 'visible' });
   await page.locator('[data-tab="aiTutor"]').click();

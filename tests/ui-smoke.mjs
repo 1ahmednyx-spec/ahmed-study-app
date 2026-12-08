@@ -1048,6 +1048,30 @@ try {
   for (let i=0; i<selfQuestionCount; i++) {
     await selfQuestions.nth(i).locator('input[value="' + selfTestWrongChoices[i] + '"]').check();
   }
+  await page.locator('#selfTestRoot #customBankSubject').selectOption('math2027');
+  await page.locator('#selfTestRoot #customBankDifficulty').selectOption('متقدم');
+  assert.match(await page.locator('#selfTestRoot #customBankAvailability').innerText(), /متاح/);
+  await page.locator('#selfTestRoot #customBankCount').selectOption('5');
+  await page.locator('#selfTestRoot #customBankStart').click();
+  assert.equal(await page.locator('#selfTestRoot [data-custom-question]').count(), 5, 'Custom practice must generate the requested number of filtered questions');
+  const customQuestionMeta = await page.locator('#selfTestRoot [data-custom-question] .self-test-meta small').allInnerTexts();
+  assert.ok(customQuestionMeta.every(value => value.includes('متقدم')), 'Custom practice must respect the selected difficulty filter');
+  const customAnswers = await page.locator('#selfTestRoot [data-custom-question]').evaluateAll(cards => cards.map(card => {
+    const input = card.querySelector('input[type="radio"]');
+    return input ? Number(input.value) : 0;
+  }));
+  for (let i = 0; i < customAnswers.length; i++) {
+    await page.locator('#selfTestRoot [data-custom-question]').nth(i).locator('input[value="' + customAnswers[i] + '"]').check();
+  }
+  await page.locator('#customBankSubmit').click();
+  await page.locator('#customBankReturn').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).customQuestionBankHistory.length), 1, 'Custom question-bank attempts must be saved locally');
+  await page.locator('#customBankReturn').click();
+  await page.locator('#selfTestRoot #customBankSubject').selectOption('math2027');
+  await page.locator('#selfTestRoot #customBankDifficulty').selectOption('متقدم');
+  await page.locator('#selfTestRoot #customBankCount').selectOption('5');
+  await page.locator('#selfTestRoot #customBankStart').click();
+  assert.equal(await page.locator('#selfTestRoot [data-custom-question]').count(), 5, 'Custom bank must remain usable after returning from results');
   assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), false, 'Self-test must enable submission after every question is answered');
   assert.equal(await page.locator('#selfTestRoot .self-test-result').count(), 0, 'Self-test result must remain hidden before submission');
   await page.locator('#selfTestRoot #selfTestSubmit').click();

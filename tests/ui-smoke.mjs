@@ -34,7 +34,7 @@ async function countWorkedExamples(guide) {
     parts.reduce((count, part) => {
       const articleExamples = part.querySelectorAll('.sfz-static-example').length;
       const inlineHeadings = Array.from(part.querySelectorAll('h4')).filter(heading =>
-        /^مثال\\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
+        /^مثال\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
       ).length;
       return count + articleExamples + inlineHeadings;
     }, 0)

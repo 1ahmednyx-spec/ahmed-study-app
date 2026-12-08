@@ -550,10 +550,12 @@ try {
     initType: typeof window.StudyPastExamArchive?.init,
     renderType: typeof window.pastExamArchiveRender,
     visible: Boolean(document.getElementById('pastExamArchive') && !document.getElementById('pastExamArchive').hidden),
-    selectedTab: document.querySelector('.tabs [aria-selected="true"]')?.dataset.tab
+    selectedTab: document.querySelector('.tabs [aria-selected="true"]')?.dataset.tab,
+    smartPlannerInitType: typeof window.StudySmartPlanner?.init,
+    smartPlannerRenderType: typeof window.smartPlannerRender
   }));
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamSystem option').count(), 4,
-    'Past exam archive should render all system filters: ' + JSON.stringify(archiveDiagnostics));
+    'Past exam archive should render all system filters: ' + JSON.stringify({...archiveDiagnostics, pageErrors}));
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamYear option').count(), 9);
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamFileKind option').count(), 5, 'Archive must provide separate filters for papers, answer keys, models, and portals');
   assert.ok((await page.locator('#pastExamArchiveRoot p.past-exam-note').innerText()).includes('2021 و2022'), 'Archive must disclose years whose official exam papers are not yet verified');

@@ -1131,7 +1131,7 @@ try {
       'arabic-literature-diwan','arabic-literature-elegy','arabic-literature-apollo-patriot','arabic-literature-diaspora',
       'arabic-literature-realism','arabic-literature-solidarity','arabic-literature-short-story','arabic-rhetorical-experience',
       'arabic-rhetorical-unity','arabic-grammar-spelling','arabic-grammar-morphology','arabic-grammar-abrogatives',
-      'arabic-grammar-noun-parsing','arabic-days-autobiography','arabic-days-assigned-chapters'
+      'arabic-grammar-noun-parsing','arabic-days-autobiography','arabic-days-chapter-01'
     ]}
   ];
   for (const subject of permanentSubjectChecks) {

@@ -91,6 +91,17 @@
         '<div class="self-test-hero"><span class="welcome-kicker">PRACTICE · CHECK · IMPROVE</span>' +
           '<h2>اختبر نفسك</h2><p>اختر المادة ثم واحدًا من 20 اختبارًا تدريبيًا. يحتوي كل اختبار على 10 أسئلة اختيار من متعدد موزعة بين المستوى الأساسي والمتوسط والمتقدم، وتظهر النتيجة والتصحيح بعد التسليم.</p><p class="exam-format-note">هذه تدريبات موضوعية للمراجعة، وليست محاكاة كاملة للمواصفة الوزارية التي تتضمن أسئلة مقالية أيضًا.</p>' +
           '<div class="self-test-points"><span>6 مواد</span><span>120 اختبارًا</span><span>تصحيح بعد التسليم</span></div></div>' +
+        '<section class="panel custom-bank-panel" id="customQuestionBankPanel">' +
+          '<div class="custom-bank-heading"><div><span class="welcome-kicker">CUSTOM PRACTICE</span><h3>تدريب مخصص من بنك الأسئلة</h3><p>اختر المادة والوحدة والدرس ومستوى الصعوبة ونوع السؤال، ثم أنشئ تدريبًا مناسبًا لك.</p></div><strong>تدريب حسب احتياجك</strong></div>' +
+          '<div class="custom-bank-fields">' +
+            '<label>المادة<select id="customBankSubject">' + SUBJECTS.map(subject => '<option value="' + subject.id + '">' + esc(subject.name) + '</option>').join('') + '</select></label>' +
+            '<label>الوحدة<select id="customBankUnit"><option value="">كل الوحدات</option></select></label>' +
+            '<label>الدرس<select id="customBankLesson"><option value="">كل الدروس</option></select></label>' +
+            '<label>الصعوبة<select id="customBankDifficulty"><option value="">كل المستويات</option><option>أساسي</option><option>متوسط</option><option>متقدم</option></select></label>' +
+            '<label>نوع السؤال<select id="customBankType"><option value="">كل الأنواع</option></select></label>' +
+            '<label>عدد الأسئلة<select id="customBankCount"><option value="5">5 أسئلة</option><option value="10" selected>10 أسئلة</option><option value="15">15 سؤالًا</option></select></label>' +
+          '</div><div class="custom-bank-footer"><span id="customBankAvailability" class="hint" aria-live="polite"></span><button type="button" class="p" id="customBankStart">ابدأ التدريب المخصص</button></div>' +
+        '</section>' +
         '<div class="self-test-summary"><b>إجمالي المحاولات المسجلة</b><strong>' + attempted + '</strong></div>' +
         '<div class="self-test-subject-grid">' + SUBJECTS.map(subject => {
           const bank = bankFor(subject.id);
@@ -105,12 +116,124 @@
         }).join('') + '</div>' +
         '<section class="panel self-test-history"><div class="row"><h3>آخر النتائج</h3><span class="hint">آخر 10 محاولات</span></div>' +
           '<div id="selfTestRecent">' + historyMarkup() + '</div></section>';
+      setupCustomPractice();
       root.querySelectorAll('[data-self-test-subject]').forEach(button => {
         button.addEventListener('click', () => {
           selectedSubject = SUBJECTS.find(item => item.id === button.dataset.selfTestSubject);
           renderExamList();
         });
       });
+    }
+
+    function setupCustomPractice() {
+      const subjectSelect = root.querySelector('#customBankSubject');
+      const unitSelect = root.querySelector('#customBankUnit');
+      const lessonSelect = root.querySelector('#customBankLesson');
+      const difficultySelect = root.querySelector('#customBankDifficulty');
+      const typeSelect = root.querySelector('#customBankType');
+      const countSelect = root.querySelector('#customBankCount');
+      const availability = root.querySelector('#customBankAvailability');
+      const trackSubject = state.track === 'lit' ? 'arabic2027' : state.track === 'sci' ? 'biology2027' : 'math2027';
+      subjectSelect.value = trackSubject;
+
+      function matchingQuestions() {
+        return bankFor(subjectSelect.value).filter(question =>
+          (!unitSelect.value || question.unit === unitSelect.value) &&
+          (!lessonSelect.value || question.lesson === lessonSelect.value) &&
+          (!difficultySelect.value || question.difficulty === difficultySelect.value) &&
+          (!typeSelect.value || question.questionType === typeSelect.value)
+        );
+      }
+      function updateOptions() {
+        const bank = bankFor(subjectSelect.value);
+        const oldUnit = unitSelect.value;
+        const units = [...new Set(bank.map(question => question.unit).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ar'));
+        unitSelect.innerHTML = '<option value="">كل الوحدات</option>' + units.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
+        if (units.includes(oldUnit)) unitSelect.value = oldUnit;
+        const oldLesson = lessonSelect.value;
+        const lessons = [...new Set(bank.filter(question => !unitSelect.value || question.unit === unitSelect.value).map(question => question.lesson).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ar'));
+        lessonSelect.innerHTML = '<option value="">كل الدروس</option>' + lessons.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
+        if (lessons.includes(oldLesson)) lessonSelect.value = oldLesson;
+        const oldType = typeSelect.value;
+        const types = [...new Set(bank.map(question => question.questionType).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ar'));
+        typeSelect.innerHTML = '<option value="">كل الأنواع</option>' + types.map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
+        if (types.includes(oldType)) typeSelect.value = oldType;
+        const count = matchingQuestions().length;
+        availability.textContent = 'متاح ' + count + ' سؤالًا وفق اختياراتك.';
+        root.querySelector('#customBankStart').disabled = count === 0;
+      }
+      subjectSelect.addEventListener('change', () => {
+        unitSelect.value = '';
+        lessonSelect.value = '';
+        difficultySelect.value = '';
+        typeSelect.value = '';
+        updateOptions();
+      });
+      unitSelect.addEventListener('change', () => { lessonSelect.value = ''; updateOptions(); });
+      [lessonSelect, difficultySelect, typeSelect].forEach(select => select.addEventListener('change', updateOptions));
+      root.querySelector('#customBankStart').addEventListener('click', () => {
+        const available = matchingQuestions();
+        if (!available.length) { availability.textContent = 'لا توجد أسئلة مطابقة. غيّر بعض الفلاتر.'; return; }
+        const count = Math.min(Number(countSelect.value) || 10, available.length);
+        const questions = shuffle(available, Math.random).slice(0, count);
+        renderCustomQuestions(subjectSelect.value, questions);
+      });
+      updateOptions();
+    }
+
+    function renderCustomQuestions(subjectId, questions) {
+      const subject = SUBJECTS.find(item => item.id === subjectId);
+      const answers = {};
+      root.innerHTML =
+        '<div class="self-test-live-head"><button type="button" class="s" id="customBankBack">← بنك الأسئلة</button><div><span class="welcome-kicker">CUSTOM PRACTICE</span><h2>تدريب مخصص — ' + esc(subject ? subject.name : subjectId) + '</h2><p class="hint">' + questions.length + ' أسئلة مختارة حسب الفلاتر. التصحيح بعد التسليم.</p></div></div>' +
+        '<div class="self-test-question-list">' + questions.map((question,index) =>
+          '<article class="panel self-test-question" data-custom-question="' + index + '">' +
+            '<div class="self-test-meta"><span>السؤال ' + (index + 1) + ' من ' + questions.length + '</span><small>' + esc(question.unit || '') + ' · ' + esc(question.lesson || '') + ' · ' + esc(question.difficulty || 'أساسي') + ' · ' + esc(question.questionType || 'سؤال الدرس') + '</small></div>' +
+            '<h3>' + esc(question.question) + '</h3><div class="self-test-options">' + question.options.map((option,optionIndex) =>
+              '<label><input type="radio" name="customBankAnswer-' + index + '" value="' + optionIndex + '"><span>' + esc(option) + '</span></label>'
+            ).join('') + '</div></article>'
+        ).join('') + '</div><div class="self-test-submit-bar"><span id="customBankAnswered">أجبت عن 0 من ' + questions.length + '</span><button type="button" class="p" id="customBankSubmit" disabled>سلّم التدريب واعرض التصحيح</button></div>';
+      root.querySelector('#customBankBack').addEventListener('click', renderSubjects);
+      root.querySelectorAll('[data-custom-question] input[type="radio"]').forEach(input => input.addEventListener('change', () => {
+        const index = Number(input.closest('[data-custom-question]').dataset.customQuestion);
+        answers[index] = Number(input.value);
+        root.querySelector('#customBankAnswered').textContent = 'أجبت عن ' + Object.keys(answers).length + ' من ' + questions.length;
+        root.querySelector('#customBankSubmit').disabled = Object.keys(answers).length !== questions.length;
+      }));
+      root.querySelector('#customBankSubmit').addEventListener('click', () => finishCustomPractice(subjectId, questions, answers));
+    }
+
+    function finishCustomPractice(subjectId, questions, answers) {
+      let correct = 0;
+      const review = questions.map((question,index) => {
+        const selected = answers[index];
+        const isCorrect = selected === Number(question.answer);
+        if (isCorrect) correct++;
+        return {...question, selected, isCorrect};
+      });
+      const percent = Math.round(correct / questions.length * 100);
+      const record = {
+        id: Date.now().toString(36),
+        subjectId,
+        subject: SUBJECTS.find(item => item.id === subjectId)?.name || subjectId,
+        total: questions.length,
+        correct,
+        percent,
+        date: new Date().toLocaleString('ar-EG')
+      };
+      state.customQuestionBankHistory = Array.isArray(state.customQuestionBankHistory) ? state.customQuestionBankHistory : [];
+      state.customQuestionBankHistory.unshift(record);
+      state.customQuestionBankHistory = state.customQuestionBankHistory.slice(0, 100);
+      if (typeof recordAssessment === 'function') {
+        recordAssessment({source:'question-bank-custom', subjectId, subject:record.subject, questions:review, assessmentId:record.id});
+      }
+      save();
+      root.innerHTML =
+        '<div class="self-test-result"><span class="welcome-kicker">نتيجة التدريب المخصص</span><h2>' + (percent >= 85 ? 'ممتاز! استمر' : percent >= 70 ? 'أحسنت، واصل التدريب' : 'راجع التصحيح وحاول مرة أخرى') + '</h2><div class="self-test-score">' + percent + '<small>%</small></div><p>إجابات صحيحة: <b>' + correct + ' من ' + questions.length + '</b></p><p>تم حفظ الأخطاء في تحليل الأداء عند توفرها.</p><button type="button" class="p" id="customBankReturn">العودة إلى بنك الأسئلة</button></div>' +
+        '<section class="self-test-review"><h3>التصحيح والتفسير</h3>' + review.map((question,index) =>
+          '<article class="self-test-review-card ' + (question.isCorrect ? 'is-correct' : 'is-wrong') + '"><b>السؤال ' + (index + 1) + ': ' + esc(question.question) + '</b><p>إجابتك: ' + esc(question.options[question.selected]) + '</p><p>الإجابة الصحيحة: <strong>' + esc(question.options[question.answer]) + '</strong></p><p class="hint">' + esc(question.explanation || 'راجع شرح الدرس المرتبط بالسؤال.') + '</p><small>' + esc(question.lesson || '') + '</small></article>'
+        ).join('') + '</section>';
+      root.querySelector('#customBankReturn').addEventListener('click', renderSubjects);
     }
 
     function historyMarkup() {

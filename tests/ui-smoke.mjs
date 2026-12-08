@@ -953,6 +953,31 @@ try {
   await page.locator('[data-tab="selfTest"]').click();
   assert.ok((await page.locator('#selfTestRoot .exam-format-note').textContent()).includes('ليست محاكاة كاملة'), 'Self-test must disclose that its MCQ drills are not a full official-format simulation');
   assert.equal(await page.locator('#selfTestRoot .self-test-subject-card').count(), 6, 'Self-test must list all six subjects');
+  await page.locator('#selfTestRoot #customBankSubject').selectOption('math2027');
+  await page.locator('#selfTestRoot #customBankDifficulty').selectOption('متقدم');
+  assert.match(await page.locator('#selfTestRoot #customBankAvailability').innerText(), /متاح/);
+  await page.locator('#selfTestRoot #customBankCount').selectOption('5');
+  await page.locator('#selfTestRoot #customBankStart').click();
+  assert.equal(await page.locator('#selfTestRoot [data-custom-question]').count(), 5, 'Custom practice must generate the requested number of filtered questions');
+  const customQuestionMeta = await page.locator('#selfTestRoot [data-custom-question] .self-test-meta small').allInnerTexts();
+  assert.ok(customQuestionMeta.every(value => value.includes('متقدم')), 'Custom practice must respect the selected difficulty filter');
+  const customAnswers = await page.evaluate(() => {
+    const bank = window.StudySelfTest.getQuestionBank('math2027');
+    return [...document.querySelectorAll('#selfTestRoot [data-custom-question]')].map(card => {
+      const prompt = card.querySelector('h3')?.textContent?.trim() || '';
+      const question = bank.find(item => String(item.question || '').trim() === prompt);
+      return Number.isInteger(question?.answer) ? question.answer : 0;
+    });
+  });
+  for (let i = 0; i < customAnswers.length; i++) {
+    await page.locator('#selfTestRoot [data-custom-question]').nth(i).locator('input[value="' + customAnswers[i] + '"]').check();
+  }
+  await page.locator('#customBankSubmit').click();
+  await page.locator('#customBankReturn').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).customQuestionBankHistory.length), 1, 'Custom question-bank attempts must be saved locally');
+  await page.locator('#customBankReturn').click();
+
+
   const bankAudit = await page.evaluate(() => {
     const ids = ['arabic2027','chemistry2027','physics2027','biology2027','math2027'];
     const banks = ids.map(id => ({id, questions:window.StudySubjectCourses.getExamQuestions(id)}));
@@ -1074,6 +1099,7 @@ try {
   for (let i=0; i<selfQuestionCount; i++) {
     await selfQuestions.nth(i).locator('input[value="' + selfTestWrongChoices[i] + '"]').check();
   }
+
   assert.equal(await page.locator('#selfTestRoot #selfTestSubmit').isDisabled(), false, 'Self-test must enable submission after every question is answered');
   assert.equal(await page.locator('#selfTestRoot .self-test-result').count(), 0, 'Self-test result must remain hidden before submission');
   await page.locator('#selfTestRoot #selfTestSubmit').click();

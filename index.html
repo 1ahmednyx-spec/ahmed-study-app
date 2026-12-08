@@ -50,6 +50,7 @@
       <button type="button" role="tab" aria-selected="false" data-tab="examCenter"><span aria-hidden="true">✍️</span> مركز الاختبارات</button>
             <button type="button" role="tab" aria-selected="false" data-tab="pastExamArchive"><span aria-hidden="true">🗂️</span> أرشيف الامتحانات السابقة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="reviewCenter"><span aria-hidden="true">🔄</span> المراجعة الذكية</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="studyPlanner"><span aria-hidden="true">▦</span> مخطط المذاكرة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="prac"><span aria-hidden="true">🎯</span> التدريب والخطة</button>
       <button type="button" role="tab" aria-selected="false" data-tab="tools"><span aria-hidden="true">🛠️</span> أدوات المذاكرة</button>
     </nav>
@@ -73,6 +74,7 @@
           <button type="button" data-go-tab="prac"><span aria-hidden="true">🎯</span><b>التدريب والخطة</b><small>سجّل حل الأسئلة ونظّم أسبوعك</small></button>
           <button type="button" data-go-tab="selfTest"><span aria-hidden="true">✅</span><b>اختبر نفسك</b><small>20 اختبارًا لكل مادة مع نتيجة بعد التسليم</small></button>
           <button type="button" data-go-tab="reviewCenter"><span aria-hidden="true">🔄</span><b>المراجعة الذكية</b><small>راجع كلماتك وأخطاءك والدروس المكتملة</small></button>
+          <button type="button" data-go-tab="studyPlanner"><span aria-hidden="true">▦</span><b>مخطط المذاكرة</b><small>خطط ليومك وأسبوعك وتابع إنجاز المهام</small></button>
           <button type="button" data-go-tab="library"><span aria-hidden="true">📚</span><b>مكتبة الوزارة</b><small>كتب الصف الثالث الثانوي حسب المادة</small></button>
           <button type="button" data-go-tab="teacherPlatforms"><span aria-hidden="true">👨‍🏫</span><b>منصات المدرسين</b><small>روابط المدرسين والمنصات التعليمية في مكان واحد</small></button>
           <button type="button" data-go-tab="englishPath"><span aria-hidden="true">🌍</span><b>تعلم الإنجليزية</b><small>مسار مستقل من الأساسيات إلى المتوسط</small></button>
@@ -334,6 +336,10 @@
 
 <section id="reviewCenter" hidden>
   <div class="panel" id="smartReviewRoot" aria-label="نظام المراجعة الذكية"></div>
+</section>
+
+<section id="studyPlanner" hidden>
+  <div class="panel" id="smartPlannerRoot" aria-label="مخطط المذاكرة الذكي"></div>
 </section>
 
 <section id="teacherPlatforms" hidden>
@@ -1556,6 +1562,7 @@
 <script src="./assets/js/features/english-coach.js"></script>
 <script src="./assets/js/features/dashboard.js"></script>
 <script src="./assets/js/features/smart-revision.js"></script>
+<script src="./assets/js/features/smart-planner.js"></script>
 <script src="./assets/js/features/teacher-platforms.js"></script>
 <script src="./assets/js/features/preferences.js"></script>
 <script src="./assets/js/features/pwa-install.js"></script>

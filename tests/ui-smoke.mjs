@@ -1671,8 +1671,14 @@ try {
   assert.equal(await deMoivreStatic.count(), 1, 'De Moivre topic must have permanent detailed content');
   assert.equal(await deMoivreStatic.locator('.sfz-static-example').count(), 2, 'De Moivre lesson must have two worked examples');
   assert.equal(await deMoivreStatic.locator('.sfz-static-question').count(), 3, 'De Moivre lesson must have three practice questions');
-  const cubeRootsGuide = page.locator('#math2027 [data-static-lesson="math-cube-roots-unity"]');
-  assert.equal(await cubeRootsGuide.count(), 1, 'The official cube-roots-of-unity topic must have its dedicated guide');
+  const cubeRootsLessonCard = page.locator('#math2027 [data-subject-units] details.subject-lesson')
+    .filter({has: page.locator('[data-static-lesson="math-cube-roots-unity"]')});
+  assert.equal(await cubeRootsLessonCard.count(), 1, 'The official cube-roots-of-unity topic must have its dedicated lesson card');
+  if (!(await cubeRootsLessonCard.evaluate(el => el.open))) {
+    await cubeRootsLessonCard.locator(':scope > summary').click();
+  }
+  const cubeRootsGuide = cubeRootsLessonCard.locator('[data-static-lesson="math-cube-roots-unity"]');
+  assert.equal(await cubeRootsGuide.count(), 1, 'The cube-roots-of-unity guide must render inside its lesson card');
   assert.equal(await cubeRootsGuide.locator('.sfz-static-part').count(), 3, 'Cube-roots-of-unity guide must have three structured teaching parts');
   assert.equal(await cubeRootsGuide.locator('.sfz-static-example').count(), 2, 'Cube-roots-of-unity guide must have two worked examples');
   assert.equal(await cubeRootsGuide.locator('.sfz-static-question').count(), 3, 'Cube-roots-of-unity guide must have three explained questions');

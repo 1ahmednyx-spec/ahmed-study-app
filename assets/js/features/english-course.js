@@ -5,12 +5,12 @@
     const $=s=>document.querySelector(s);
     const S=state;
     const EC_UNITS=[
-     {n:1,t:1,name:'Inside the World of Care',ar:'عالم الرعاية',grammar:'Present Perfect / Present Perfect Continuous',lessons:['My Day in the Hospital','Emergency Call','Tired Hands, Caring Hearts','Beyond the White Coat','My Blog Post']},
-     {n:2,t:1,name:'The Power of Machines',ar:'قوة الآلات',grammar:'Reported Statements and Commands',lessons:['Vocabulary and reading','Reported statements','Reported commands','Writing practice']},
-     {n:3,t:1,name:'Protect Nature, Protect Future',ar:'احمِ الطبيعة تحمِ المستقبل',grammar:'Modal Verbs: deduction, regret and blame',lessons:['Vocabulary and reading','Modal verbs for deduction','Regret and blame','Writing practice']},
-     {n:4,t:1,name:'Marine Life',ar:'الحياة البحرية',grammar:'Adjectives and Compound Adjectives',lessons:['Vocabulary and reading','Adjectives','Compound adjectives','Writing practice']},
-     {n:5,t:1,name:'From Muscles to Mindset',ar:'من العضلات إلى العقلية',grammar:'Causative Verbs: have / get',lessons:['Vocabulary and reading','Have something done','Get something done','Writing practice']},
-     {n:6,t:1,name:"Let's Hang Out!",ar:'هيا نقضي وقتًا ممتعًا',grammar:'Reported Questions',lessons:['Vocabulary and reading','Reported questions','Reporting verbs','Writing practice']},
+     {n:1,t:1,name:'Inside the World of Care',ar:'عالم الرعاية',grammar:'Present Perfect Simple / Present Perfect Continuous / Present Perfect Passive',lessons:['My Day in the Hospital','Emergency Call','Tired Hands, Caring Hearts','Beyond the White Coat','My Blog Post']},
+     {n:2,t:1,name:'The Power of Machines',ar:'قوة الآلات',grammar:'Reported Speech: Statements, Commands and Requests',lessons:['Machines in Egypt: Past and Present','Technical Support Call','The Role of Machines','Our Machine-Driven World','For or Against?']},
+     {n:3,t:1,name:'Protect Nature, Protect Future',ar:'احمِ الطبيعة تحمِ المستقبل',grammar:'Modals of Deduction (Present and Past) / should have for Regret and Blame',lessons:['Climate Justice and Global Activism','An Interview with a Meteorologist','Climate Change and Coastal Cities','Global Climate','How to Help Our Environment']},
+     {n:4,t:1,name:'Marine Life',ar:'الحياة البحرية',grammar:'Compound Adjectives / -ed and -ing Adjectives',lessons:['A Colorful Underwater City','The Ocean’s Gentle Giants','The Underwater World','Into the Depth of the Ocean','Ocean Legends and Storytelling']},
+     {n:5,t:1,name:'From Muscles to Mindset',ar:'من العضلات إلى العقلية',grammar:'Causative: have / get something done; make / let / allow',lessons:['Discover Your Future!','Skills for the Future','The Rapid Change in Technology','The Power of Human Connection','Life in the Year 2050: My AI Assistant']},
+     {n:6,t:1,name:"Let's Hang Out!",ar:'هيا نقضي وقتًا ممتعًا',grammar:'Reported Questions (Yes/No and Wh- Questions)',lessons:['An Embarrassing Moment','The Power of Socializing','A Beautiful Day with Friends','Why Hanging Out Matters','Tell the World What You Saw!']},
      {n:7,t:2,name:'At the Airport',ar:'في المطار',grammar:'Past Perfect / Past Perfect Continuous',lessons:['Vocabulary and reading','Past Perfect','Past Perfect Continuous','Writing practice']},
      {n:8,t:2,name:'A Journey Through Time',ar:'رحلة عبر الزمن',grammar:'Active / Passive Voice',lessons:['Vocabulary and reading','Active voice','Passive voice','Writing practice']},
      {n:9,t:2,name:"The Universe's Mysteries",ar:'أسرار الكون',grammar:'Verb Patterns',lessons:['Vocabulary and reading','Verb + infinitive','Verb + gerund','Verb patterns in context']},
@@ -26,10 +26,10 @@
      ['Present Perfect Simple','have / has + past participle','نتيجة حالية أو خبرة أو فعل له صلة بالحاضر.','She has finished her work.'],
      ['Present Perfect Continuous','have / has + been + V-ing','التركيز على مدة الفعل أو استمراره حتى الآن.','They have been studying for two hours.'],
      ['Reported Statements','said (that) + reported clause','نقل الكلام مع مراعاة تغيّر الضمائر والزمن عند الحاجة.','“I am tired.” → He said that he was tired.'],
-     ['Reported Commands','told / asked + object + to-infinitive','نقل الأمر أو الطلب باستخدام to أو not to.','“Close the door.” → She told me to close the door.'],
-     ['Modal Verbs','must / may / might / can’t + infinitive','للاستنتاج والاحتمال، وتختلف قوة التأكد حسب الفعل المساعد.','He must be at home.'],
-     ['Adjectives & Compound Adjectives','adjective + noun / compound adjective','وصف الأشخاص والأشياء، وقد يتكون الوصف من كلمتين بشرطة.','a well-known writer'],
-     ['Causative: have / get','have / get + object + past participle','عندما نطلب من شخص آخر تنفيذ عمل لنا.','I had my phone repaired.'],
+     ['Reported Commands & Requests','told / asked + object + (not) to-infinitive','نستخدم المصدر مع to بعد told/asked + المفعول، ونضيف not للنهي؛ أما الطلب المهذب فيُنقل غالبًا بـ asked + object + to-infinitive.','“Please help me.” → She asked me to help her.'],
+     ['Modals: Deduction, Regret & Blame','must / may / might / can’t + base; modal + have + P.P.; should / shouldn’t have + P.P.','نستخدم modal + المصدر للاستنتاج عن الحاضر، وmodal + have + التصريف الثالث للاستنتاج عن الماضي. وتُستخدم should/shouldn’t have + P.P. للتعبير عن اللوم أو الندم.','The road is wet; it must have rained. / You should have called.'],
+     ['Adjectives: -ed / -ing & Compound Adjectives','-ed = feeling; -ing = cause; compound adjective + noun','صفة -ed تصف شعور الشخص، و-ing تصف الشيء أو الموقف المسبب للشعور. والصفة المركبة قد تربط أجزاؤها بشرطة قبل الاسم.','I was surprised by the surprising news. / a well-known writer'],
+     ['Causative: have / get / make / let / allow','have / get + object + P.P.; make / let + object + base; allow + object + to-infinitive','نستخدم have/get something done عندما ينفذ شخص آخر العمل لنا. وبعد make وlet يأتي المصدر دون to، أما allow فيأتي بعدها المفعول ثم to-infinitive. وفي المبني للمجهول نقول be made to + infinitive.','I had my phone repaired. / The teacher made us read. / They allowed us to leave.'],
      ['Reported Questions','asked + if / whether / question word + subject + verb','نستخدم ترتيب الجملة الخبرية ولا نستخدم ترتيب السؤال المباشر.','“Where do you live?” → He asked where I lived.'],
      ['Past Perfect Simple','had + past participle','حدث اكتمل قبل حدث آخر في الماضي.','The train had left before we arrived.'],
      ['Past Perfect Continuous','had + been + V-ing','مدة فعل استمر قبل نقطة أو حدث في الماضي.','She had been waiting for an hour.'],
@@ -79,7 +79,11 @@
       {"q":"You have finished your homework, ____?","o":["haven’t you","have you","do you","didn’t you"],"a":0,"e":"الجملة مثبتة بفعل مساعد have، لذلك يأتي السؤال المذيل منفيًا: haven’t you."},
       {"q":"Let’s go for a walk, ____?","o":["will we","shall we","do we","aren’t we"],"a":1,"e":"السؤال المذيل المعتاد مع Let’s هو shall we."},
       {"q":"He rarely visits us, ____?","o":["is he","doesn’t he","does he","did he"],"a":2,"e":"rarely تحمل معنى النفي، لذلك يأتي السؤال المذيل مثبتًا: does he."},
-      {"q":"I am late, ____?","o":["am I","am not I","do I","aren’t I"],"a":3,"e":"الصيغة الشائعة للسؤال المذيل مع I am هي aren’t I."}
+      {"q":"I am late, ____?","o":["am I","am not I","do I","aren’t I"],"a":3,"e":"الصيغة الشائعة للسؤال المذيل مع I am هي aren’t I."},
+      {"q":"The office was still locked at 6 a.m.; the staff ____ left very early.","o":["must have","must","should","can"],"a":0,"e":"نستخدم must have + past participle للاستنتاج القوي عن حدث وقع في الماضي."},
+      {"q":"I was ____ by the ending of the novel.","o":["surprising","surprised","surprise","surprises"],"a":1,"e":"صفة -ed تصف شعور الشخص؛ أما -ing فتصف الشيء الذي يسبب الشعور."},
+      {"q":"The teacher made the students ____ the instructions carefully.","o":["read","to read","reading","reads"],"a":0,"e":"بعد make + object نستخدم المصدر دون to في المبني للمعلوم: made the students read."},
+      {"q":"“Could you repeat the answer, please?” She asked me ____ the answer.","o":["repeat","repeating","to repeat","repeated"],"a":2,"e":"الطلب المنقول: asked + object + to-infinitive."}
     );
     englishExamBank=EC_QUIZ.slice();
     let ecFlashIndex=0,ecFlashOpen=false,ecQuizSet=[],ecQuizAnswers={};

@@ -572,8 +572,8 @@ try {
       arabicLessons: arabic.units.flatMap(unit => unit.lessons.map(lesson => lesson.title))
     };
   });
-  assert.equal(curriculumCoverageAudit.mathLessons.length, 41,
-    'Mathematics course must expose all 41 lessons after Pure Math and Mechanics topics are separated');
+  assert.equal(curriculumCoverageAudit.mathLessons.length, 43,
+    'Mathematics course must expose all 43 lessons after the two new Pure Math coverage lessons are added');
   for (const title of ['النسبة بين حدين متتاليين في مفكوك ذات الحدين','الجذور التكعيبية للواحد',
     'معادلة المستوى في الفراغ','تزايد وتناقص الدوال','القيم العظمى والصغرى','دراسة المنحنيات',
     'تطبيقات القيم القصوى','تكامل الدوال الأسية واللوغاريتمية','طرق التكامل','التكامل المحدد',
@@ -1689,7 +1689,7 @@ try {
   assert.equal(await complexStaticLesson.locator('.sfz-static-question').count(), 3, 'The complex-number lesson must include three explained practice questions');
 
   const mathLessonTotal = await page.locator('#math2027 [data-subject-units] details.subject-lesson').count();
-  assert.equal(mathLessonTotal, 41, 'The Math catalog must contain all 41 lessons after Pure Math and Mechanics coverage was completed');
+  assert.equal(mathLessonTotal, 43, 'The Math catalog must contain all 43 lessons after the new Pure Math coverage lessons are added');
   for (let lessonIndex = 0; lessonIndex < mathLessonTotal; lessonIndex++) {
     const lessonRecap = page.locator('#math2027 [data-subject-units] details.subject-lesson').nth(lessonIndex).locator('[data-static-lesson] .sfz-static-final-summary');
     assert.equal(await lessonRecap.count(), 1, 'Math lesson ' + (lessonIndex + 1) + ' must show one final recap');

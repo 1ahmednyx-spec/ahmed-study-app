@@ -1822,7 +1822,19 @@ try {
   await reenterAfterReload();
   await page.locator('[data-tab="reviewCenter"]').click();
   await page.locator('#smartReviewRoot .revision-stats').waitFor({state:'visible'});
-  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4, 'Revision queue must include a word, a mistake, a subject lesson, and an English lesson');
+  const revisionDiagnostics = await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('study-v1') || '{}');
+    return {
+      words: Array.isArray(state.words) ? state.words.length : -1,
+      mistakes: Array.isArray(state.mist) ? state.mist.length : -1,
+      subjectLessons: window.StudySubjectCourses?.getReviewItems(state)?.length ?? -1,
+      englishLessons: window.StudyEnglishPath?.getReviewItems(state)?.length ?? -1,
+      track: state.track,
+      smartReviewRoot: document.querySelector('#smartReviewRoot')?.innerText || ''
+    };
+  });
+  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4,
+    'Revision queue must include a word, a mistake, a subject lesson, and an English lesson: ' + JSON.stringify(revisionDiagnostics));
   await page.locator('#smartReviewRoot [data-review-start]').click();
   await page.locator('#smartReviewRoot [data-review-reveal]').click();
   await page.locator('#smartReviewRoot [data-review-rate="good"]').click();

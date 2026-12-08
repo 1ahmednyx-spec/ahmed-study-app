@@ -1402,7 +1402,7 @@ try {
   await benzeneLink.click();
   const benzeneLesson = page.locator('#chemistry2027 [data-subject-units] details.subject-lesson').filter({hasText:'البنزين والهيدروكربونات الأروماتية'});
   assert.equal(await benzeneLesson.evaluate(element => element.open), true, 'Opening benzene from the map must open its matching lesson');
-  const benzeneGuide = benzeneLesson.locator('[data-static-lesson="chemistry2027-7-15"]');
+  const benzeneGuide = benzeneLesson.locator('[data-static-lesson="chemistry2027-7-16"]');
   assert.equal(await benzeneGuide.locator('.sfz-static-part').count(), 3, 'Benzene guide must render three explanation parts');
   assert.equal(await benzeneGuide.locator('.sfz-static-example').count(), 2, 'Benzene guide must render two worked examples');
   assert.equal(await benzeneGuide.locator('.sfz-static-question').count(), 3, 'Benzene guide must render three explained questions');

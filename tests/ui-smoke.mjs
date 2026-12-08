@@ -622,6 +622,39 @@ try {
 
   await page.locator('#physicsSearch').fill('فاراداي');
   assert.equal(await page.locator('#physicsReferenceRoot details.physics-lesson').count(), 1, 'Physics reference search must filter lessons by topic');
+  const physicsReferenceAudit = await page.evaluate(() => {
+    const lessons = window.StudyPhysicsReference.getLessons();
+    const chapters = window.StudyPhysicsReference.getChapterTests();
+    const incompleteLessons = lessons.filter(lesson =>
+      !lesson.title || !lesson.chapter || !lesson.example ||
+      !Array.isArray(lesson.laws) || lesson.laws.length === 0 ||
+      !Array.isArray(lesson.steps) || lesson.steps.length < 2 ||
+      !lesson.quiz || !lesson.quiz.q || !lesson.quiz.why ||
+      !Array.isArray(lesson.quiz.o) || lesson.quiz.o.length !== 4 ||
+      new Set(lesson.quiz.o).size !== 4 ||
+      !Number.isInteger(lesson.quiz.a) || lesson.quiz.a < 0 || lesson.quiz.a > 3
+    ).map(lesson => lesson.title);
+    const chapterQuestions = chapters.flatMap(chapter => chapter.questions);
+    const invalidChapterQuestions = chapterQuestions.filter(question =>
+      !question.question || !question.explanation ||
+      !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set(question.options).size !== 4 ||
+      !Number.isInteger(question.answer) || question.answer < 0 || question.answer > 3
+    ).map(question => question.title);
+    return {
+      lessonCount: lessons.length,
+      chapterCount: chapters.length,
+      questionCount: chapterQuestions.length,
+      incompleteLessons,
+      invalidChapterQuestions
+    };
+  });
+  assert.equal(physicsReferenceAudit.lessonCount, 27, 'Physics reference must expose all 27 lesson records');
+  assert.equal(physicsReferenceAudit.chapterCount, 8, 'Physics reference must expose eight chapter tests');
+  assert.equal(physicsReferenceAudit.questionCount, 27, 'Physics chapter tests must reuse all 27 lesson questions');
+  assert.deepEqual(physicsReferenceAudit.incompleteLessons, [], 'Every Physics reference lesson must include its example, laws, steps, and a valid four-option quiz');
+  assert.deepEqual(physicsReferenceAudit.invalidChapterQuestions, [], 'Every Physics chapter-test question must have four unique options, a valid answer key, and an explanation');
+
   await page.locator('#physicsSearch').fill('');
   const firstPhysicsLesson = page.locator('#physicsReferenceRoot details.physics-lesson').first();
   await firstPhysicsLesson.locator(':scope > summary').click();

@@ -28,6 +28,19 @@ async function openSubject(subjectId) {
   const subjectButton = page.locator('#allSubjectsHub [data-go-tab="' + subjectId + '"]');
   await subjectButton.click();
 }
+
+async function countWorkedExamples(guide) {
+  return guide.locator('.sfz-static-part').evaluateAll(parts =>
+    parts.reduce((count, part) => {
+      const articleExamples = part.querySelectorAll('.sfz-static-example').length;
+      const inlineHeadings = Array.from(part.querySelectorAll('h4')).filter(heading =>
+        /^مثال\\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
+      ).length;
+      return count + articleExamples + inlineHeadings;
+    }, 0)
+  );
+}
+
 page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
@@ -1169,15 +1182,7 @@ try {
       assert.equal(await staticLesson.count(), 1, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must include permanent offline content');
       const teachingSectionCount = await staticLesson.locator('.sfz-static-part').count();
       assert.ok(teachingSectionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three teaching sections');
-      const workedExampleCount = await staticLesson.locator('.sfz-static-part').evaluateAll(parts =>
-        parts.reduce((count, part) => {
-          const articleExamples = part.querySelectorAll('.sfz-static-example').length;
-          const inlineHeadings = Array.from(part.querySelectorAll('h4')).filter(heading =>
-            /^مثال\s*[12]/.test(heading.textContent.trim()) && !heading.closest('.sfz-static-example')
-          ).length;
-          return count + articleExamples + inlineHeadings;
-        }, 0)
-      );
+      const workedExampleCount = await countWorkedExamples(staticLesson);
       assert.equal(workedExampleCount, 2, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have two worked examples');
       const practiceQuestionCount = await staticLesson.locator('.sfz-static-question').count();
       assert.ok(practiceQuestionCount >= 3, subject.tab + ' lesson ' + (lessonIndex + 1) + ' must have at least three explained practice questions');
@@ -1252,7 +1257,7 @@ try {
     const guide = card.locator('[data-static-lesson="' + item.id + '"]');
     assert.equal(await guide.count(), 1, 'New Arabic lesson ' + item.id + ' must render its offline guide');
     assert.equal(await guide.locator('.sfz-static-part').count(), 3, 'New Arabic lesson ' + item.id + ' must include three teaching sections');
-    assert.equal(await guide.locator('.sfz-static-example').count(), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
+    assert.equal(await countWorkedExamples(guide), 2, 'New Arabic lesson ' + item.id + ' must include two worked examples');
     assert.equal(await guide.locator('.sfz-static-question').count(), 3, 'New Arabic lesson ' + item.id + ' must include three explained practice questions');
   }
   // Academic regression checks for facts corrected against the Ministry story text.

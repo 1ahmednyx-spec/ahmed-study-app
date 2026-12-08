@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahmed-study-platform-v77';
+const CACHE_NAME = 'ahmed-study-platform-v78';
 const APP_FILES = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const APP_FILES = [
   './assets/css/auth.css',
   './assets/js/core/storage.js',
   './assets/js/core/navigation.js',
+  
   './assets/js/features/schedule.js',
   './assets/js/features/notes.js',
   './assets/js/features/words.js',

@@ -224,6 +224,10 @@ try {
   const areaApplicationsLesson = mathCourseLessons.find(lesson => lesson.title === 'تطبيقات التكامل المحدد');
   assert.equal(areaApplicationsLesson.offlineGuideId, 'math-definite-integral-area-applications',
     'Area-between-curves guide must have its own independent progress identity');
+  const definiteIntegralLesson = mathCourseLessons.find(lesson => lesson.title === 'التكامل المحدد وتطبيقاته');
+  assert.ok(definiteIntegralLesson, 'Definite-integral fundamentals lesson must exist');
+  assert.notEqual(areaApplicationsLesson.offlineGuideId, definiteIntegralLesson.offlineGuideId,
+    'Definite-integral fundamentals and area applications must not share saved progress');
   const parametricDerivativeLesson = mathCourseLessons.find(lesson => lesson.title === 'الاشتقاق الضمني والبارامتري');
   assert.ok(parametricDerivativeLesson, 'The implicit and parametric differentiation lesson must exist');
   assert.match(parametricDerivativeLesson.question, /t لا يساوي صفرًا/,

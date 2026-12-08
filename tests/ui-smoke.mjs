@@ -1612,26 +1612,27 @@ try {
   await englishReview.locator('[data-review-check="0"]').click();
   await englishReview.locator('[data-review-feedback="0"]').getByText('إجابة صحيحة').waitFor({state:'visible'});
   const ministryEnglishUnits = await page.evaluate(() => window.StudyEnglishCourse.getUnitCatalog());
-  assert.equal(ministryEnglishUnits.length, 12, 'English first- and second-term course must expose all 12 Ministry units');
+  assert.equal(ministryEnglishUnits.length, 12, 'English study planner must retain all 12 unit slots');
   assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 1).map(unit => unit.name), [
     'Inside the World of Care', 'The Power of Machines', 'Protect Nature, Protect Future',
     'Marine Life', 'From Muscles to Mindset', "Let's Hang Out!"
-  ], 'English first-term unit titles must match the 2026/2027 annual textbook contents');
-  assert.deepEqual(ministryEnglishUnits.filter(unit => unit.t === 2).map(unit => unit.name), [
-    'At the Airport', 'A Journey Through Time', "The Universe's Mysteries",
-    "Peoples' Hospitality and Kindness", 'Literature', 'University Life'
-  ], 'English second-term unit titles must match the 2026/2027 annual textbook contents');
-  const englishReaderTitles = await page.locator('#ecReaderList details.course-unit summary b').allTextContents();
-  assert.deepEqual(englishReaderTitles.map(title => title.replace(/^Chapter \d+:\s*/, '')), [
-    'The Arrival at Marseilles', 'A Treacherous Plot', 'Betrayal and Arrest',
-    "The Prison of Château d'If", 'A Ray of Hope', 'The Secret of the Treasure',
-    'Escape to Freedom', 'The Island of Monte Cristo', 'A New Identity',
-    'Justice and Revenge', 'The Fall of the Guilty', 'A New Dawn'
-  ], 'All 12 Count of Monte Cristo reader chapter titles must match the annual textbook contents');
+  ], 'Only the first six English units are checked against the 2026/2027 first-term textbook');
+  assert.equal(ministryEnglishUnits.filter(unit => unit.t === 2).length, 6, 'Six second-term English placeholders must remain available');
+  const firstTermEnglishUnit = page.locator('#ecUnitList [data-ec-unit="1"]');
+  await firstTermEnglishUnit.locator(':scope > summary').click();
+  assert.ok((await firstTermEnglishUnit.locator('.course-unit-body').innerText()).includes('كتاب الوزارة للترم الأول 2026/2027'),
+    'English first-term unit must identify its checked source scope');
   const secondTermEnglishUnit = page.locator('#ecUnitList [data-ec-unit="7"]');
   await secondTermEnglishUnit.locator(':scope > summary').click();
-  assert.ok(!(await secondTermEnglishUnit.innerText()).includes('مسودة غير مؤكدة'), 'Verified second-term English units must not be labelled as unconfirmed drafts');
-  assert.ok((await secondTermEnglishUnit.locator('.course-unit-body').innerText()).includes('فهرس كتاب الوزارة السنوي 2026/2027'), 'English unit detail must cite the verified annual textbook scope');
+  assert.ok((await secondTermEnglishUnit.innerText()).includes('مسودة استرشادية غير مؤكدة'),
+    'English second-term units must be labelled unverified until the official 2026/2027 textbook is checked');
+  assert.ok((await secondTermEnglishUnit.locator('.course-unit-body').innerText()).includes('لم تتوفر في هذه المراجعة نسخة كتاب الوزارة الرسمية للترم الثاني 2026/2027'),
+    'English second-term detail must clearly disclose the source limitation');
+  const englishReaderTitles = await page.locator('#ecReaderList details.course-unit summary b').allTextContents();
+  assert.equal(englishReaderTitles.length, 12, 'The reader planner must retain all 12 study chapter slots');
+  const secondTermReader = page.locator('#ecReaderList details.course-unit').nth(6);
+  assert.ok((await secondTermReader.innerText()).includes('مسودة غير مؤكدة'),
+    'Second-term reader chapters must be labelled unverified pending the current official reader');
   assert.ok(await page.locator('#english2027').getByText('فهرس مساعد غير رسمي').count() === 1, 'Supplementary curriculum index must be labeled unofficial');
   await page.locator('#ecWord').fill('caregiver');
   await page.locator('#ecMeaning').fill('مقدم رعاية');

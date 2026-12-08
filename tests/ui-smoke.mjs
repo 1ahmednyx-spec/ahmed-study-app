@@ -883,7 +883,14 @@ try {
     await page.locator('#selfTestBack').click();
   }
   await page.locator('#selfTestRoot [data-self-test-subject="english2027"]').click();
-  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 51 سؤالًا'), 'English 2027 must display its combined 51-question practice bank');
+  const englishSelfTestBankCounts = await page.evaluate(() => ({
+    course: window.StudyEnglishCourse.getExamQuestions().length,
+    advanced: window.StudyAdvancedQuestionBank.getExamQuestions('english2027').length
+  }));
+  assert.deepEqual(englishSelfTestBankCounts, {course:40, advanced:15},
+    'English self-test must combine the 40 course questions with all 15 expanded-bank questions');
+  assert.ok((await page.locator('#selfTestRoot').innerText()).includes('بنك هذه المادة يحتوي على 55 سؤالًا'),
+    'English 2027 must display its combined 55-question practice bank');
   await page.locator('#selfTestRoot [data-self-test-exam="1"]').click();
   assert.equal(await page.locator('#selfTestRoot .self-test-question').count(), 10, 'English 2027 self-tests must contain ten questions');
   await page.locator('#selfTestExit').click();

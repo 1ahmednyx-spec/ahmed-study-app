@@ -1430,7 +1430,7 @@ try {
   const vectorFunctionsGuide = vectorFunctionsLesson.locator('[data-static-lesson="math-vector-functions"]');
   assert.equal(await vectorFunctionsGuide.locator('.sfz-static-part').count(), 3, 'Vector-functions guide must have three teaching sections');
   assert.equal(await vectorFunctionsGuide.locator('.sfz-static-example').count(), 2, 'Vector-functions guide must have two worked examples');
-  const vectorIntegrationExample = await vectorFunctionsGuide.locator('.sfz-static-example').nth(1).innerText();
+  const vectorIntegrationExample = await vectorFunctionsGuide.locator('.sfz-static-example').nth(1).textContent();
   assert.ok(vectorIntegrationExample.includes('إيجاد متجهة الموضع بالتكامل'), 'Vector-functions guide must demonstrate integration, not differentiation only');
   assert.ok(vectorIntegrationExample.includes('(t²+1)i+(3t−2)j'), 'Vector integration example must apply the initial position to determine integration constants');
   await vectorFunctionsGuide.locator('input[name="static-deep-math-vector-functions-2"][value="0"]').check();

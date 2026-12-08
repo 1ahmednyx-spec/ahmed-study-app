@@ -217,6 +217,9 @@ try {
   const physicsReferenceSource = await physicsReferenceResponse.text();
   assert.match(physicsReferenceSource, /window\.StudyPhysicsReference = Object\.freeze\(\{ init, getLessons, getChapterTests \}\)/, 'Physics reference must expose its platform initializer and structured lesson data');
   assert.doesNotMatch(physicsReferenceSource, /studentbooks\.moe|كتاب الوزارة|وزارة التعليم/, 'Physics reference must not depend on Ministry textbook content');
+  assert.match(physicsReferenceSource, /شرط الانبعاث الحراري: تكتسب بعض الإلكترونات من التسخين طاقة تكفي لتجاوز دالة الشغل/, 'Thermionic-emission lesson must describe the threshold qualitatively');
+  assert.doesNotMatch(physicsReferenceSource, /Kmax = Eacquired|φ = h f₀ \(لدالة الشغل في الوصف الكهروضوئي\)/, 'Thermionic emission must not present the photoelectric threshold relation as a kinetic-energy formula');
+
   assert.equal(lessonVideosResponse.status(), 200, 'Lesson video module must be served');
   assert.equal(performanceAnalyticsResponse.status(), 200, 'Performance analytics module must be served');
   assert.equal(smartStudyPlanResponse.status(), 200, 'Adaptive study planner module must be served');

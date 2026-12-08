@@ -1312,7 +1312,7 @@ try {
   const vectorsStatic = vectorsLesson.locator('[data-static-lesson="math-vectors-products"]');
   assert.equal(await vectorsStatic.count(), 1, 'Vectors topic must have permanent detailed content');
   assert.equal(await vectorsStatic.locator('.sfz-static-example').count(), 2, 'Vectors lesson must have two worked examples');
-  await vectorsStatic.locator('input[name="static-deep-math-vectors-products-2"][value="1"]').check();
+  await vectorsStatic.locator('input[name="static-deep-math-vectors-products-2"][value="2"]').check();
   await vectorsStatic.locator('[data-static-deep-check="math-vectors-products"][data-static-deep-index="2"]').click();
   assert.match(await vectorsStatic.locator('.sfz-static-feedback').nth(2).textContent(), /إجابة صحيحة/, 'Scalar product practice answer must be correct');
 
@@ -1400,7 +1400,7 @@ try {
 
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /0 من 6/, 'Static lesson progress must initialize');
   await staticMathLesson.locator('[data-static-deep-complete="math-binomial-positive"]').first().check();
-  await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="1"]').check();
+  await staticMathLesson.locator('input[name="static-deep-math-binomial-positive-0"][value="0"]').check();
   await staticMathLesson.locator('[data-static-deep-check="math-binomial-positive"][data-static-deep-index="0"]').click();
   assert.match(await staticMathLesson.locator('.sfz-static-feedback').first().textContent(), /إجابة صحيحة/, 'Static lesson practice must explain correct answers');
   assert.match(await staticMathLesson.locator('[data-static-progress-text]').textContent(), /2 من 6/, 'Static lesson progress must update as the student completes work');

@@ -68,6 +68,7 @@ try {
   const pastExamArchiveResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/past-exam-archive.js');
   const dashboardResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/dashboard.js');
   const smartRevisionResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-revision.js');
+  const smartPlannerResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-planner.js');
   const ministryLibraryResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/ministry-library.js');
   const englishCoachResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/english-coach.js');
   const preferencesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/preferences.js');
@@ -78,6 +79,7 @@ try {
   assert.equal(serviceWorkerResponse.status(), 200, 'Service worker must be served');
   const serviceWorkerSource = await serviceWorkerResponse.text();
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/pwa-install.js'"), 'Service worker must precache the PWA install module');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-planner.js'"), 'Service worker must precache the smart planner module');
   const currentCacheName = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/)?.[1];
   assert.ok(currentCacheName, 'Service worker must declare its current cache name');
   assert.match(serviceWorkerSource, /ahmed-study-platform-v\d+/, 'Service worker cache must be versioned');
@@ -275,6 +277,7 @@ try {
   assert.match(pastExamArchiveSource, /drive\.google\.com\/file\/d\//, 'Arabic quiz must provide a separate question-paper link');
   assert.equal(dashboardResponse.status(), 200, 'Smart dashboard module must be served');
   assert.equal(smartRevisionResponse.status(), 200, 'Smart revision module must be served');
+  assert.equal(smartPlannerResponse.status(), 200, 'Smart planner module must be served');
   assert.equal(ministryLibraryResponse.status(), 200, 'Ministry library module must be served');
   assert.equal(englishCoachResponse.status(), 200, 'English coach module must be served');
   assert.equal(preferencesResponse.status(), 200, 'Preferences module must be served');
@@ -326,7 +329,8 @@ try {
   assert.ok(scriptOrder.indexOf('./assets/js/features/performance-analytics.js') < scriptOrder.indexOf('./assets/js/features/exam-center.js'), 'Performance analytics must load before exam center');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-learning-path.js') < scriptOrder.indexOf('./assets/js/features/dashboard.js'), 'English progress source must load before dashboard');
   assert.ok(scriptOrder.indexOf('./assets/js/features/dashboard.js') < scriptOrder.indexOf('./assets/js/features/smart-revision.js'), 'Dashboard must load before smart revision');
-  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart revision module must load before app initialization');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-revision.js') < scriptOrder.indexOf('./assets/js/features/smart-planner.js'), 'Smart revision module must load before smart planner');
+  assert.ok(scriptOrder.indexOf('./assets/js/features/smart-planner.js') < scriptOrder.indexOf('./assets/js/app.js'), 'Smart planner module must load before app initialization');
   assert.ok(scriptOrder.indexOf('./assets/js/features/exam-center.js') < scriptOrder.indexOf('./assets/js/features/ministry-library.js'), 'Exam center must load before Ministry library feature');
   assert.ok(scriptOrder.indexOf('./assets/js/features/ministry-library.js') < scriptOrder.indexOf('./assets/js/features/english-coach.js'), 'Ministry library must load before English coach feature');
   assert.ok(scriptOrder.indexOf('./assets/js/features/english-coach.js') < scriptOrder.indexOf('./assets/js/features/preferences.js'), 'English coach must load before preferences feature');
@@ -383,7 +387,7 @@ try {
   await page.locator('#pwaInstallButton').click();
   await page.waitForFunction(() => document.getElementById('pwaInstallButton').hidden);
   assert.equal(await page.evaluate(() => window.__pwaInstallPromptCalls), 1, 'Install action must invoke the browser prompt exactly once');
-  assert.equal(await page.locator('.tabs [role="tab"]').count(), 18, 'All 18 primary tabs, including the combined 2027 subjects section, must remain available');
+  assert.equal(await page.locator('.tabs [role="tab"]').count(), 19, 'All 19 primary tabs, including the smart planner and combined 2027 subjects section, must remain available');
   const academicQuestionAudit = await page.evaluate(() => {
     const subjects = [
       ['arabic2027', () => window.StudySubjectCourses.getExamQuestions('arabic2027')],
@@ -519,6 +523,8 @@ try {
   assert.equal(await page.locator('#chemistry2027').isVisible(), false, 'The subject page must hide when returning to the chooser');
   assert.equal(await page.evaluate(() => typeof window.StudySmartRevision?.init), 'function', 'Smart revision module must expose its initializer');
   assert.equal(await page.locator('#reviewCenter #smartReviewRoot').count(), 1, 'Smart revision must have its own content section');
+  assert.equal(await page.evaluate(() => typeof window.StudySmartPlanner?.init), 'function', 'Smart planner module must expose its initializer');
+  assert.equal(await page.locator('#studyPlanner #smartPlannerRoot').count(), 1, 'Smart planner must have its own content section');
   assert.equal(await page.locator('#smartDashboard .smart-metric').count(), 4, 'Homepage dashboard must show four live learning metrics');
   assert.equal(await page.locator('#smartDashboard .smart-subject').count(), 6, 'Homepage dashboard must show five school subjects and the English learning path');
   assert.equal(await page.locator('#smartDashboard .smart-week-day').count(), 7, 'Dashboard must show a seven-day activity summary');
@@ -537,7 +543,19 @@ try {
 
   // Past exam archive renders verified Ministry resources and filters them accurately.
   await page.locator('[data-tab="pastExamArchive"]').click();
-  assert.equal(await page.locator('#pastExamArchiveRoot #pastExamSystem option').count(), 4);
+  const archiveDiagnostics = await page.evaluate(() => ({
+    rootExists: Boolean(document.getElementById('pastExamArchiveRoot')),
+    rootLength: document.getElementById('pastExamArchiveRoot')?.innerHTML.length ?? -1,
+    systemCount: document.querySelectorAll('#pastExamArchiveRoot #pastExamSystem option').length,
+    initType: typeof window.StudyPastExamArchive?.init,
+    renderType: typeof window.pastExamArchiveRender,
+    visible: Boolean(document.getElementById('pastExamArchive') && !document.getElementById('pastExamArchive').hidden),
+    selectedTab: document.querySelector('.tabs [aria-selected="true"]')?.dataset.tab,
+    smartPlannerInitType: typeof window.StudySmartPlanner?.init,
+    smartPlannerRenderType: typeof window.smartPlannerRender
+  }));
+  assert.equal(await page.locator('#pastExamArchiveRoot #pastExamSystem option').count(), 4,
+    'Past exam archive should render all system filters: ' + JSON.stringify({...archiveDiagnostics, pageErrors}));
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamYear option').count(), 9);
   assert.equal(await page.locator('#pastExamArchiveRoot #pastExamFileKind option').count(), 5, 'Archive must provide separate filters for papers, answer keys, models, and portals');
   assert.ok((await page.locator('#pastExamArchiveRoot p.past-exam-note').innerText()).includes('2021 و2022'), 'Archive must disclose years whose official exam papers are not yet verified');
@@ -1620,6 +1638,7 @@ try {
   assert.ok(Array.isArray(exportedBackup.data.ev));
   assert.ok(exportedBackup.data.mist.some(item => item.q === 'خطأ ثانٍ لاختبار استعادة النسخة الاحتياطية'));
   assert.ok('subjectLessonDone' in exportedBackup.data && 'examHistory' in exportedBackup.data && 'smartReview' in exportedBackup.data);
+  assert.ok(exportedBackup.data.studyPlan && Array.isArray(exportedBackup.data.studyPlan.tasks), 'Full backup must include smart planner tasks');
   for (const key of ['physicsLessonDone','studyFromZeroProgress','studyFromZeroAiCache','selfTestHistory','questionErrors','remedialHistory']) {
     assert.ok(key in exportedBackup.data, 'Full backup must include the ' + key + ' data group');
   }
@@ -1638,6 +1657,7 @@ try {
     selfTestHistory: [{ id: 'restored-self-test', subject: 'الكيمياء', score: 8 }],
     questionErrors: [{ id: 'restored-question-error', subject: 'الفيزياء' }],
     remedialHistory: [{ id: 'restored-remedial', subject: 'الرياضيات' }],
+    studyPlan: {tasks:[{id:'backup-plan-task',title:'مهمة من النسخة الاحتياطية',subject:'الفيزياء',kind:'lesson',date:'2027-01-16',time:'11:00',duration:45,note:'تم استرجاعها',done:false}]},
     activeExam: null,
     theme: 'dark', app: 'Backup Restored', me: 'Restored Student', color: '#4F46E5'
   };
@@ -1667,6 +1687,7 @@ try {
   assert.equal(restoredDataGroups.selfTestHistory[0].id, 'restored-self-test');
   assert.equal(restoredDataGroups.questionErrors[0].id, 'restored-question-error');
   assert.equal(restoredDataGroups.remedialHistory[0].id, 'restored-remedial');
+  assert.equal(restoredDataGroups.studyPlan.tasks[0].id, 'backup-plan-task', 'Backup restore must preserve smart planner tasks');
   assert.ok(await page.locator('#bkPreview .backup-warning').textContent().then(value => value.includes('سيستبدل')));
   await page.locator('[data-tab="tools"]').click();
   await page.locator('#bkUndo').click();
@@ -1813,7 +1834,19 @@ try {
   await reenterAfterReload();
   await page.locator('[data-tab="reviewCenter"]').click();
   await page.locator('#smartReviewRoot .revision-stats').waitFor({state:'visible'});
-  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4, 'Revision queue must include a word, a mistake, a subject lesson, and an English lesson');
+  const revisionDiagnostics = await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('study-v1') || '{}');
+    return {
+      words: Array.isArray(state.words) ? state.words.length : -1,
+      mistakes: Array.isArray(state.mist) ? state.mist.length : -1,
+      subjectLessons: window.StudySubjectCourses?.getReviewItems(state)?.length ?? -1,
+      englishLessons: window.StudyEnglishPath?.getReviewItems(state)?.length ?? -1,
+      track: state.track,
+      smartReviewRoot: document.querySelector('#smartReviewRoot')?.innerText || ''
+    };
+  });
+  assert.equal(await page.locator('#smartReviewRoot .revision-preview-item').count(), 4,
+    'Revision queue must include a word, a mistake, a subject lesson, and an English lesson: ' + JSON.stringify(revisionDiagnostics));
   await page.locator('#smartReviewRoot [data-review-start]').click();
   await page.locator('#smartReviewRoot [data-review-reveal]').click();
   await page.locator('#smartReviewRoot [data-review-rate="good"]').click();
@@ -1822,6 +1855,55 @@ try {
   assert.equal(Object.values(savedReview)[0].lastRating, 'good', 'The selected review rating must persist');
   assert.ok(Object.values(savedReview)[0].due > new Date().toLocaleDateString('en-CA'), 'A successful recall must schedule the next review in the future');
   await page.locator('#smartReviewRoot [data-review-exit]').click();
+  await page.locator('[data-tab="home"]').click();
+  await page.locator('#home').waitFor({state:'visible'});
+
+
+  // Smart daily/weekly planner: suggestions, task CRUD, progress, and persistence.
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('study-v1') || '{}');
+    state.prac = [{id:'planner-practice-smoke',s:'الكيمياء',n:10,c:3,d:new Date().toLocaleDateString('en-CA')}];
+    state.studyPlan = {tasks:[]};
+    localStorage.setItem('study-v1', JSON.stringify(state));
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await reenterAfterReload();
+  await page.locator('[data-tab="studyPlanner"]').click();
+  await page.locator('#smartPlannerRoot #plannerForm').waitFor({state:'visible'});
+  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 0, 'An empty planner must not invent tasks');
+  assert.ok(await page.locator('#smartPlannerRoot .planner-idea b').filter({hasText:'تدريب إضافي في الكيمياء'}).count(), 'Recommendations must use recorded low-accuracy practice');
+
+  await page.locator('#plannerTitle').fill('مذاكرة اختبار مخطط المذاكرة');
+  await page.locator('#plannerSubject').selectOption('الكيمياء');
+  await page.locator('#plannerKind').selectOption('practice');
+  await page.locator('#plannerTaskDate').fill(new Date().toLocaleDateString('en-CA'));
+  await page.locator('#plannerTime').fill('19:30');
+  await page.locator('#plannerDuration').selectOption('45');
+  await page.locator('#plannerNote').fill('اختبار حفظ المهمة');
+  await page.locator('#plannerForm button[type="submit"]').click();
+  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 1, 'A new study task must appear in the selected day');
+  let savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
+  assert.equal(savedPlan.tasks.length, 1, 'A study task must persist in study-v1');
+  assert.equal(savedPlan.tasks[0].subject, 'الكيمياء');
+
+  await page.locator('#smartPlannerRoot [data-plan-edit]').click();
+  await page.locator('#plannerTitle').fill('مذاكرة كيمياء - تعديل');
+  await page.locator('#plannerForm button[type="submit"]').click();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan.tasks[0].title), 'مذاكرة كيمياء - تعديل', 'Editing a task must update persisted data');
+
+  await page.locator('#smartPlannerRoot [data-plan-done]').click();
+  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
+  assert.equal(savedPlan.tasks[0].done, true, 'Completing a task must persist its status');
+  await page.locator('#smartPlannerRoot [data-plan-view="week"]').click();
+  assert.equal(await page.locator('#smartPlannerRoot .planner-task').count(), 1, 'The weekly view must include tasks scheduled during that week');
+  assert.equal(await page.locator('#smartPlannerRoot .planner-stats article').nth(1).locator('strong').textContent(), '1', 'Weekly summary must count completed tasks');
+
+  await page.locator('#smartPlannerRoot [data-plan-delete]').click();
+  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
+  assert.equal(savedPlan.tasks.length, 0, 'Deleting a task must remove it from the plan');
+  await page.locator('#smartPlannerRoot .planner-idea [data-plan-suggest]').first().click();
+  savedPlan = await page.evaluate(() => JSON.parse(localStorage.getItem('study-v1')).studyPlan);
+  assert.equal(savedPlan.tasks.length, 1, 'Adding a recommendation must create a saved task');
   await page.locator('[data-tab="home"]').click();
   await page.locator('#home').waitFor({state:'visible'});
 

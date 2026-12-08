@@ -1,7 +1,7 @@
 /* Main navigation */
 (function () {
   const subjectIds = ['arabic2027', 'english2027', 'math2027', 'chemistry2027', 'physics2027', 'biology2027'];
-  const ids = ['home', 'studyFromZero', 'allSubjects2027', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'tools', 'eng', 'library', 'englishPath', 'physicsMemo', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
+  const ids = ['home', 'studyFromZero', 'allSubjects2027', 'sched', 'notes', 'chat', 'prac', 'examCenter', 'selfTest', 'pastExamArchive', 'performanceCenter', 'reviewCenter', 'studyPlanner', 'tools', 'eng', 'library', 'englishPath', 'physicsMemo', 'teacherPlatforms', 'ahmedGabElakher', 'chemistryMemo', 'englishMemo', 'arabicMemo', 'mathMemo', 'biologyMemo', 'physicsIdeas2027', 'chemistryIdeas2027', 'englishIdeas2027', 'arabicIdeas2027', 'mathIdeas2027', 'biologyIdeas2027'];
   const $ = selector => document.querySelector(selector);
 
   const subjectDetailTabs = ['arabicMemo', 'englishMemo', 'mathMemo', 'physicsMemo', 'chemistryMemo', 'biologyMemo', 'arabicIdeas2027', 'englishIdeas2027', 'mathIdeas2027', 'physicsIdeas2027', 'chemistryIdeas2027', 'biologyIdeas2027'];
@@ -48,6 +48,7 @@
     if (id === 'performanceCenter' && typeof window.performanceCenterRender === 'function') window.performanceCenterRender();
     if (id === 'sched' && typeof window.smartStudyPlanRender === 'function') window.smartStudyPlanRender();
     if (id === 'reviewCenter' && typeof window.smartReviewRender === 'function') window.smartReviewRender();
+    if (id === 'studyPlanner' && typeof window.smartPlannerRender === 'function') window.smartPlannerRender();
     if (id === 'library' && typeof window.ministryLibraryRender === 'function') window.ministryLibraryRender();
 
     if (subjectId && ['arabic2027','chemistry2027','physics2027','math2027','biology2027'].includes(subjectId) && typeof window.subjectCourseRender === 'function') {

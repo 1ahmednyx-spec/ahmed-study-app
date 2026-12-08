@@ -72,7 +72,7 @@
         ['مواعيد',data.ev?.length],['ملخصات',data.notes?.length],['كلمات',data.words?.length],
         ['تدريبات',data.prac?.length],['كراسة الأخطاء',data.mist?.length],['تقدم الدروس',progress],
         ['اختبارات مؤقتة',data.examHistory?.length],['اختبارات ذاتية',data.selfTestHistory?.length],
-        ['أسئلة للمراجعة',data.questionErrors?.length],['مراجعات علاجية',data.remedialHistory?.length]
+        ['أسئلة للمراجعة',data.questionErrors?.length],['مراجعات علاجية',data.remedialHistory?.length],['مهام مخطط المذاكرة',data.studyPlan?.tasks?.length]
       ].filter(x=>Number.isFinite(x[1])).map(x=>x[0]+': '+x[1]).join(' • ');
     }
     function normalizeBackup(parsed){
@@ -84,6 +84,7 @@
       if(Object.keys(data).some(key=>['__proto__','prototype','constructor'].includes(key)))throw Error('unsafe');
       for(const key of ARRAY_KEYS)if(key in data&&!Array.isArray(data[key]))throw Error('invalid');
       for(const key of OBJECT_KEYS)if(key in data&&!isRecord(data[key]))throw Error('invalid');
+      if('studyPlan' in data&&data.studyPlan.tasks!==undefined&&!Array.isArray(data.studyPlan.tasks))throw Error('invalid');
       if('track' in data&&!['sci','math','lit'].includes(data.track))throw Error('invalid');
       if('goal' in data&&(!Number.isFinite(Number(data.goal))||Number(data.goal)<1))throw Error('invalid');
       if('activeExam' in data&&data.activeExam!==null&&!isRecord(data.activeExam))throw Error('invalid');
@@ -100,7 +101,7 @@
         courseDone:{},courseWords:[],courseWriting:[],courseExamChecks:{},subjectLessonDone:{},
         physicsLessonDone:{},studyFromZeroProgress:{},studyFromZeroAiCache:{},englishPathDone:{},
         examHistory:[],activeExam:null,selfTestHistory:[],questionErrors:[],remedialHistory:[],
-        smartReview:{},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},
+        smartReview:{},studyPlan:{tasks:[]},smartStudySettings:{dailyHours:4,sessionMinutes:60,studyDays:6,startTime:'16:00'},
         smartStudyPlan:{days:[],startDate:'',generatedAt:'',settingsSnapshot:null}
       };
       return Object.assign(defaults,clone(data));
@@ -110,6 +111,7 @@
       if(refreshPreferences)refreshPreferences();
       if(typeof global.dashboardRender==='function')global.dashboardRender();
       if(typeof global.smartReviewRender==='function')global.smartReviewRender();
+      if(typeof global.smartPlannerRender==='function')global.smartPlannerRender();
       if(typeof global.examCenterRender==='function')global.examCenterRender();
       if(typeof global.selfTestRender==='function')global.selfTestRender();
       if(typeof global.performanceCenterRender==='function')global.performanceCenterRender();

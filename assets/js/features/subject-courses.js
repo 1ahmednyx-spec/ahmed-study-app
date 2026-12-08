@@ -617,9 +617,9 @@
           const offlineLesson = STATIC_DEEP_LESSONS[id + '-' + unitIndex + '-' + lessonIndex] || null;
           const offlineExamplesCount = offlineLesson ? offlineLesson.parts.reduce((sum, part) => {
             const content = part.content || '';
-            const articleExamples = (content.match(/class=["'][^"']*\\bsfz-static-example\\b[^"']*["']/g) || []).length;
-            const inlineContent = content.replace(/<article\\b(?=[^>]*class=["'][^"']*\\bsfz-static-example\\b)[^>]*>[\\s\\S]*?<\\/article>/gi, '');
-            const inlineExamples = (inlineContent.match(/<h4\\b[^>]*>\\s*مثال\\s*[12](?=\\s|[·:.،)]|$)/g) || []).length;
+            const articleExamples = (content.match(/class=["'][^"']*\bsfz-static-example\b[^"']*["']/g) || []).length;
+            const inlineContent = content.replace(/<article\b(?=[^>]*class=["'][^"']*\bsfz-static-example\b)[^>]*>[\s\S]*?<\/article>/gi, '');
+            const inlineExamples = (inlineContent.match(/<h4\b[^>]*>\s*مثال\s*[12](?=\s|[·:.،)]|$)/g) || []).length;
             return sum + articleExamples + inlineExamples;
           }, 0) : 0;
           return {

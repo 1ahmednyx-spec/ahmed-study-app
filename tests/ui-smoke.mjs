@@ -312,6 +312,29 @@ try {
     'Math memo must explain the mass-flow caveat for variable-mass systems');
   assert.doesNotMatch(mathMemoSource, /التباديل والتوافيق|المحددات والمصفوفات/,
     'Math memo must not present unrelated combinatorics or matrices as current textbook chapters');
+  assert.ok(mathMemoSource.includes('عندما يكون م معرّفًا وغير صفر، يكون ميل العمودي = −١/م'),
+    'Normal-line slope must be restricted to finite non-zero tangent slopes');
+  assert.ok(mathMemoSource.includes('حيث ن ≠ −١'),
+    'Power-rule integration must state the exponent exclusion');
+  assert.ok(mathMemoSource.includes('نصف قطر خارجي ر ونصف قطر داخلي نق') &&
+    mathMemoSource.includes('(ر² − نق²)'),
+    'Washer volumes must use outer and inner radii rather than an unconditional absolute difference');
+  assert.ok(mathMemoSource.includes('لا تستخدم الفرق المطلق بين مربعي الدالتين تلقائيًا'),
+    'Washer guidance must warn about regions crossing the axis');
+  assert.ok(mathMemoSource.includes('الدفع = ∫ ق(t) دن') &&
+    mathMemoSource.includes('إذا كانت القوة ثابتة خلال الفترة'),
+    'Impulse must use force integration and reserve F times delta-t for constant force');
+  assert.ok(mathMemoSource.includes('النظام المعزول') &&
+    mathMemoSource.includes('الدفع الخارجي المحصل مهمل'),
+    'Momentum conservation must state its isolated-system or negligible-external-impulse condition');
+  assert.ok(mathMemoSource.includes('القدرة اللحظية = د(الشغل)/دن = ق · ع') &&
+    mathMemoSource.includes('جتا θ'),
+    'Instantaneous power must use the force-velocity dot product');
+  assert.ok(mathMemoSource.includes('متطلب قبلي') &&
+    mathMemoSource.includes('العزوم والاتزان المستوي') &&
+    mathMemoSource.includes('الاتزان الفراغي ثلاثي الأبعاد'),
+    'The memo must distinguish prerequisite friction, planar statics, and 3D equilibrium enrichment');
+
   const scriptOrder = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
   assert.ok(scriptOrder.indexOf('./assets/js/core/storage.js') < scriptOrder.indexOf('./assets/js/core/navigation.js'), 'Storage must load before navigation');
   assert.ok(scriptOrder.indexOf('./assets/js/core/navigation.js') < scriptOrder.indexOf('./assets/js/features/schedule.js'), 'Navigation must load before feature modules');

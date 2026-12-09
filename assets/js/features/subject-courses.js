@@ -502,6 +502,7 @@
       state.subjectLessonDone[id] = state.subjectLessonDone[id] || {};
       state.subjectLessonDone[id][input.dataset.subjectDone] = input.checked;
       save(); render(id);
+      document.dispatchEvent(new CustomEvent('study:subject-progress-updated', { detail: { subjectId: id } }));
     });
     document.addEventListener('click', event => {
       const nextButton = event.target.closest('[data-subject-next]');

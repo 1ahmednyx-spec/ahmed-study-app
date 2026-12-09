@@ -39,6 +39,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Physics reference lessons
+        run: node --test tests/physics-reference-content.test.mjs
       - name: Validate Mathematics Study From Zero guides
         run: node --test tests/math-reference-content.test.mjs
       - name: Run Gemini provider diagnostics unit tests

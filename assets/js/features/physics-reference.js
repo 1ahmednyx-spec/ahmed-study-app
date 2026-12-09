@@ -189,7 +189,7 @@
         <div class="course-meter"><span style="width:${percent}%"></span></div>
         <label for="physicsSearch">ابحث عن درس أو قانون</label><input id="physicsSearch" type="search" placeholder="مثال: قانون أوم، فاراداي، المقاومة… " value="${esc(query)}">
       </div>
-      <div class="panel"><b>خريطة المرجع</b><p class="hint">المرجع منظم في وحدتين و8 فصول، ويغطي 17 موضوعًا تعليميًا وفق المرجع المرفق.</p></div>
+      <div class="panel"><b>خريطة المرجع</b><p class="hint">المرجع منظم في وحدتين و8 فصول، ويضم 27 موضوعًا تعليميًا: 17 موضوعًا أساسيًا و10 موضوعات استكمال.</p></div>
       ${visible.length ? visible.map(lesson => `
         <details class="course-unit physics-lesson" ${query ? 'open' : ''}>
           <summary><span class="course-tag">${esc(lesson.chapter)}</span><b>${esc(lesson.title)}</b><span class="hint">${done[lesson.index]?'✓ تمت المذاكرة':'افتح الشرح'}</span></summary>

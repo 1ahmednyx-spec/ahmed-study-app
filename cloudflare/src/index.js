@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { getProviderDiagnostics } from "./provider-diagnostics.js";
 import { getApiPublicHeaders, validApiOrigin } from "./api-origin.js";
+import { fetchWithTransientRetry } from "./transient-fetch.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -95,14 +96,18 @@ async function handleAI(request, env) {
 
   let upstream;
   try {
-    upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY
-      },
-      body: JSON.stringify(requestBody)
-    });
+    upstream = await fetchWithTransientRetry(
+      fetch,
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY
+        },
+        body: JSON.stringify(requestBody)
+      }
+    );
   } catch {
     return json({ error: { code: "provider_unavailable" } }, 502);
   }
@@ -119,6 +124,9 @@ async function handleAI(request, env) {
     }
     if (upstream.status === 401 || upstream.status === 403) {
       return json({ error: { code: "invalid_api_key", ...diagnostics } }, 502);
+    }
+    if ([500, 502, 503, 504].includes(upstream.status)) {
+      return json({ error: { code: "provider_unavailable", ...diagnostics } }, 503);
     }
     return json({ error: { code: "provider_error", ...diagnostics } }, 502);
   }

@@ -1015,6 +1015,7 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .sfz-hub-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.85}
 .sfz-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .sfz-hub-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 4px 14px rgba(15,35,50,.05)}
+.sfz-hub-card[hidden]{display:none!important}
 .sfz-hub-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--bg);font-size:23px}
 .sfz-hub-card>div{flex:1;min-width:0}
 .sfz-hub-card h3{margin:0 0 5px;font-size:15px}

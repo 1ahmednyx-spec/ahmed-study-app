@@ -112,10 +112,13 @@
       applyFilter(button.dataset.sfzMathFilter);
     });
 
+    document.addEventListener('study:subject-progress-updated', function (event) {
+      if (!event.detail || event.detail.subjectId === SUBJECT_ID) refreshProgress();
+    });
+
     document.addEventListener('change', function (event) {
       if (event.target.matches('[data-subject-done]')) {
-        // The course module rerenders its lesson list in its own change listener.
-        // Refresh after the current event dispatch so the shared progress state is updated first.
+        // Fallback for any lesson-completion control managed outside the course module.
         Promise.resolve().then(refreshProgress);
       }
     });

@@ -1737,6 +1737,12 @@ try {
   await mathStudyMap.locator('[data-sfz-math-filter="all"]').click();
   assert.equal(await mathStudyMap.locator('.sfz-course-unit:not(.sfz-math-filter-hidden)').count(), 6,
     'All filter must restore every mathematics unit');
+  await page.locator('#math2027 [data-subject-units] input[data-subject-done]').first().check();
+  await page.waitForFunction(() =>
+    document.querySelector('#math2027 [data-sfz-math-count="pure"]')?.textContent === '1 / 27 · 4%'
+  );
+  assert.equal(await mathStudyMap.locator('[data-sfz-math-count="pure"]').textContent(), '1 / 27 · 4%',
+    'Pure Mathematics progress must refresh after a lesson is marked complete');
 
   const mathFirstLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').first();
   await mathFirstLesson.locator(':scope > summary').click();

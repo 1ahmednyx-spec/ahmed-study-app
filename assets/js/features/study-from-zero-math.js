@@ -113,8 +113,10 @@
     });
 
     document.addEventListener('change', function (event) {
-      if (event.target.matches('[data-subject-done]') && event.target.closest('#' + SUBJECT_ID)) {
-        refreshProgress();
+      if (event.target.matches('[data-subject-done]')) {
+        // The course module rerenders its lesson list in its own change listener.
+        // Refresh after the current event dispatch so the shared progress state is updated first.
+        Promise.resolve().then(refreshProgress);
       }
     });
 

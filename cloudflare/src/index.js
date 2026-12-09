@@ -264,7 +264,7 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/")) {
-      return respond({ error: { code: "not_found" } }, 404);
+      return json({ error: { code: "not_found" } }, 404);
     }
 
     return env.ASSETS.fetch(request);

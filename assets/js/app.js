@@ -131,6 +131,29 @@ function renderTrackSubjects(){
   $('#trackCoreHeading').textContent='المواد الأساسية لشعبة '+config.title;
   $('#trackAdditionalHeading').textContent='مواد أخرى متاحة على المنصة';
   additionalSection.hidden=config.additional.length===0;
+  renderStudyFromZeroSubjects(config);
+}
+function renderStudyFromZeroSubjects(config){
+  const coreRoot=$('#sfzTrackCoreSubjects');
+  const additionalRoot=$('#sfzTrackAdditionalSubjects');
+  const additionalSection=$('#sfzTrackAdditionalSection');
+  if(!coreRoot||!additionalRoot||!additionalSection)return;
+  const cards=Array.from(document.querySelectorAll('.sfz-hub-card[data-sfz-track-subject]'));
+  cards.forEach(card=>{
+    const key=card.dataset.sfzTrackSubject;
+    if(config.core.includes(key)){
+      card.hidden=false;
+      coreRoot.appendChild(card);
+    }else if(config.additional.includes(key)){
+      card.hidden=false;
+      additionalRoot.appendChild(card);
+    }else{
+      card.hidden=true;
+    }
+  });
+  $('#sfzTrackCoreHeading').textContent='المواد الأساسية لشعبة '+config.title;
+  $('#sfzTrackAdditionalHeading').textContent='مواد إضافية — متاحة للمراجعة';
+  additionalSection.hidden=config.additional.length===0;
 }
 
 function fillSubj(){

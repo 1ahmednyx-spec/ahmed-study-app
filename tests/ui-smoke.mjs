@@ -1514,7 +1514,25 @@ try {
   await page.locator('[data-tab="studyFromZero"]').click();
   const studyFromZeroHub = page.locator('#studyFromZero');
   assert.equal(await studyFromZeroHub.isVisible(), true, 'Study From Zero must be a visible top-level section');
-  assert.equal(await studyFromZeroHub.locator('.sfz-hub-card').count(), 6, 'Study From Zero hub must expose all six subjects');
+  assert.equal(await studyFromZeroHub.locator('.sfz-hub-card').count(), 9, 'Study From Zero hub must retain all six existing subjects and three literary-track placeholders');
+  await page.locator('#trk').selectOption('math');
+  const sfzMathCore = await page.locator('#sfzTrackCoreSubjects .sfz-hub-card:visible').evaluateAll(cards => cards.map(card => card.dataset.sfzTrackSubject).sort());
+  assert.deepEqual(sfzMathCore, ['arabic','chemistry','english','math','physics'].sort(), 'Study From Zero must show the five Mathematics-track core subjects');
+  assert.equal(await page.locator('#sfzTrackAdditionalSubjects [data-sfz-track-subject="biology"]:visible').count(), 1, 'Study From Zero must keep Biology visible as an additional subject for Mathematics track');
+  await page.locator('#trk').selectOption('sci');
+  const sfzScienceCore = await page.locator('#sfzTrackCoreSubjects .sfz-hub-card:visible').evaluateAll(cards => cards.map(card => card.dataset.sfzTrackSubject).sort());
+  assert.deepEqual(sfzScienceCore, ['arabic','biology','chemistry','english','physics'].sort(), 'Study From Zero must restore Biology as a core subject for Science track');
+  assert.equal(await page.locator('#sfzTrackAdditionalSubjects [data-sfz-track-subject="math"]:visible').count(), 1, 'Study From Zero must retain Mathematics as an additional subject for Science track');
+  await page.locator('#trk').selectOption('lit');
+  const sfzLiteraryCore = await page.locator('#sfzTrackCoreSubjects .sfz-hub-card:visible').evaluateAll(cards => cards.map(card => card.dataset.sfzTrackSubject).sort());
+  assert.deepEqual(sfzLiteraryCore, ['arabic','english','geography','history','statistics'].sort(), 'Study From Zero must expose the five Literary-track core subjects');
+  for (const subject of ['history','geography','statistics']) {
+    const card = page.locator('#sfzTrackCoreSubjects [data-sfz-track-subject="' + subject + '"]');
+    assert.equal(await card.locator('.track-coming-soon').count(), 1, subject + ' must be marked as awaiting content in Study From Zero');
+    assert.equal(await card.locator('[data-go-tab]').count(), 0, subject + ' must not provide a non-working Study From Zero button');
+  }
+  assert.equal(await page.locator('#sfzTrackAdditionalSubjects .sfz-hub-card:visible').count(), 4, 'Science and Math subjects must remain available as extras for Literary track');
+  await page.locator('#trk').selectOption('math');
   const chemistryHubButton = studyFromZeroHub.locator('[data-go-tab="chemistry2027"]');
   assert.equal(await chemistryHubButton.count(), 1, 'The hub must provide direct access to Chemistry');
   await chemistryHubButton.click();

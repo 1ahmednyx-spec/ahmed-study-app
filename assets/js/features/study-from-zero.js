@@ -583,6 +583,11 @@
           return '<article class="sfz-english-unit"><div><span>Unit ' + unit.n + ' · Term ' + unit.t + '</span>' + (done[unit.n] ? '<b>✓ مكتملة</b>' : '') + '</div><h4>' + esc(unit.name) + '</h4><p>' + esc(unit.ar) + '</p><p><b>Grammar:</b> ' + esc(unit.grammar) + '</p><small>' + unit.lessons.length + ' محاور دراسية</small><button type="button" class="s" data-sfz-open-english-unit="' + unit.n + '">افتح الوحدة</button>' + renderEnglishOfflineGuide(unit) + '<section class="sfz-ai-expand"><button type="button" class="s" data-sfz-ai-english="' + unit.n + '">اشرح القاعدة من الصفر مع أحمد AI</button><div class="sfz-ai-panel" data-sfz-ai-panel="english-unit-' + unit.n + '" aria-live="polite"></div></section></article>';
         }).join('') + '</div><p class="sfz-map-note">هذه خريطة للمراجعة والتنقل، وعناوين المحاور ليست بديلًا عن نصوص وأنشطة كتاب الوزارة.</p>';
     }
+
+    // Subject maps are rebuilt when progress changes; restore Mathematics tools afterward.
+    if (global.StudyFromZeroMath && typeof global.StudyFromZeroMath.refresh === 'function') {
+      global.StudyFromZeroMath.refresh();
+    }
   }
 
   function getAiCache() {

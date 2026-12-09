@@ -39,6 +39,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Mathematics Study From Zero guides
+        run: node --test tests/math-reference-content.test.mjs
       - name: Run Gemini provider diagnostics unit tests
         run: npm test --prefix cloudflare
       - name: Check JavaScript syntax

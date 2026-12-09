@@ -10,9 +10,12 @@ $('#closeAlert').onclick=()=>$('#alert').style.display='none';
 
 const {render:renderSched,checkReminders}=window.StudySchedule.init({state:S,save,uid,escapeHtml:esc,showAlert});
 
-/* Secure AI connection: requests go to the same-origin Cloudflare Worker. */
+/* Secure AI connection: public pages use the restricted Cloudflare Worker API. */
+const AI_API_URL = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+  ? "/api/chat"
+  : "https://sparkling-disk-d582ahmed-study-ai.1ahmednyx.workers.dev/api/chat";
 async function requestAI(input, responseFormat = "text") {
-  const response = await fetch("/api/chat", {
+  const response = await fetch(AI_API_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ input, responseFormat })

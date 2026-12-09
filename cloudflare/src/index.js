@@ -55,34 +55,33 @@ function normalizeInput(input) {
   return combined.length <= MAX_INPUT_CHARS ? combined : null;
 }
 
-async function handleAI(request, env) {
-  if (request.method !== "POST") {
-    return json({ error: { code: "method_not_allowed" } }, 405);
+async function handleAI(request, env, origin = "") {
+  const respond = (data, status = 200) => apiJson(data, status, origin);
+  if (!validApiOrigin(origin)) {
+    return respond({ error: { code: "forbidden_origin" } }, 403);
   }
-
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) {
-    return json({ error: { code: "forbidden_origin" } }, 403);
+  if (request.method !== "POST") {
+    return respond({ error: { code: "method_not_allowed" } }, 405);
   }
 
   if (!env.GEMINI_API_KEY) {
-    return json({ error: { code: "missing_server_secret" } }, 503);
+    return respond({ error: { code: "missing_server_secret" } }, 503);
   }
 
   if (isRateLimited(request)) {
-    return json({ error: { code: "rate_limited" } }, 429);
+    return respond({ error: { code: "rate_limited" } }, 429);
   }
 
   let body;
   try {
     body = await request.json();
   } catch {
-    return json({ error: { code: "invalid_request" } }, 400);
+    return respond({ error: { code: "invalid_request" } }, 400);
   }
 
   const input = normalizeInput(body?.input);
   if (!input) {
-    return json({ error: { code: "invalid_request" } }, 400);
+    return respond({ error: { code: "invalid_request" } }, 400);
   }
 
   const requestBody = {
@@ -109,7 +108,7 @@ async function handleAI(request, env) {
       }
     );
   } catch {
-    return json({ error: { code: "provider_unavailable" } }, 502);
+    return respond({ error: { code: "provider_unavailable" } }, 502);
   }
 
   if (!upstream.ok) {
@@ -117,25 +116,25 @@ async function handleAI(request, env) {
     // Never expose provider messages, request content, headers, or credentials.
     const diagnostics = await getProviderDiagnostics(upstream);
     if (upstream.status === 429) {
-      return json({ error: { code: "rate_limited", ...diagnostics } }, 429);
+      return respond({ error: { code: "rate_limited", ...diagnostics } }, 429);
     }
     if (upstream.status === 400) {
-      return json({ error: { code: "provider_bad_request", ...diagnostics } }, 400);
+      return respond({ error: { code: "provider_bad_request", ...diagnostics } }, 400);
     }
     if (upstream.status === 401 || upstream.status === 403) {
-      return json({ error: { code: "invalid_api_key", ...diagnostics } }, 502);
+      return respond({ error: { code: "invalid_api_key", ...diagnostics } }, 502);
     }
     if ([500, 502, 503, 504].includes(upstream.status)) {
-      return json({ error: { code: "provider_unavailable", ...diagnostics } }, 503);
+      return respond({ error: { code: "provider_unavailable", ...diagnostics } }, 503);
     }
-    return json({ error: { code: "provider_error", ...diagnostics } }, 502);
+    return respond({ error: { code: "provider_error", ...diagnostics } }, 502);
   }
 
   let result;
   try {
     result = await upstream.json();
   } catch {
-    return json({ error: { code: "invalid_provider_response" } }, 502);
+    return respond({ error: { code: "invalid_provider_response" } }, 502);
   }
 
   const text = (result?.steps || [])
@@ -146,10 +145,10 @@ async function handleAI(request, env) {
     .trim();
 
   if (!text || result?.status !== "completed") {
-    return json({ error: { code: "empty_response" } }, 502);
+    return respond({ error: { code: "empty_response" } }, 502);
   }
 
-  return json({ text });
+  return respond({ text });
 }
 
 /*
@@ -239,8 +238,8 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (url.pathname.startsWith("/api/admin/") || url.pathname === "/api/lesson-videos" || url.pathname.startsWith("/api/db/")) {
       if (request.method === "OPTIONS") return validApiOrigin(origin)
-        ? new Response(null,{status:204,headers:{...API_PUBLIC_HEADERS,"access-control-allow-origin":origin||APP_ORIGIN}})
-        : apiJson({error:{code:"forbidden_origin"}},403,origin);
+        ? new Response(null, { status: 204, headers: getApiPublicHeaders(origin) })
+        : apiJson({ error: { code: "forbidden_origin" } }, 403, origin);
     }
     if (url.pathname === "/api/admin/login") return handleAdminLogin(request,env,origin);
     if (url.pathname === "/api/lesson-videos") return handleLessonVideos(request,env,url,origin);
@@ -256,7 +255,12 @@ export default {
     }
 
     if (url.pathname === "/api/chat") {
-      return handleAI(request, env);
+      if (request.method === "OPTIONS") {
+        return validApiOrigin(origin)
+          ? new Response(null, { status: 204, headers: getApiPublicHeaders(origin) })
+          : apiJson({ error: { code: "forbidden_origin" } }, 403, origin);
+      }
+      return handleAI(request, env, origin);
     }
 
     if (url.pathname.startsWith("/api/")) {

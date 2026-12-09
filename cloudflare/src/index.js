@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { getProviderDiagnostics } from "./provider-diagnostics.js";
 import { getApiPublicHeaders, validApiOrigin } from "./api-origin.js";
+import { fetchWithTransientRetry } from "./transient-fetch.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -94,27 +95,21 @@ async function handleAI(request, env) {
   }
 
   let upstream;
-  // Retry once for transient provider/network failures, but never retry quota errors.
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+  try {
+    upstream = await fetchWithTransientRetry(
+      fetch,
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      {
         method: "POST",
         headers: {
           "content-type": "application/json",
           "x-goog-api-key": env.GEMINI_API_KEY
         },
         body: JSON.stringify(requestBody)
-      });
-    } catch {
-      if (attempt === 0) {
-        await new Promise(resolve => setTimeout(resolve, 500));
-        continue;
       }
-      return json({ error: { code: "provider_unavailable" } }, 502);
-    }
-
-    if (![500, 502, 503, 504].includes(upstream.status) || attempt === 1) break;
-    await new Promise(resolve => setTimeout(resolve, 500));
+    );
+  } catch {
+    return json({ error: { code: "provider_unavailable" } }, 502);
   }
 
   if (!upstream.ok) {

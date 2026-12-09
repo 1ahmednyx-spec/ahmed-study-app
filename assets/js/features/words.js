@@ -5,6 +5,32 @@
   function init({ state, save, uid, escapeHtml, getAI, getErrorMessage, showAlert }) {
     let current = null;
     let revealed = false;
+    const form = $('#wForm');
+    const submitButton = form.querySelector('[type="submit"]');
+    let status = $('#wTranslateStatus');
+    if (!status) {
+      status = document.createElement('p');
+      status.id = 'wTranslateStatus';
+      status.className = 'hint';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      submitButton.insertAdjacentElement('afterend', status);
+    }
+
+    function setBusy(busy, message = '') {
+      submitButton.disabled = busy;
+      submitButton.textContent = busy ? 'جاري الترجمة…' : 'أضف الكلمة';
+      status.textContent = message;
+    }
+
+    function cleanTranslation(value) {
+      return String(value || '')
+        .trim()
+        .replace(/^["'`]+|["'`]+$/g, '')
+        .replace(/^(الترجمة|المعنى|translation)\s*[:：-]\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function render() {
       $('#wList').innerHTML = state.words.length
@@ -36,9 +62,15 @@
     }
 
     function addWord(english, arabic) {
+      const normalized = english.toLocaleLowerCase();
+      if (state.words.some(word => word.e.toLocaleLowerCase() === normalized)) {
+        showAlert('الكلمة دي موجودة بالفعل في قاموسك.');
+        return false;
+      }
       state.words.push({ id: uid(), e: english, a: arabic, box: 0 });
       save();
       render();
+      return true;
     }
 
     $('#card').onclick = reveal;
@@ -63,25 +95,50 @@
       }
     };
 
-    $('#wForm').onsubmit = async event => {
+    form.onsubmit = async event => {
       event.preventDefault();
+      if (submitButton.disabled) return;
+
       const english = $('#wE').value.trim();
       let arabic = $('#wA').value.trim();
-      event.target.reset();
+      if (!english) {
+        $('#wE').focus();
+        return;
+      }
+
+      if (state.words.some(word => word.e.toLocaleLowerCase() === english.toLocaleLowerCase())) {
+        showAlert('الكلمة دي موجودة بالفعل في قاموسك.');
+        return;
+      }
+
       if (!arabic) {
         const ai = getAI();
-        if (!ai) {
-          showAlert('اكتب المعنى بنفسك، الترجمة التلقائية مش متاحة');
+        if (typeof ai !== 'function') {
+          showAlert('الترجمة التلقائية غير متاحة حاليًا. اكتب المعنى يدويًا أو حاول لاحقًا.');
           return;
         }
+
+        setBusy(true, 'بنترجم الكلمة للغة العربية…');
         try {
-          arabic = (await ai('ترجم الكلمة أو التعبير ده من الإنجليزي للعربي بمعناه الأشهر في كلمتين أو تلات، وارجع الترجمة بس: ' + english)).text.trim();
+          const result = await ai(
+            'أنت قاموس إنجليزي-عربي. ترجم الكلمة أو التعبير التالي إلى العربية المصرية الفصحى المبسطة حسب المعنى الأشهر. إذا كانت للكلمة معانٍ متعددة، اختر المعنى الأكثر شيوعًا. أعد الترجمة العربية فقط دون شرح أو علامات اقتباس: ' + english
+          );
+          arabic = cleanTranslation(result && result.text);
+          if (!arabic) throw { code: 'empty_response' };
         } catch (error) {
-          showAlert(getErrorMessage(error.code));
+          setBusy(false, '');
+          showAlert(getErrorMessage(error && error.code) || 'تعذرت ترجمة الكلمة الآن. حاول مرة أخرى.');
           return;
         }
       }
-      addWord(english, arabic);
+
+      if (addWord(english, arabic)) {
+        form.reset();
+        setBusy(false, 'اتضافت الكلمة ومعناها إلى قاموسك.');
+        $('#wE').focus();
+      } else {
+        setBusy(false, '');
+      }
     };
 
     document.addEventListener('click', event => {

@@ -73,6 +73,7 @@ try {
   const subjectCoursesResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/subject-courses.js');
   const physicsReferenceResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/physics-reference.js');
   const studyFromZeroResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/study-from-zero.js');
+  const studyFromZeroMathResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/study-from-zero-math.js');
   const lessonVideosResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/lesson-videos.js');
   const performanceAnalyticsResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/performance-analytics.js');
   const smartStudyPlanResponse = await page.request.get('http://127.0.0.1:4173/assets/js/features/smart-study-plan.js');
@@ -117,6 +118,7 @@ try {
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/performance-analytics.js'"), 'Service worker must precache performance analytics');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/smart-study-plan.js'"), 'Service worker must precache the adaptive study planner');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/advanced-question-bank.js'"), 'Service worker must precache the expanded question bank');
+  assert.ok(serviceWorkerSource.includes("'./assets/js/features/study-from-zero-math.js'"), 'Service worker must precache mathematics Study From Zero tools');
   for (const modulePath of ['./assets/js/features/performance-analytics.js', './assets/js/features/smart-study-plan.js', './assets/js/features/advanced-question-bank.js', './assets/js/features/preferences.js', './assets/js/features/english-course.js', './assets/js/features/english-unit1.js', './assets/js/features/english-learning-path.js', './assets/js/features/subject-courses.js', './assets/js/features/physics-reference.js', './assets/js/features/lesson-videos.js', './assets/js/features/exam-center.js', './assets/js/features/past-exam-archive.js', './assets/js/features/dashboard.js', './assets/js/features/smart-revision.js', './assets/js/features/ministry-library.js', './assets/js/features/english-coach.js']) {
     assert.ok(serviceWorkerSource.includes(modulePath), `Service worker must precache ${modulePath}`);
   }
@@ -1716,6 +1718,32 @@ try {
   await page.unroute('**/api/chat');
 
   await openSubject('math2027');
+  const mathStudyMap = page.locator('#math2027 [data-sfz-course-map]');
+  await mathStudyMap.waitFor({state:'visible'});
+  assert.equal(await mathStudyMap.locator('.sfz-math-study-tools').count(), 1,
+    'Mathematics Study From Zero must show its dedicated filters and branch progress');
+  assert.equal(await mathStudyMap.locator('[data-sfz-math-count="pure"]').textContent(), '0 / 27 · 0%',
+    'Pure Mathematics progress must be tracked across 27 topics');
+  assert.equal(await mathStudyMap.locator('[data-sfz-math-count="applied"]').textContent(), '0 / 16 · 0%',
+    'Applied Mathematics progress must be tracked across 16 topics');
+  await mathStudyMap.locator('[data-sfz-math-filter="pure"]').click();
+  assert.equal(await mathStudyMap.locator('.sfz-course-unit:not(.sfz-math-filter-hidden)').count(), 3,
+    'Pure filter must show only its three units');
+  assert.equal(await mathStudyMap.locator('[data-sfz-math-filter="pure"]').getAttribute('aria-pressed'), 'true',
+    'Pure filter must expose its active state to assistive technology');
+  await mathStudyMap.locator('[data-sfz-math-filter="applied"]').click();
+  assert.equal(await mathStudyMap.locator('.sfz-course-unit:not(.sfz-math-filter-hidden)').count(), 3,
+    'Applied filter must show only its three units');
+  await mathStudyMap.locator('[data-sfz-math-filter="all"]').click();
+  assert.equal(await mathStudyMap.locator('.sfz-course-unit:not(.sfz-math-filter-hidden)').count(), 6,
+    'All filter must restore every mathematics unit');
+  await page.locator('#math2027 [data-subject-units] input[data-subject-done]').first().check();
+  await page.waitForFunction(() =>
+    document.querySelector('#math2027 [data-sfz-math-count="pure"]')?.textContent === '1 / 27 · 4%'
+  );
+  assert.equal(await mathStudyMap.locator('[data-sfz-math-count="pure"]').textContent(), '1 / 27 · 4%',
+    'Pure Mathematics progress must refresh after a lesson is marked complete');
+
   const mathFirstLesson = page.locator('#math2027 [data-subject-units] details.subject-lesson').first();
   await mathFirstLesson.locator(':scope > summary').click();
   const staticMathLesson = mathFirstLesson.locator('[data-static-lesson="math-binomial-positive"]');
@@ -1933,6 +1961,9 @@ try {
   assert.equal(await page.locator('#physicsReferenceRoot .physics-unit-test').first().isVisible(), true, 'Chapter-test shortcuts must open the matching existing chapter exam');
 
   assert.equal(studyFromZeroResponse.status(), 200, 'Study From Zero module must be served');
+  assert.equal(studyFromZeroMathResponse.status(), 200, 'Mathematics Study From Zero module must be served');
+  const studyFromZeroMathSource = await studyFromZeroMathResponse.text();
+  assert.match(studyFromZeroMathSource, /data-sfz-math-filter/, 'Mathematics Study From Zero module must provide branch filters');
   assert.ok((await studyFromZeroResponse.text()).includes('window.StudyFromZero'), 'Study From Zero module must expose its initializer');
   assert.ok(serviceWorkerSource.includes("'./assets/js/features/study-from-zero.js'"), 'Study From Zero module must be precached for offline shell use');
   assert.equal(await studyFromZero.locator('.sfz-section').count(), 5, 'The pilot lesson must contain five structured learning sections');

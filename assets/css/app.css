@@ -1140,3 +1140,27 @@ body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma
 .mfhamtsh-first-lesson small{display:block;margin-top:7px;color:var(--brand);font-size:10px;font-weight:800}
 .mfhamtsh-first-lesson button{flex:0 0 auto}
 @media(max-width:620px){.mfhamtsh-first-lesson{align-items:stretch;flex-direction:column}.mfhamtsh-first-lesson button{width:100%}}
+
+
+/* Study From Zero — mathematics study filters and paired progress */
+.sfz-math-study-tools{margin:12px 0 16px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+.sfz-math-tools-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sfz-math-tools-head h4{margin:3px 0;font-size:16px}
+.sfz-math-tools-head p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.sfz-math-tools-total{display:grid;place-items:center;min-width:58px;height:58px;border-radius:14px;background:rgba(33,126,236,.12);color:var(--accent,#2580df)}
+.sfz-math-tools-total b{font-size:21px;line-height:1}
+.sfz-math-tools-total small{font-size:10px}
+.sfz-math-study-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.sfz-math-stat{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sfz-math-stat>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.sfz-math-stat>div:first-child span{color:var(--muted);font-variant-numeric:tabular-nums}
+.sfz-math-progress-track{height:7px;margin-top:9px;border-radius:20px;background:var(--line);overflow:hidden}
+.sfz-math-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1674db,#39a1ff);transition:width .2s ease}
+.sfz-math-filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sfz-math-filter-row>b{font-size:12px}
+.sfz-math-filter{display:flex;flex-wrap:wrap;gap:7px}
+.sfz-math-filter button{border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.sfz-math-filter button.is-active{border-color:#2580df;background:rgba(37,128,223,.12);color:var(--accent,#2580df);font-weight:800}
+.sfz-math-filter-status{margin:9px 0 0;color:var(--muted);font-size:11px}
+.sfz-course-unit.sfz-math-filter-hidden{display:none!important}
+@media(max-width:640px){.sfz-math-tools-head{align-items:flex-start}.sfz-math-study-stats{grid-template-columns:1fr}.sfz-math-filter{width:100%}.sfz-math-filter button{flex:1}}
